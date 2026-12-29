@@ -43,7 +43,31 @@ function addressPreview(enabled, address, port) {
 	}
 }
 
-function addListeners(s) {
+// 旧版 Web 只显示版本提示，避免保存其他设置时删除新版留下的值。
+function versionHint(s, tab, key, title) {
+	var hint = s.taboption(tab, form.DummyValue, key, title);
+	hint.default = _('Requires EasyTier Web 2.7.2 or later. Existing settings are preserved.');
+	return hint;
+}
+
+function addEnrollmentAddress(s, hasWeb272) {
+	var title = _('Device Enrollment Address');
+	if (!hasWeb272) {
+		versionHint(s, 'network', '_web_enrollment_version', title);
+		return;
+	}
+	var address = s.taboption('network', form.Value, 'web_config_server_host', title,
+		_('Address shown in the device enrollment command. Leave empty to use the API hostname or, if unset, the Web Console hostname. This does not change listen addresses or the API host.'));
+	address.placeholder = 'udp://et.example.org:22020';
+	address.validate = function(sectionId, value) {
+		// 反向代理或端口映射可以使用不同于内部监听的协议和端口。
+		if (!value || settings.validHostPort(value.replace(/^(?:udp|tcp|wss?):\/\//i, '')))
+			return true;
+		return _('Use a hostname, IPv4 or bracketed IPv6 address with an optional port and an optional udp://, tcp://, ws:// or wss:// prefix.');
+	};
+}
+
+function addListeners(s, hasWeb272) {
 	var enabled = s.taboption('general', form.Flag, 'web_enabled', _('Enable EasyTier Web'));
 	var protocol = s.taboption('general', form.ListValue, 'web_protocol', _('Protocol'));
 	protocol.value('udp', 'UDP');
@@ -58,6 +82,7 @@ function addListeners(s) {
 	var address = s.taboption('network', form.Value, 'web_html_addr', _('HTML Listen Address'), _('Defaults to 0.0.0.0.'));
 	s.taboption('network', form.Value, 'web_api_addr', _('API Listen Address'), _('Defaults to 0.0.0.0.'));
 	s.taboption('network', form.Value, 'web_api_host', _('API Host'));
+	addEnrollmentAddress(s, hasWeb272);
 	s.taboption('network', form.Flag, 'web_fw_web', _('Allow Web Service Through WAN Firewall'));
 	s.taboption('network', form.Flag, 'web_fw_api', _('Allow API and HTML Through WAN Firewall'));
 
@@ -80,7 +105,29 @@ function fold(option, master) {
 	return option;
 }
 
-function addAccounts(s) {
+function addAudiences(s, hasWeb272) {
+	var title = _('Trusted Extra Audiences');
+	if (!hasWeb272) {
+		versionHint(s, 'accounts', '_web_audiences_version', title).depends('web_oidc_enabled', '1');
+		return;
+	}
+	var audiences = s.taboption('accounts', form.Value, 'web_oidc_extra_audiences', title,
+		_('Only trust additional ID token audiences you need, separated by commas. The token must still include this application’s client ID.'));
+	fold(audiences, 'web_oidc_enabled');
+	audiences.placeholder = 'project-id,other-client';
+	audiences.validate = function(sectionId, value) {
+		if (!value)
+			return true;
+		// Web 按逗号切分后逐项精确匹配，不能替用户去掉空格或改变大小写。
+		var valid = value.split(',').every(function(item) {
+			return item && item.trim() === item && !/[\t\r\n]/.test(item);
+		});
+		return (value[0] !== '-' && valid) ||
+			_('Use non-empty audiences without surrounding spaces. The list cannot start with a hyphen.');
+	};
+}
+
+function addAccounts(s, hasWeb272) {
 	s.taboption('accounts', form.Flag, 'web_disable_registration', _('Disable Registration'));
 	s.taboption('accounts', form.Flag, 'web_allow_auto_create_user', _('Allow Automatic User Creation'));
 	s.taboption('accounts', form.Flag, 'web_oidc_enabled', _('Enable OpenID Connect'),
@@ -95,6 +142,7 @@ function addAccounts(s) {
 	oidc('web_oidc_redirect_url', _('Redirect URL'));
 	oidc('web_oidc_username_claim', _('Username Claim'));
 	oidc('web_oidc_scopes', _('Scopes'));
+	addAudiences(s, hasWeb272);
 	oidc('web_oidc_frontend_base_url', _('Frontend Base URL'));
 	fold(s.taboption('accounts', form.Flag, 'web_oidc_disable_pkce', _('Disable PKCE')), 'web_oidc_enabled');
 }
@@ -192,10 +240,11 @@ function addMaintenance(s, dbPath) {
 }
 
 return view.extend({
-	load: function() {
-		return uci.load('easytier');
+	load: async function() {
+		var [, status] = await Promise.all([uci.load('easytier'), L.resolveDefault(easytier.read('status'), null)]);
+		return status;
 	},
-	render: function() {
+	render: function(data) {
 		var m = new form.Map('easytier', _('EasyTier Web Console'),
 			_('Configure the self-hosted EasyTier Web Console service.'));
 		var s = m.section(form.TypedSection, 'easytier');
@@ -209,8 +258,9 @@ return view.extend({
 		s.tab('maintenance', _('Database Maintenance'),
 			_('Stop EasyTier Web and apply any database path changes before deleting the database. This action cannot be undone.'));
 
-		var listeners = addListeners(s);
-		addAccounts(s);
+		var hasWeb272 = settings.versionAtLeast(data, 'web', '2.7.2');
+		var listeners = addListeners(s, hasWeb272);
+		addAccounts(s, hasWeb272);
 		addGateway(s, listeners);
 		var dbPath = addAdvanced(s);
 		addMaintenance(s, dbPath);

@@ -2,6 +2,28 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadModule } from '../lib/luci/loader.mjs';
 
+test('installed versions are compared numerically and unknown outputs disable versioned options', () => {
+	const { versionAtLeast } = loadModule('easytier/settings');
+	for (const text of ['2.7.2', 'v2.7.10', 'easytier-core 2.7.2-2d5d1c9e-20261223'])
+		assert.equal(versionAtLeast({ core_version: text }, 'core', '2.7.2'), true, text);
+	for (const text of ['easytier-web-embed 2.8.0+local', 'easytier-web v3.0.0'])
+		assert.equal(versionAtLeast({ web_version: text }, 'web', '2.7.2'), true, text);
+	for (const text of [null, undefined, 3, '2.7', 'unknown', '2.6.123', '2.7.1', 'error 3.0.0', '2.8.0.1', '2.7.2 malformed', 'easytier-web 2.7.2'])
+		assert.equal(versionAtLeast({ core_version: text }, 'core', '2.7.2'), false, text);
+});
+
+test('service addresses accept canonical IPs and DNS names with an optional or required port', () => {
+	const { validHostPort } = loadModule('easytier/settings', { window: { URL } });
+	for (const host of ['router', 'et.example.org', '192.0.2.1', '[::1]', '[2001:db8::1]']) {
+		assert.equal(validHostPort(host), true, host);
+		assert.equal(validHostPort(host, true), false, host);
+		assert.equal(validHostPort(host + ':65535', true), true, host);
+	}
+	for (const host of [undefined, '', '::1', '[:::1]', '[::1', 'bad host', 'host\n', 'host/abc', 'user@host', '015.0.0.1',
+		'255.0.0.256', 'local.-test', 'example..com', 'test-', 'x'.repeat(64), 'host:0', 'host:1.5', 'host:65536'])
+		assert.equal(validHostPort(host), false, host);
+});
+
 test('settings tabs follow the active LuCI pane and keyboard navigation skips hidden modes', async () => {
 	const settings = loadModule('easytier/settings', {
 		_: text => text, L: { resource: path => path }, E() {}

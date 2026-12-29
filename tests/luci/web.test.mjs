@@ -6,19 +6,20 @@ import { uci } from '../lib/luci/uci.mjs';
 
 const custom = '/var/lib/easytier/router.db';
 
-function webPage(saved = custom) {
+function webPage(saved = custom, status = { web_version: 'easytier-web 2.7.2' }) {
 	const { form, fields, tabs, section, E } = createForm();
 	const button = { classList: { contains: () => false } };
 	const output = {};
 	const state = {
 		fields, tabs, section, location: { hostname: 'router.lan' },
 		input: saved, device: saved, running: false, confirm: true,
-		reads: 0, prompts: [], actions: [], messages: []
+		loads: [], reads: 0, prompts: [], actions: [], messages: []
 	};
 	const page = state.page = loadModule('view/easytier/web', {
-		form, E, L: { resource: path => path },
+		form, E, L: { resource: path => path, resolveDefault: (p, fallback) => p.catch(() => fallback) },
 		uci: {
 			...uci,
+			load(pkg) { state.loads.push(pkg); return uci.load(pkg); },
 			changes: async () => ({ easytier: state.changes })
 		},
 		ui: { addNotification(title, content) {
@@ -36,7 +37,7 @@ function webPage(saved = custom) {
 				state.reads++;
 				if (state.failure)
 					throw new Error('status unavailable');
-				return { web_db_path: state.device, web_running: state.running };
+				return { ...status, web_db_path: state.device, web_running: state.running };
 			},
 			async manage(...args) {
 				state.actions.push(args);
@@ -44,7 +45,7 @@ function webPage(saved = custom) {
 			}
 		}
 	});
-	page.render();
+	page.render(status);
 	section.map.findElement = (attr, key) => {
 		assert.equal(attr, 'data-field');
 		return { querySelector(selector) {
@@ -69,13 +70,68 @@ function webPage(saved = custom) {
 	return state;
 }
 
-test('Web loads the EasyTier package and offers the expected UCI choices', async () => {
-	const { page, section, fields } = webPage();
-	assert.deepEqual(await page.load(), ['easytier']);
+test('Web loads the EasyTier package and device status once and offers the expected UCI choices', async () => {
+	const state = webPage();
+	const { page, section, fields } = state;
+	assert.equal((await page.load()).web_version, 'easytier-web 2.7.2');
+	assert.deepEqual(state.loads, ['easytier']);
+	assert.equal(state.reads, 1);
 	assert.equal(section.map.config, 'easytier');
 	assert.deepEqual(fields.web_protocol.choices, ['udp', 'tcp']);
 	assert.equal(fields.web_protocol.default, 'udp');
 	assert.deepEqual(fields.web_weblog.choices, ['off', 'error', 'warn', 'info', 'debug', 'trace']);
+});
+
+test('unsupported or unknown Web versions preserve enrollment and audience settings without disabling OIDC', async () => {
+	for (const status of [null, {}, { web_version: 'unknown' }, { web_version: 'easytier-core 2.7.2' },
+		{ web_version: 'easytier-web 2.7.1', core_version: 'easytier-core 2.7.2' }]) {
+		const state = webPage(custom, status);
+		const { fields } = state;
+		assert.equal(fields.web_config_server_host, undefined);
+		assert.equal(fields._web_enrollment_version.type, 'dummy');
+		assert.match(fields._web_enrollment_version.default, /Web 2\.7\.2/);
+		assert.equal(fields.web_oidc_extra_audiences, undefined);
+		assert.equal(fields._web_audiences_version.type, 'dummy');
+		assert.match(fields._web_audiences_version.default, /Web 2\.7\.2/);
+		assert.deepEqual(fields._web_audiences_version.dependencies, [{ web_oidc_enabled: '1' }]);
+		assert.equal(fields.web_oidc_client_id.type, 'value');
+		assert.equal(fields.web_api_host.type, 'value');
+		if (!status) {
+			state.failure = true;
+			assert.equal(await state.page.load(), null);
+			assert.equal(state.reads, 1);
+			assert.deepEqual(state.loads, ['easytier']);
+		}
+	}
+});
+
+test('OIDC extra audiences are optional and use exact comma-separated IDs', () => {
+	const { fields } = webPage(custom, { web_version: 'easytier-web 2.7.2-2d5d1c9e-20261223' });
+	const audiences = fields.web_oidc_extra_audiences;
+	assert.equal(fields._web_audiences_version, undefined);
+	assert.equal(audiences.type, 'value');
+	assert.equal(audiences.rmempty, true);
+	for (const value of ['', audiences.placeholder, '123456', 'Project A,https://id.example.org/api,urn:example:app'])
+		assert.equal(audiences.validate('main', value), true, value);
+	for (const value of [',project', 'project,', 'a,,b', ' ', ' a', 'b ', 'a ,b', 'a, b', 'x\ty', '--help'])
+		assert.match(audiences.validate('main', value), /audiences/, value);
+});
+
+test('the advertised enrollment address accepts external ports and protocols independently of the Web listener', () => {
+	const { fields } = webPage(custom, { web_version: 'easytier-web-embed 2.8.0-abcdef', core_version: 'easytier-core 2.7.0' });
+	const address = fields.web_config_server_host;
+	assert.equal(fields._web_enrollment_version, undefined);
+	assert.equal(address.type, 'value');
+	assert.equal(address.rmempty, true);
+	fields.web_enabled.input = '1';
+	fields.web_protocol.input = 'udp';
+	fields.web_port.input = '22020';
+	for (const value of ['', address.placeholder, 'et.example.com', 'et.example.com:8443', 'udp://et.example.com',
+		'tcp://et.example.com:11010', '192.168.1.1', '[2001:db8::1]', 'ws://[2001:db8::1]:1', 'wss://gateway.example.com:65535'])
+		assert.equal(address.validate('main', value), true, value);
+	for (const value of ['http://et.example.org', 'udp://', 'udp://bad host', 'host:', 'host:0', 'host:65536',
+		'udp://user:pw@host', 'host/path', 'host?x', 'host#x', '::1', '[bad]', '999.1.1.1', 'host;test'])
+		assert.match(address.validate('main', value), /hostname/, value);
 });
 
 test('Web renders the shared styles and validation hooks', async () => {
@@ -92,10 +148,11 @@ test('one anonymous UCI section contains every Web setting once and isolates dat
 	assert.equal(section.addremove, false);
 	const expected = {
 		general: ['web_enabled', 'web_protocol', 'web_port', 'web_api_port', 'web_html_port', '_web_address'],
-		network: ['web_html_addr', 'web_api_addr', 'web_api_host', 'web_fw_web', 'web_fw_api'],
+		network: ['web_html_addr', 'web_api_addr', 'web_api_host', 'web_config_server_host', 'web_fw_web', 'web_fw_api'],
 		accounts: ['web_disable_registration', 'web_allow_auto_create_user', 'web_oidc_enabled',
 			'web_oidc_issuer_url', 'web_oidc_client_id', 'web_oidc_client_secret', 'web_oidc_redirect_url',
-			'web_oidc_username_claim', 'web_oidc_scopes', 'web_oidc_frontend_base_url', 'web_oidc_disable_pkce'],
+			'web_oidc_username_claim', 'web_oidc_scopes', 'web_oidc_extra_audiences',
+			'web_oidc_frontend_base_url', 'web_oidc_disable_pkce'],
 		gateway: ['web_gateway_peer_url', 'web_gateway_relay_data', 'web_heartbeat_min_response_ms',
 			'web_heartbeat_timeout_ms', 'web_webhook_enabled', 'web_webhook_url', 'web_webhook_secret',
 			'web_internal_auth_token', 'web_web_instance_id', 'web_web_instance_api_base_url'],
@@ -121,6 +178,7 @@ test('address preview follows the HTML listener across tabs and never assumes a 
 	fields.web_port.saved = '11010';
 	fields.web_api_port.saved = '11211';
 	fields.web_api_host.saved = 'https://api.example.org';
+	fields.web_config_server_host.saved = 'tcp://et.example.org:443';
 	assert.equal(initial(), 'Disabled');
 	fields.web_enabled.saved = '1';
 	assert.match(initial(), /HTML port/);

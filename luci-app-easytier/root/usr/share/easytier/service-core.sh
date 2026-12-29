@@ -83,7 +83,10 @@ append_core_web_config() {
 
 # config_list_foreach 先传递原始列表项，再传递调用处指定的选项名。
 append_list_value() { procd_append_param command "$2" "$1"; }
-append_extra_arg() { procd_append_param command "$1"; }
+append_extra_arg() {
+	if [ "$1" = --disable-env-parsing ] && uses_cli_overlay; then return 0; fi
+	procd_append_param command "$1"
+}
 
 # shellcheck disable=SC2154
 append_core_network() {
@@ -92,8 +95,9 @@ append_core_network() {
 	append_uci_value network_secret --network-secret
 	append_value -i "$ipaddr"
 	append_uci_value ip6addr --ipv6
-	append_uci_flag ip_dhcp -d
+	append_cli_dhcp
 	config_list_foreach "$SECTION" peeradd append_list_value -p
+	append_cli_derp
 	config_list_foreach "$SECTION" proxy_network append_list_value -n
 	config_list_foreach "$SECTION" exit_nodes append_list_value --exit-nodes
 	config_list_foreach "$SECTION" manual_routes append_list_value --manual-routes
@@ -105,7 +109,7 @@ append_core_network() {
 			procd_append_param command --relay-network-whitelist
 		fi
 	fi
-	config_list_foreach "$SECTION" port_forward append_list_value --port-forward
+	config_list_foreach "$SECTION" port_forward append_port_forward
 	append_uci_value rpc_portal -r
 	append_uci_value rpc_portal_whitelist --rpc-portal-whitelist
 }
@@ -169,6 +173,10 @@ append_core_flags() {
 # shellcheck disable=SC2154
 append_core_cli() {
 	local vpn_portal="$1"
+	if uses_cli_overlay; then
+		procd_append_param command -c "$CLI_OVERLAY" --disable-env-parsing
+		procd_set_param file "$CLI_OVERLAY"
+	fi
 	append_core_network
 	append_core_listeners
 	append_uci_value external_node -e
@@ -183,7 +191,7 @@ append_core_cli() {
 	append_core_flags
 	append_uci_value multi_thread_count --multi-thread-count
 	append_uci_value socks_port --socks5
-	append_uci_value comp --compression none
+	append_cli_transport
 	append_core_boolean bind_device --bind-device
 	append_uci_value foreign_relay_bps_limit --foreign-relay-bps-limit
 	append_uci_value encryption_algorithm --encryption-algorithm aes-gcm
@@ -209,6 +217,9 @@ start_core() {
 
 	# 启动前只校验当前模式实际使用的配置。
 	local tz="" vpn_portal="" vpn_key=""
+	# 本次启动的状态由 service-overlay.sh 读取，避免跨模式保留。
+	# shellcheck disable=SC2034
+	local use_dns_records=0 use_port_comments=0
 	case "$etcmd" in
 		config) check_core_toml || { cleanup_core_configuration; return 1; } ;;
 		web) ;;
@@ -216,8 +227,14 @@ start_core() {
 			config_get vpn_portal "$SECTION" vpn_portal
 			config_get vpn_key "$SECTION" vpn_portal_private_key
 			check_vpn_portal "$vpn_portal" "$vpn_key" || { cleanup_core_configuration; return 1; }
+			prepare_cli_options || { cleanup_core_configuration; return 1; }
 			;;
 	esac
+	if uses_cli_overlay; then
+		install_cli_overlay || { cleanup_core_configuration; return 1; }
+	else
+		cleanup_cli_overlay
+	fi
 	[ -e /etc/localtime ] || tz="$(cat /etc/TZ 2>/dev/null || cat /var/etc/TZ 2>/dev/null || true)"
 
 	procd_open_instance easytier_core

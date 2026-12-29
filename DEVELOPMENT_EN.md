@@ -10,7 +10,8 @@ The target is OpenWrt 24.10, 25.12, and later. The pages use native LuCI JavaScr
 htdocs/luci-static/resources/view/easytier/   Overview, Core settings, diagnostics, TOML, and Web pages
 htdocs/luci-static/resources/easytier/
   common.js                                   RPC calls, service state checks, and action feedback
-  settings.js                                 Core and Web form groups, keyboard navigation, and validation messages
+  settings.js                                 Shared form groups, keyboard navigation, version comparison, and address validation
+  cli_validation.js                           DHCP, DERP, DNS record, forwarding comment, and argument validation
   program.js                                  Binary paths and uploads on the Overview page
   update.js                                   Core and CLI version checks, confirmation, and progress
   peers.js                                    Peer parsing and summaries shared by Overview and Diagnostics
@@ -24,6 +25,8 @@ root/etc/init.d/easytier                      procd entry point loading the fire
 root/usr/share/easytier/
   service.sh                                  UCI loading, shared argument handling, network and service coordination
   service-core.sh                             Core validation and startup in CLI, TOML, and Web modes
+  service-cli.sh                              Version checks, validation, and DHCP, DERP, and transport arguments
+  service-overlay.sh                          Static DNS records and forwarding comments for command-line mode
   service-web.sh                              Validation, arguments, and startup for the self-hosted Web Console
   firewall.sh                                 UCI network and firewall rules
   manage-upload.sh                            Upload validation, staging, replacement, and rollback
@@ -37,7 +40,8 @@ Use this table to identify related modules and regression checks. Paths to `test
 
 | Change | Files to review together | Related checks |
 | --- | --- | --- |
-| Core or Web settings | `config.js` or `web.js`, `settings.js`, defaults in `root/etc/config/easytier`, `service.sh`, and the corresponding `service-core.sh` or `service-web.sh`. Include `firewall.sh` for network rules. | `npm run test:luci`, `npm run test:runtime` |
+| Core or Web settings | `config.js` or `web.js`, `settings.js`, defaults in `root/etc/config/easytier`, `service.sh`, and the corresponding `service-core.sh` or `service-web.sh`. Include `cli_validation.js` and `service-cli.sh` for CLI options and `firewall.sh` for network rules. | `npm run test:luci`, `npm run test:runtime` |
+| Static DNS and forwarding comments in command-line mode | `config.js`, `cli_validation.js`, `service-overlay.sh`, `service-cli.sh`, `service-core.sh` | `tests/luci/config.test.mjs`, `tests/runtime/service-core.test.sh`, `npm run test:browser` |
 | TOML and machine ID | `toml.js`, `service-core.sh`, and file path and method ACLs | `tests/luci/toml.test.mjs`, `tests/runtime/service-core.test.sh` |
 | Overview and binary installation | `status.js`, `program.js`, `manage`, `manage-upload.sh` | `tests/luci/program.test.mjs`, `tests/runtime/manage-upload.test.sh` |
 | Online Core and CLI updates | `program.js`, `update.js`, `manage`, `rpc`, `update`, `update-release.sh`, `update-install.sh`, `manage-upload.sh` and ACLs | `npm run test:luci`, `npm run test:contracts`, `npm run test:runtime` |
@@ -143,7 +147,9 @@ Online updates and manual uploads share an installation lock. The manual upload 
 2. Update `EASYTIER_DEFAULT_VERSION` and all `EASYTIER_HASH_*` values for that release in `version.mk`. Do not update only the architecture available on your own device.
 3. Run `npm run check` and `.github/scripts/check-arm-abi.sh`. Keep the LuCI version for build-only checks. Increment `LUCI_APP_VERSION` when publishing packages with the new Core.
 
-### Synchronizing EasyTier 2.7.0
+### EasyTier 2.7.x compatibility
+
+Core and Web can be replaced independently. LuCI uses both versions from the existing `status` response to show [supported settings](docs/en/usage.md). Startup scripts check each binary with `-V` only when a versioned option is in use. Switching modes or downgrading preserves UCI values. Older or unrecognized versions log and skip unsupported options. IPv4 DHCP falls back to plain `-d`. With DERP enabled, CLI startup stops to avoid silently losing secure mode. Upgrade Core or disable DERP to resume.
 
 The synchronized upstream LuCI commit is `9c51d3f8d2bfcefd039f2ff2354c6a7674293a06`. New UCI fields keep their upstream names. JavaScript forms handle configuration, and `service-core.sh` and `service-web.sh` build the respective startup arguments. The legacy Lua pages and their download scripts have been removed.
 
@@ -151,7 +157,17 @@ The synchronized upstream LuCI commit is `9c51d3f8d2bfcefd039f2ff2354c6a7674293a
 - Expand official Web username shortcuts into full URLs at runtime. Pass the multithreading choice explicitly as `true` or `false` to preserve the previous UI semantics.
 - Pass `--gateway-relay-data` without a value. The trailing `true` in the upstream script is rejected by the official 2.7.0 binary.
 - Keep synchronous TOML validation and `respawn 3600 5 5`. Diagnostics remain on demand, with serialized queries, hidden-page refresh suspension, and statistics/ACL translations. Copying preserves raw output.
-- Set `EASYTIER_TEST_CORE` and `EASYTIER_TEST_WEB` to official host binaries to check generated arguments during `npm run test:runtime`. The regular checks do not require these binaries. VPN Portal operation, Web database migration, and rollback still need device validation.
+- Core 2.7.2 hides `--tld-dns-zone` from help but still accepts it for existing UCI configurations. In the peer list, `cost=ring` marks an internal link. Exclude it from the remote count and keep it in diagnostics. The sample in `tests/fixtures/peers-2.7.2-derp.json` came from a single node configured with a loopback DERP address.
+- In command-line mode, `/var/run/easytier-cli.toml` contains only enabled `dns_records` (Core 2.7.1+) and annotated `port_forward` rules (2.7.2+). The service creates a private file with mode `0600`, validates it with Core and replaces it atomically. procd tracks the file until the service stops or changes mode. Core merges a single `-c` file with CLI arguments. Pass `--disable-env-parsing` to preserve literal comments. Plain rules stay on the command line.
+- LuCI previews dnsmasq settings for the current zone without requiring DHCP write access. Web 2.7.2+ receives `web_oidc_extra_audiences` only when OIDC is enabled.
+
+Optionally point the following variables at verified official binaries for the host architecture. `npm run test:runtime` checks startup arguments using `EASYTIER_TEST_CORE` and `EASYTIER_TEST_WEB`. `npm run test:contracts` checks diagnostic subcommands using `EASYTIER_TEST_CLI`. Run both sets of checks together with the command below. Verify networking, VPN Portal operation, Web database migration and rollback on a device.
+
+```sh
+bin=/path/to/easytier-linux-x86_64
+EASYTIER_TEST_CORE="$bin/easytier-core" EASYTIER_TEST_WEB="$bin/easytier-web-embed" \
+  EASYTIER_TEST_CLI="$bin/easytier-cli" npm run check
+```
 
 ### Maintaining OpenWrt SDKs and architectures
 

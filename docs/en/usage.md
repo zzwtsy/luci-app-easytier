@@ -7,7 +7,7 @@ Open **VPN → EasyTier → Overview** in LuCI. If Core shows **Not installed**,
 ## Start Core and verify the connection
 
 1. Under **Settings → General Settings**, select **Enable EasyTier Core** and set **Startup Method** to **CLI Arguments**.
-2. Match your other nodes' **Network Name** and **Network Secret**. Add initial addresses under **Peer Nodes**. Select **Enable DHCP** or enter an unused virtual IPv4 address.
+2. Match your other nodes' **Network Name** and **Network Secret**. Add initial addresses under **Peer Nodes**. If you cannot reach an initial peer directly, you can [connect through DERP](#connect-through-derp). Select **Enable DHCP** or enter an unused virtual IPv4 address.
 3. Review pending LuCI changes and select **Save & Apply**. **Save** alone stages changes. The plugin stores its UCI settings in `/etc/config/easytier`.
 4. Return to **Overview**. If Core shows **Stopped**, select **Start**. If Web is already running, the page offers **Restart**, which briefly interrupts Web.
 5. Once Core shows **Running**, expand **TUN Interface** for addresses, MTU and byte counters. Select **Load Peers** to check connections.
@@ -29,6 +29,56 @@ The **Configuration File** page saves to disk without restarting EasyTier. Use *
 Apply or discard pending startup changes before saving the TOML file. **Restart EasyTier (Core and Web)** appears after a successful save if the startup checks pass. If it is missing, follow the page's instructions, then start or restart the service from **Overview**.
 
 This page also saves the **Machine ID** separately. Clear it and save to generate a new ID next time Core starts in Web Console mode.
+
+## Configure virtual addresses and transport options
+
+These **CLI Arguments** options are off or empty by default. LuCI checks the installed Core and Web versions separately. You can check both versions on **Overview**. Clear the corresponding static address before setting an initial IPv4 subnet or enabling DHCPv6.
+
+| Settings tab and group | Minimum Core version | Usage |
+| --- | --- | --- |
+| General Settings → Virtual Addresses | 2.7.1 | IPv4 DHCP accepts an optional initial subnet such as `10.20.0.0/24`. Select **Enable DHCPv6** for automatic IPv6 assignment and optionally set a subnet such as `fd12:3456:789a::/64`. Leave blank for the defaults. Subnets advertised by peers take priority. |
+| Connectivity → STUN Servers | 2.7.0 | Enter one `host:port` per IPv6 list entry. Enclose IPv6 addresses in brackets, as in `[2001:db8::1]:3478`. If you set custom UDP STUN servers and need IPv6 STUN, fill in the IPv6 list too. |
+| Advanced Settings → Compression Algorithm | 2.7.1 | Select **LZO** for compression. Compression is off by default. |
+| Advanced Settings → UDP FEC | 2.7.1 | On lossy links, enable [forward error correction](https://github.com/EasyTier/EasyTier/blob/v2.7.2/docs/udp-fec-design.md) and optionally include KCP or QUIC proxy traffic. Both peers must support it, but only one needs to enable it. Error correction uses extra bandwidth. |
+
+### Connect through DERP
+
+1. [Upgrade every node in the same OSPF topology](upgrade.md#upgrade-to-core-272) to Core 2.7.2 or later. Use the same network name and random network secret on each node. Choose a name of 3 to 64 characters and avoid common names like `default` and `test`. The secret must be at least 16 UTF-8 bytes and include at least two of uppercase letters, lowercase letters, digits and other characters.
+2. Under **Settings → General Settings**, expand **DERP** and select **Enable DERP**. Core enables secure mode automatically. Leave **Disable Encryption** unchecked and omit temporary credentials (`--credential`).
+3. Add one DERP relay per entry as `derp://host[:port]`, such as `derp://relay.example.org:443`. You can also set **DERP Map** to an HTTP(S) URL or an absolute path to a JSON file on the router, such as `/etc/easytier/derp.json`. Save and apply. Core [reads the map](https://github.com/EasyTier/EasyTier/blob/v2.7.2/docs/overlay-peers.md#using-derp) only at startup, so restart the service after changing the map.
+
+**Disable DERP before rolling back Core.** With DERP enabled, CLI mode refuses to start if the Core version is older than 2.7.2 or cannot be identified. Under **General Settings**, disable DERP and apply the change to resume. The node list and DERP Map stay saved.
+
+### Label port forwarding rules
+
+With Core 2.7.2 or later, go to **Routing and Proxy → Port Forwarding**. Append a space and `# comment` to any URL, as in `tcp://127.0.0.1:8080/10.0.0.8:80 # NAS`. Save and apply to forward `127.0.0.1:8080` on the router to `10.0.0.8:80`. Check the rules with `easytier-cli port-forward list`. After a downgrade, forwarding continues without the comments.
+
+### Add local static DNS records
+
+With Core 2.7.1 or later, select **Accept DNS** under **Advanced Settings → DNS**. Check the **Magic DNS Zone** (default `et.net.`) and add each line as a separate entry under **Static DNS Records**. Names are relative to the zone. Use `@` for the zone itself.
+
+```text
+nas A 10.0.0.8
+nas AAAA fd00::8
+files CNAME nas
+```
+
+Save and apply, then run `easytier-cli dns show` on the router to check the loaded records. Test resolution with `nslookup nas.et.net 100.100.100.101`. Records stay local. Other nodes do not receive them. For TXT, MX and [other record types](https://github.com/EasyTier/EasyTier/blob/v2.7.2/docs/magic-dns-records.md), use **Configuration File** mode.
+
+**CLI Arguments** mode merges static records and labeled forwarding rules into the startup arguments via a temporary TOML file. It leaves `/etc/easytier/config.toml` unchanged. Omit `-c`, `--config-file` and `--config-dir` from **Additional Arguments** when using either feature.
+
+### Resolve names on the LAN with dnsmasq
+
+**dnsmasq Forwarding** only previews settings for your zone. Avoid overlapping an existing domain because Magic DNS does not forward queries for missing names in this zone to upstream DNS. Allow private addresses only for a specific suffix you trust. Keep global DNS rebinding protection enabled and leave `/etc/resolv.conf` intact.
+
+Find the [`config dnsmasq` section](https://github.com/openwrt/openwrt/blob/openwrt-24.10/package/network/services/dnsmasq/files/dnsmasq.init) serving your LAN in `/etc/config/dhcp`. For the default zone, add whichever of these lines are missing.
+
+```uci
+list server '/et.net/100.100.100.101'
+list rebind_domain 'et.net'
+```
+
+Run `/etc/init.d/dnsmasq restart`, then check from a LAN client with `nslookup nas.et.net 192.168.1.1`, substituting your router's address. To undo, remove only the entries you added and restart dnsmasq.
 
 ## Manage interfaces and firewall rules
 
@@ -86,6 +136,14 @@ Upload one ELF binary named `easytier-core`, `easytier-cli`, or `easytier-web-em
 1. With Web installed, select **Enable EasyTier Web** under **Web Console → General Settings**. Set the protocol and Web service, API, and HTML ports. Leave **HTML Port** empty to disable the page. **Web Console Address Preview** shows the configured address without checking reachability.
 2. Set listen addresses and WAN access under **Network and Firewall**. Configure registration and OpenID Connect under **Accounts and Sign-in**.
 3. For a gateway, enter a `udp://` or `tcp://` URL matching the service protocol under **Gateway and Webhook**. Gateway requires central network mode with Webhook disabled. Save and apply, then visit the preview address.
+
+With **Web 2.7.2 or later**, enter an address devices can reach under **Network and Firewall → Device Enrollment Address**, such as `udp://et.example.org:22020`. This option (`--config-server-host`) changes the enrollment command shown in the console and leaves the listening address unchanged. Leave it blank to use the API hostname or, if unset, the console hostname.
+
+### Trust additional OIDC audiences
+
+With Web 2.7.2 or later, select **Enable OpenID Connect** under **Accounts and Sign-in**. If the ID token's `aud` includes other audiences such as a project ID, add only those you need to **Trusted Extra Audiences**. Use commas without surrounding spaces, as in `project-id,other-client`. Save and apply.
+
+The token must include this application's client ID and every other audience must match the list. Leave blank to trust no extra audiences. Disabling OIDC or downgrading Web preserves the list and skips it at startup.
 
 ## Delete the Web database
 

@@ -19,6 +19,7 @@ export default [
 				E: "readonly",
 				easytier: "readonly",
 				coreUpdate: "readonly",
+				cliValidation: "readonly",
 				diagnostic: "readonly",
 				diagnosticTable: "readonly",
 				peerData: "readonly",

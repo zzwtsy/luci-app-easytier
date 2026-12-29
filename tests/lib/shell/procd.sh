@@ -34,6 +34,7 @@ declare -A LIMITS=()
 COMMAND_ARGS=()
 ENV_ARGS=()
 RESPAWN=()
+PROCD_FILES=()
 INSTANCE=
 LOG_MESSAGES=()
 CONFIG_PACKAGE=
@@ -52,9 +53,12 @@ config_foreach() {
 }
 
 config_get() {
-	local destination="$1" key="$2.$3" default="${4-}"
+	local destination="$1" key="$2.$3" default="${4-}" entries
+	# A UCI list can also be queried as a space-separated string.
+	entries="${LIST_VALUES[$key]-}"
+	entries="${entries//$'\n'/ }"
 	# OpenWrt's config_get falls back for both absent and empty options.
-	printf -v "$destination" '%s' "${CONFIG_VALUES[$key]:-$default}"
+	printf -v "$destination" '%s' "${CONFIG_VALUES[$key]:-${entries:-$default}}"
 }
 
 config_list_foreach() {
@@ -73,6 +77,7 @@ procd_open_instance() {
 	COMMAND_ARGS=()
 	ENV_ARGS=()
 	RESPAWN=()
+	PROCD_FILES=()
 	LIMITS=()
 	PROCD_STREAMS=()
 }
@@ -83,6 +88,11 @@ procd_set_param() {
 	# A second set replaces the entire procd array, including its executable.
 	case "$parameter" in
 		command) COMMAND_ARGS=("$@") ;;
+		file)
+			# Used by service-core.test.sh to check reload tracking.
+			# shellcheck disable=SC2034
+			PROCD_FILES=("$@")
+			;;
 		env)
 			# Captured for Core environment assertions and optional --check-config.
 			# shellcheck disable=SC2034
@@ -148,10 +158,34 @@ assert_option_values() {
 	done
 }
 
+assert_version_probes() {
+	local actual
+	actual="$(cat "$TMP/probes")"
+	[[ "$actual" == "$1" ]] || fail "Expected version probes '$1', got '$actual'"
+	: >"$TMP/probes"
+}
+
+: >"$TMP/probes"
 mkdir -p "$TMP/etc"
 printf '[network]\n' >"$TMP/etc/config.toml"
 cat >"$TMP/easytier-core" <<'EOF'
 #!/bin/sh
+if [ "$#" -eq 1 ] && [ "$1" = -V ]; then
+	printf '%s\n' "${0##*/}" >>"${0%/*}/probes"
+	printf '%s\n' "${TEST_BINARY_VERSION-${0##*/} 2.7.2-2d5d1c9e-20261223}"
+	exit "${TEST_VERSION_EXIT:-0}"
+fi
+if [ "$1" = --check-config ] && [ "$2" = --config-file ] && [ "$3" = /dev/null ]; then
+	shift 3
+	printf '%s\n' "$@" >"${0%/*}/checked-cidrs"
+	exit "${TEST_CIDR_EXIT:-0}"
+fi
+if [ "$#" -eq 4 ] && [ "$1" = --check-config ] && [ "$2" = --config-file ] &&
+	[ "${3%.*}" = "${0%/*}/easytier-cli.toml" ] && [ "$4" = --disable-env-parsing ]; then
+	[ -s "$3" ] && [ "$(stat -c %a "$3")" = 600 ] || exit 1
+	cp "$3" "${0%/*}/checked-overlay"
+	exit "${TEST_OVERLAY_EXIT:-0}"
+fi
 [ "$#" -eq 3 ] && [ "$1" = --check-config ] && [ "$2" = --config-file ] && [ "$3" = "${0%/*}/etc/config.toml" ]
 EOF
 chmod 0755 "$TMP/easytier-core"
@@ -164,3 +198,5 @@ UCI_COMMITS=()
 # Used by check_core_toml in the dynamically loaded service module.
 # shellcheck disable=SC2034
 CONFIG_FILE="$TMP/etc/config.toml"
+# shellcheck disable=SC2034
+CLI_OVERLAY="$TMP/easytier-cli.toml"

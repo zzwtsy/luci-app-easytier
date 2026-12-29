@@ -56,8 +56,8 @@ async function mount({ modules, translations, root, tabs, peers, toml, route }) 
 	});
 
 	const device = {
-		core_enabled: true, core_installed: true, core_running: true, core_version: 'easytier-core 2.7.0',
-		web_enabled: true, web_installed: true, web_running: true, web_version: 'easytier-web 2.7.0',
+		core_enabled: true, core_installed: true, core_running: true, core_version: 'easytier-core 2.7.2',
+		web_enabled: true, web_installed: true, web_running: true, web_version: 'easytier-web 2.7.2',
 		etcmd: 'etcmd', core_memory: '32.7 MiB', web_memory: '14.6 MiB', interface: 'tun0',
 		easytierbin: '/usr/bin/easytier-core', webbin: '/usr/bin/easytier-web', web_db_path: ''
 	};

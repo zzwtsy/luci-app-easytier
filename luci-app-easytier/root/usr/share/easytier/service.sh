@@ -1,5 +1,80 @@
 #!/bin/sh
 
+# Core 和 Web 可分别安装或降级。仅在配置了需检查版本的选项时读取本机程序。
+service_version() {
+	local output
+	output="$(timeout 5 "$1" -V 2>/dev/null)" || return 0
+	printf '%s\n' "$output" | awk -v name="$2" '
+		NR == 1 {
+			if (NF == 2 && ($1 == name || (name == "easytier-web" && $1 == "easytier-web-embed"))) v=$2
+			else if (NF == 1) v=$1
+			if (v !~ /^v?[0-9]+\.[0-9]+\.[0-9]+([-+].+)?$/) exit
+			sub(/^v/, "", v); sub(/[-+].*/, "", v)
+			split(v, parts, ".")
+			for (i=1; i<=3; i++) if (length(parts[i]) > 9) exit
+			print v
+		}
+	'
+}
+
+version_at_least() {
+	[ -n "$1" ] && awk -v current="$1" -v minimum="$2" 'BEGIN {
+		split(current, a, "."); split(minimum, b, ".")
+		for (i=1; i<=3; i++)
+			if (a[i]+0 != b[i]+0) exit (a[i]+0 < b[i]+0)
+	}'
+}
+
+# Web 接入地址、DERP、STUN、DNS 记录和转发规则共用 IP 校验，输入不做转义展开。
+valid_service_host() {
+	case "$2" in ''|*[[:space:]]*) return 1 ;; esac
+	printf '%s\n' "$2" | LC_ALL=C awk -v kind="$1" '
+		function ipv4(s, a, i) {
+			if (split(s, a, ".") != 4) return 0
+			for (i=1; i<=4; i++)
+				if (a[i] !~ /^(0|[1-9][0-9]*)$/ || a[i]+0 > 255) return 0
+			return 1
+		}
+		function groups(s, a, n, i) {
+			if (!length(s)) return 0
+			n=split(s, a, ":")
+			for (i=1; i<=n; i++)
+				if (a[i] !~ /^[[:xdigit:]]+$/ || length(a[i]) > 4) return -1
+			return n
+		}
+		function ipv6(s, a, n, left, right) {
+			if (s ~ /\./) {
+				n=split(s, a, ":")
+				if (!ipv4(a[n])) return 0
+				sub(/[^:]+$/, "0:0", s)
+			}
+			n=split(s, a, "::")
+			if (n == 1) return groups(s) == 8
+			left=groups(a[1]); right=groups(a[2])
+			return n == 2 && left >= 0 && right >= 0 && left+right < 8
+		}
+		function host(s, a, n, i) {
+			if (match(s, /:[0-9]+$/)) {
+				if (RLENGTH > 6 || substr(s,RSTART+1)+0 < 1 || substr(s,RSTART+1)+0 > 65535) return 0
+				s=substr(s,1,RSTART-1)
+			} else if (kind == "hostport" || kind == "socket") return 0
+			if (s ~ /^\[.*\]$/) return ipv6(substr(s,2,length(s)-2))
+			if (kind == "socket" || s ~ /^[0-9.]+$/) return ipv4(s)
+			if (!length(s) || length(s) > 253) return 0
+			n=split(s, a, ".")
+			for (i=1; i<=n; i++)
+				if (a[i] !~ /^[a-zA-Z0-9-]+$/ || a[i] ~ /^-|-$/ || length(a[i]) > 63) return 0
+			return 1
+		}
+		{
+			if (kind == "A") exit !ipv4($0)
+			if (kind == "AAAA") exit !ipv6($0)
+			if (kind == "web" && tolower($0) ~ /^(udp|tcp|wss?):\/\//) sub(/^[^:]+:\/\//, "")
+			exit !host($0)
+		}
+	'
+}
+
 # rc.common 在调用服务入口前加载防火墙、Core 和 Web 模块。
 append_value() {
 	local option="$1"
@@ -95,6 +170,7 @@ setup_network() {
 }
 
 cleanup_core_configuration() {
+	cleanup_cli_overlay
 	cleanup_core_interface
 	cleanup_core_firewall_rules
 }
@@ -121,7 +197,11 @@ start_service() {
 # shellcheck disable=SC2154
 stop_service() {
 	load_config
-	[ "$enabled" = 1 ] || cleanup_core_configuration
+	if [ "$enabled" = 1 ]; then
+		cleanup_cli_overlay
+	else
+		cleanup_core_configuration
+	fi
 	[ "$web_enabled" = 1 ] || cleanup_web_firewall
 	commit_firewall_changes
 }

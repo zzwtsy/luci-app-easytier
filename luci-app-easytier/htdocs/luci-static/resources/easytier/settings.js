@@ -1,6 +1,45 @@
 'use strict';
 'require baseclass';
 
+// rpc 返回已安装程序的 -V 输出。Core 与 Web 可独立更新，不能共用包版本。
+function versionAtLeast(status, component, minimum) {
+	var output = status && status[component + '_version'];
+	var match = typeof output === 'string' &&
+		/^(?:easytier-(core|web(?:-embed)?)\s+)?v?(\d{1,9})\.(\d{1,9})\.(\d{1,9})(?:[-+]\S+)?$/.exec(output.trim());
+	if (!match || (match[1] && match[1].replace(/-embed$/, '') !== component))
+		return false;
+	var parts = minimum.split('.');
+	for (var i = 0; i < 3; i++) {
+		if (+match[i + 2] !== +parts[i])
+			return +match[i + 2] > +parts[i];
+	}
+	return true;
+}
+
+// Web 接入地址、DERP 和 STUN 都要求 IPv6 字面量带方括号。
+function validHostPort(value, requirePort) {
+	var match = typeof value === 'string' && /^(\[[\da-f:.]+\]|[a-z\d.-]+)(?::(\d{1,5}))?$/i.exec(value);
+	if (!match || (match[2] ? +match[2] < 1 || +match[2] > 65535 : requirePort))
+		return false;
+	var host = match[1];
+	if (host[0] === '[') {
+		try {
+			return new window.URL('http://' + host).hostname.startsWith('[');
+		}
+		catch (error) {
+			return false;
+		}
+	}
+	var labels = host.split('.');
+	if (/^[\d.]+$/.test(host))
+		return labels.length === 4 && labels.every(function(part) {
+			return String(+part) === part && +part <= 255;
+		});
+	return host.length <= 253 && labels.every(function(label) {
+		return /^[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/i.test(label);
+	});
+}
+
 // 保留 LuCI 的选项卡切换、校验计数和会话记忆，只为可见标签补充键盘操作。
 function navigateTabs(ev) {
 	if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key))
@@ -117,6 +156,8 @@ function prepare(section, starts) {
 
 return baseclass.extend({
 	prepare: prepare,
+	versionAtLeast: versionAtLeast,
+	validHostPort: validHostPort,
 	logLevels: [
 		['off', _('Off')], ['error', _('Error')], ['warn', _('Warning')],
 		['info', _('Info')], ['debug', _('Debug')], ['trace', _('Trace')]

@@ -12,11 +12,18 @@
 2. 将 UCI 配置 `/etc/config/easytier`、`/etc/config/firewall` 和 TOML 文件 `/etc/easytier/config.toml` 备份到设备外。
 3. 如果同时升级自建 Web 控制台，核对数据库路径 `web_db_path`，留空时默认为 `/etc/easytier/et.db`。停止 Web 服务后，一起备份数据库和仍存在的 `-wal`、`-shm` 文件。
 
-**升级自建 Web 后，回退 Web 时需要恢复迁移前的数据库。** 单独在线更新 Core 和 CLI 不会升级 Web 或迁移数据库。
+**回退自建 Web 时需要恢复迁移前的数据库。** LuCI 在线更新只替换 Core 和 CLI。若要升级自建 Web，请单独[更新含 Web 的软件包](#更新软件包)或[上传 Web 程序](usage.md#上传自定义程序)。
+
+## 升级到 Core 2.7.2
+
+- **DNS**　`--accept-dns true` 和 `--tld-dns-zone` 仍可使用。保留现有 UCI 选项 `accept_dns` 和 `tld_dns_zone` 即可。新建 TOML 配置时，建议用 `dns.domain` 设置 Magic DNS 域名。
+- **命令行模式**　Core 2.7.1 起可添加[本机静态 DNS 记录](usage.md#添加本机静态-dns-记录)，2.7.2 起可给[端口转发加备注](usage.md#给端口转发加备注)。启用任一功能前，移除附加参数中的 `-c`、`--config-file` 和 `--config-dir`。降级后原有转发仍生效，暂时忽略不支持的记录或备注。局域网解析需[手动配置 dnsmasq](usage.md#让局域网设备通过-dnsmasq-解析)。
+- **自建 Web**　[OIDC 额外受众](usage.md#指定-oidc-额外受众)需 Web 2.7.2 及以上。在线更新 Core 和 CLI 会保留原有 Web 程序，请单独核对 Web 版本。
+- **DERP**　启用前，请先将同一 OSPF 拓扑内的所有节点升级到支持 DERP 的版本。逐台升级期间保持 DERP 关闭。详见[官方滚动升级指南](https://github.com/EasyTier/EasyTier/blob/v2.7.2/docs/overlay-peers.md#rolling-upgrades)。
 
 ## 迁移到 Core 2.7.0
 
-只需检查正在使用的功能。新增的 Core、心跳和 Gateway 选项需要匹配版本的程序，使用自定义路径时请核对该路径下的实际版本。
+已完成迁移可跳到[更新软件包](#更新软件包)。从 2.7.0 之前的版本直接升级到 2.7.2 时，仍需按下文核对正在使用的功能。Core、心跳和 Gateway 选项需要匹配版本的程序，使用自定义路径时请核对该路径下的实际版本。
 
 ### WireGuard 门户和 TOML
 
@@ -64,6 +71,8 @@ Snapshot 没有稳定软件源。使用 Snapshot 或本地安装包时，请从[
 首次加载防火墙配置时，插件保留已有的 `allow_router_input`。若该项尚未设置，旧的 `auto_config_firewall` 为 `1`、为空或缺失时启用访问，其他值关闭访问。插件会提交 UCI 配置并写入 `firewall_input_migration_version=1`，后续启动不会重复迁移。
 
 ## 回退到旧版本
+
+**如果已启用 DERP**，在降级任一节点或接入旧版节点前，先在所有节点停用 DERP，等待 OSPF 在整个拓扑中撤销所有相关邻接关系。
 
 如果只在 LuCI 中在线更新了 Core 和 CLI，请核对程序路径，按[上传自定义程序](usage.md#上传自定义程序)的步骤恢复备份的两个文件，再手动重启。安装成功后的兼容性问题不会触发自动回退。通过包管理器升级的设备可按以下步骤回退软件包。
 

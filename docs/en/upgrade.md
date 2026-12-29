@@ -12,11 +12,18 @@ If you reach the router over EasyTier, arrange another way to log in first. Sele
 2. Save copies of the UCI files `/etc/config/easytier` and `/etc/config/firewall` and the TOML file `/etc/easytier/config.toml` off the device.
 3. If you are also upgrading the self-hosted Web Console, check the database path in `web_db_path`. A blank path defaults to `/etc/easytier/et.db`. Stop the Web service, then back up the database together with any remaining `-wal` and `-shm` files.
 
-**Rolling back self-hosted Web requires a copy of its database from before migration.** Updating Core and CLI online leaves Web and its database untouched.
+**Rolling back self-hosted Web requires a copy of its database from before migration.** Online updates in LuCI replace only Core and CLI. To upgrade self-hosted Web separately, [update the package that includes Web](#update-packages) or [upload the Web binary](usage.md#upload-custom-binaries).
+
+## Upgrade to Core 2.7.2
+
+- **DNS** — Both `--accept-dns true` and `--tld-dns-zone` still work. Keep your existing `accept_dns` and `tld_dns_zone` UCI settings. For new TOML configurations, use `dns.domain` to set the Magic DNS domain.
+- **Command-line mode** — Core 2.7.1 supports [local static DNS records](usage.md#add-local-static-dns-records). Core 2.7.2 adds [port forwarding comments](usage.md#label-port-forwarding-rules). Remove `-c`, `--config-file` and `--config-dir` from additional arguments before enabling either feature. Older versions keep forwarding traffic and skip unsupported records or comments. To resolve names on the LAN, [configure dnsmasq manually](usage.md#resolve-names-on-the-lan-with-dnsmasq).
+- **Self-hosted Web Console** — [Additional OIDC audiences](usage.md#trust-additional-oidc-audiences) require Web 2.7.2 or later. Check its version separately. Online Core and CLI updates leave the Web binary in place.
+- **DERP** — Keep DERP disabled until every node in the same OSPF topology has been upgraded to a version that supports DERP. See the [upstream rolling upgrade guide](https://github.com/EasyTier/EasyTier/blob/v2.7.2/docs/overlay-peers.md#rolling-upgrades).
 
 ## Migrate to Core 2.7.0
 
-Check only the features you use. The new Core, heartbeat and Gateway options require matching binaries. If you use custom paths, check the versions at those paths.
+If you have already migrated, skip to [Update packages](#update-packages). If you upgrade directly to 2.7.2 from a version earlier than 2.7.0, review the features you use below. Core, heartbeat and Gateway options require matching binaries. If you use custom paths, check the versions at those paths.
 
 ### WireGuard portal and TOML
 
@@ -64,6 +71,8 @@ Under **VPN → EasyTier → Overview**, confirm the binary versions and check t
 The first time the service loads the firewall configuration, it preserves any existing `allow_router_input` value. If unset, access is enabled when the old `auto_config_firewall` is `1`, empty or missing. Any other value disables access. The service commits the UCI configuration with `firewall_input_migration_version=1` so later starts skip this migration.
 
 ## Roll back to an earlier version
+
+**If you use DERP**, disable it on all nodes before downgrading any node or adding an older one. Wait for OSPF to withdraw all related adjacencies across the topology before proceeding.
 
 If you only updated Core and CLI online in LuCI, check the active paths, [upload both backed-up binaries](usage.md#upload-custom-binaries) and restart manually. Compatibility problems after installation do not trigger an automatic rollback. For a package manager upgrade, follow the package rollback steps below.
 

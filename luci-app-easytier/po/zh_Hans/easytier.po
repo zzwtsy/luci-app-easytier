@@ -873,8 +873,8 @@ msgid "Optional public address advertised by this node."
 msgstr "本节点对外公布的可选公共地址。"
 
 #: htdocs/luci-static/resources/view/easytier/config.js:95
-msgid "Obtain the virtual address from EasyTier."
-msgstr "从 EasyTier 获取虚拟地址。"
+msgid "Obtain the virtual IPv4 address from EasyTier."
+msgstr "从 EasyTier 自动获取虚拟 IPv4 地址。"
 
 #: htdocs/luci-static/resources/view/easytier/config.js:97
 msgid "Optional address for dual-stack operation."
@@ -919,10 +919,6 @@ msgstr "路由 CIDR 条目。"
 #: htdocs/luci-static/resources/view/easytier/config.js:136
 msgid "Leave empty to disable SOCKS5."
 msgstr "留空表示禁用 SOCKS5。"
-
-#: htdocs/luci-static/resources/view/easytier/config.js:137
-msgid "Port forwarding rules for EasyTier peers."
-msgstr "EasyTier 对等节点的端口转发规则。"
 
 #: htdocs/luci-static/resources/view/easytier/config.js:160
 msgid "Local management port used by easytier-cli."
@@ -2227,3 +2223,209 @@ msgstr "自定义加速地址须解析到公网 IP，请检查域名和 DNS 设�
 #: htdocs/luci-static/resources/easytier/update.js:74
 msgid "Use a public HTTPS domain that returns the ZIP directly. The full GitHub download URL is appended to this prefix. The prefix is not saved."
 msgstr "请使用能直接返回 ZIP 的公网 HTTPS 域名。系统会在前缀后拼接完整的 GitHub 下载链接，不保存该前缀。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:84
+msgid "Initial IPv4 Subnet"
+msgstr "IPv4 初始网段"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:85
+#: htdocs/luci-static/resources/view/easytier/config.js:100
+msgid "Optional. Peer-advertised subnets take priority."
+msgstr "可选。优先使用其他节点通告的网段。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:92
+msgid "Clear the static IPv4 address to set an initial DHCP subnet."
+msgstr "如需指定 DHCP 初始网段，请清空静态 IPv4 地址。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:93
+msgid "Enter an IPv4 network address with a prefix from /0 to /30."
+msgstr "请输入 IPv4 网络地址，前缀长度应为 /0 至 /30。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:98
+msgid "Enable DHCPv6"
+msgstr "启用 DHCPv6"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:98
+msgid "Obtain the virtual IPv6 address from EasyTier."
+msgstr "从 EasyTier 自动获取虚拟 IPv6 地址。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:99
+msgid "Initial IPv6 Subnet"
+msgstr "IPv6 初始网段"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:105
+msgid "Clear the static IPv6 address to use DHCPv6."
+msgstr "如需启用 DHCPv6，请清空静态 IPv6 地址。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:107
+msgid "Enter an IPv6 network within fc00::/7 or 2000::/3 with a prefix no longer than /126."
+msgstr "请输入 fc00::/7 或 2000::/3 范围内的 IPv6 网络地址，前缀长度不能超过 /126。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:114
+#: htdocs/luci-static/resources/view/easytier/config.js:189
+msgid "Enable DERP"
+msgstr "启用 DERP"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:115
+msgid "Upgrade every node in the OSPF topology before enabling DERP. Core enables secure mode automatically."
+msgstr "启用前请升级同一 OSPF 拓扑内的所有节点。Core 会自动开启安全模式。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:117
+msgid "DERP Nodes"
+msgstr "DERP 节点"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:120
+msgid "Use derp://HOST or derp://HOST:PORT."
+msgstr "请使用 derp://主机 或 derp://主机:端口 格式。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:121
+msgid "DERP Map"
+msgstr "DERP Map"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:122
+msgid "Core reads the JSON map once at startup. You can also enter individual nodes above."
+msgstr "Core 只在启动时读取一次 JSON 节点列表。也可在上方逐项添加节点。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:127
+msgid "Use 3 to 64 characters. DERP rejects default, easytier, mesh, network, test and vpn."
+msgstr "网络名称需为 3 至 64 个字符。DERP 不接受 default、easytier、mesh、network、test 和 vpn。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:131
+msgid "DERP requires at least 16 UTF-8 bytes and two character types among uppercase, lowercase, numbers and other characters."
+msgstr "DERP 网络密钥至少需要 16 个 UTF-8 字节，且须包含大写字母、小写字母、数字和其他字符中的至少两类。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:135
+msgid "Add a DERP node or enter a DERP map."
+msgstr "请添加 DERP 节点或填写 DERP Map。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:137
+msgid "Enter an HTTP(S) URL or an absolute path to a JSON file."
+msgstr "请输入 HTTP(S) 地址或 JSON 文件的绝对路径。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:139
+msgid "Enable encryption on the Security tab to use DERP."
+msgstr "请在“安全”页取消勾选“禁用加密”后再启用 DERP。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:141
+msgid "Check Additional Arguments. DERP requires encryption and secure mode, and cannot use --credential."
+msgstr "请检查附加命令行参数。DERP 需要开启加密和安全模式，且不能使用 --credential。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:169
+msgid "Core Compatibility"
+msgstr "Core 兼容性"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:170
+msgid "Install Core 2.7.2 or later to access all options. Saved settings are preserved."
+msgstr "安装 Core 2.7.2 或更高版本后可使用全部选项。已保存的设置会保留。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:190
+msgid "Disable DERP before starting an older Core."
+msgstr "启动旧版 Core 前请关闭 DERP。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:220
+msgid "STUN Servers (IPv6)"
+msgstr "IPv6 STUN 服务器"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:221
+msgid "Set IPv6 servers here if you customize UDP STUN and still need IPv6 discovery."
+msgstr "自定义 UDP STUN 后，如需继续探测 IPv6，请在此填写 IPv6 STUN 服务器。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:225
+msgid "Enter HOST:PORT. Enclose IPv6 addresses in brackets."
+msgstr "请输入主机:端口，IPv6 地址需加方括号。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:332
+msgid "LZO (unavailable)"
+msgstr "LZO（不可用）"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:335
+msgid "Enable UDP Forward Error Correction"
+msgstr "启用 UDP 前向纠错"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:336
+msgid "Adds recovery packets on lossy links. Both peers must support UDP FEC. Enabling it on one side uses extra bandwidth in both directions."
+msgstr "通过冗余数据包恢复丢失的数据。两端都需支持 UDP FEC，任一端启用后都会增加双向带宽占用。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:337
+msgid "Include KCP Proxy Traffic"
+msgstr "对 KCP 代理流量启用纠错"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:338
+msgid "Include QUIC Proxy Traffic"
+msgstr "对 QUIC 代理流量启用纠错"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:47
+msgid "Device Enrollment Address"
+msgstr "设备接入地址"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:51
+msgid "Requires EasyTier Web 2.7.2 or later. Existing settings are preserved."
+msgstr "需要 EasyTier Web 2.7.2 或更高版本。已保存的设置会保留。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:55
+msgid "Address shown in the device enrollment command. Leave empty to use the API hostname or, if unset, the Web Console hostname. This does not change listen addresses or the API host."
+msgstr "用于设备接入命令。留空时优先使用 API 主机名，未设置时使用控制台主机名。此项不会更改监听地址或 API 主机。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:61
+msgid "Use a hostname, IPv4 or bracketed IPv6 address with an optional port and an optional udp://, tcp://, ws:// or wss:// prefix."
+msgstr "请输入主机名、IPv4 地址或带方括号的 IPv6 地址。可指定端口，也可加上 udp://、tcp://、ws:// 或 wss:// 前缀。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:238
+msgid "Append a space and # to add a comment, for example tcp://127.0.0.1:8080/10.0.0.8:80 # NAS."
+msgstr "在规则后加空格和 # 即可填写备注，例如 tcp://127.0.0.1:8080/10.0.0.8:80 # NAS。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:239
+msgid "Port forwarding remains active. Comments require Core 2.7.2 or later."
+msgstr "仍会执行端口转发。备注需要 Core 2.7.2 或更高版本。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:242
+msgid "Use tcp://IP:PORT/IP:PORT or udp://IP:PORT/IP:PORT followed by a space, # and a non-empty comment."
+msgstr "请使用 tcp://IP:端口/IP:端口 或 udp://IP:端口/IP:端口，后接空格、# 和非空备注。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:336
+msgid "Use a specific domain such as et.net. to preview dnsmasq settings."
+msgstr "请填写 et.net. 这样的具体域名，查看 dnsmasq 配置示例。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:347
+msgid "Static DNS Records"
+msgstr "静态 DNS 记录"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:348
+msgid "One record per entry, relative to the zone. Use @ for the zone itself. Examples include nas A 10.0.0.8, nas AAAA fd00::8 and files CNAME nas. Records stay on this device."
+msgstr "每项填写一条记录，名称相对于当前区域，@ 代表区域本身。例如 nas A 10.0.0.8、nas AAAA fd00::8 或 files CNAME nas。记录仅在本机生效。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:351
+msgid "Enter NAME A IPv4, NAME AAAA IPv6 or NAME CNAME TARGET."
+msgstr "请使用“名称 A IPv4”、“名称 AAAA IPv6”或“名称 CNAME 目标”格式。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:357
+msgid "Enter a domain such as et.net. for the static records."
+msgstr "请为静态记录填写有效域名，例如 et.net.。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:359
+msgid "Remove duplicate records. A CNAME cannot share a name with another record."
+msgstr "请删除重复记录。CNAME 不能与其他同名记录共存。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:364
+msgid "dnsmasq Forwarding"
+msgstr "dnsmasq 转发"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:365
+msgid "Optional. For a trusted zone only, add these lines to the intended dnsmasq section of /etc/config/dhcp and restart dnsmasq. EasyTier does not apply these lines."
+msgstr "可选。仅对受信任的域，将这两行添加到 /etc/config/dhcp 中对应的 dnsmasq 实例并重启 dnsmasq。EasyTier 不会自动应用这些设置。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:404
+msgid "Static DNS records and port forwarding comments use a temporary configuration file. Remove conflicting configuration file, directory or environment parsing arguments."
+msgstr "静态 DNS 记录和端口转发备注需要临时配置文件。请移除冲突的配置文件、配置目录或环境变量解析参数。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:109
+msgid "Trusted Extra Audiences"
+msgstr "额外受信任的受众"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:115
+msgid "Only trust additional ID token audiences you need, separated by commas. The token must still include this application’s client ID."
+msgstr "仅添加确实需要信任的 ID 令牌受众，用英文逗号分隔。令牌仍须包含本应用的客户端 ID。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:126
+msgid "Use non-empty audiences without surrounding spaces. The list cannot start with a hyphen."
+msgstr "受众不能为空或带有首尾空格，列表不能以连字符开头。"

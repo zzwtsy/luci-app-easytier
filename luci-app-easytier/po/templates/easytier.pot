@@ -874,7 +874,7 @@ msgid "Optional public address advertised by this node."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:95
-msgid "Obtain the virtual address from EasyTier."
+msgid "Obtain the virtual IPv4 address from EasyTier."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:97
@@ -919,10 +919,6 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:136
 msgid "Leave empty to disable SOCKS5."
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/config.js:137
-msgid "Port forwarding rules for EasyTier peers."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:160
@@ -2227,4 +2223,210 @@ msgstr ""
 
 #: htdocs/luci-static/resources/easytier/update.js:74
 msgid "Use a public HTTPS domain that returns the ZIP directly. The full GitHub download URL is appended to this prefix. The prefix is not saved."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:84
+msgid "Initial IPv4 Subnet"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:85
+#: htdocs/luci-static/resources/view/easytier/config.js:100
+msgid "Optional. Peer-advertised subnets take priority."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:92
+msgid "Clear the static IPv4 address to set an initial DHCP subnet."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:93
+msgid "Enter an IPv4 network address with a prefix from /0 to /30."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:98
+msgid "Enable DHCPv6"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:98
+msgid "Obtain the virtual IPv6 address from EasyTier."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:99
+msgid "Initial IPv6 Subnet"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:105
+msgid "Clear the static IPv6 address to use DHCPv6."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:107
+msgid "Enter an IPv6 network within fc00::/7 or 2000::/3 with a prefix no longer than /126."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:114
+#: htdocs/luci-static/resources/view/easytier/config.js:189
+msgid "Enable DERP"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:115
+msgid "Upgrade every node in the OSPF topology before enabling DERP. Core enables secure mode automatically."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:117
+msgid "DERP Nodes"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:120
+msgid "Use derp://HOST or derp://HOST:PORT."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:121
+msgid "DERP Map"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:122
+msgid "Core reads the JSON map once at startup. You can also enter individual nodes above."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:127
+msgid "Use 3 to 64 characters. DERP rejects default, easytier, mesh, network, test and vpn."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:131
+msgid "DERP requires at least 16 UTF-8 bytes and two character types among uppercase, lowercase, numbers and other characters."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:135
+msgid "Add a DERP node or enter a DERP map."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:137
+msgid "Enter an HTTP(S) URL or an absolute path to a JSON file."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:139
+msgid "Enable encryption on the Security tab to use DERP."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:141
+msgid "Check Additional Arguments. DERP requires encryption and secure mode, and cannot use --credential."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:169
+msgid "Core Compatibility"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:170
+msgid "Install Core 2.7.2 or later to access all options. Saved settings are preserved."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:190
+msgid "Disable DERP before starting an older Core."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:220
+msgid "STUN Servers (IPv6)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:221
+msgid "Set IPv6 servers here if you customize UDP STUN and still need IPv6 discovery."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:225
+msgid "Enter HOST:PORT. Enclose IPv6 addresses in brackets."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:332
+msgid "LZO (unavailable)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:335
+msgid "Enable UDP Forward Error Correction"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:336
+msgid "Adds recovery packets on lossy links. Both peers must support UDP FEC. Enabling it on one side uses extra bandwidth in both directions."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:337
+msgid "Include KCP Proxy Traffic"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:338
+msgid "Include QUIC Proxy Traffic"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:47
+msgid "Device Enrollment Address"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:51
+msgid "Requires EasyTier Web 2.7.2 or later. Existing settings are preserved."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:55
+msgid "Address shown in the device enrollment command. Leave empty to use the API hostname or, if unset, the Web Console hostname. This does not change listen addresses or the API host."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:61
+msgid "Use a hostname, IPv4 or bracketed IPv6 address with an optional port and an optional udp://, tcp://, ws:// or wss:// prefix."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:238
+msgid "Append a space and # to add a comment, for example tcp://127.0.0.1:8080/10.0.0.8:80 # NAS."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:239
+msgid "Port forwarding remains active. Comments require Core 2.7.2 or later."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:242
+msgid "Use tcp://IP:PORT/IP:PORT or udp://IP:PORT/IP:PORT followed by a space, # and a non-empty comment."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:336
+msgid "Use a specific domain such as et.net. to preview dnsmasq settings."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:347
+msgid "Static DNS Records"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:348
+msgid "One record per entry, relative to the zone. Use @ for the zone itself. Examples include nas A 10.0.0.8, nas AAAA fd00::8 and files CNAME nas. Records stay on this device."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:351
+msgid "Enter NAME A IPv4, NAME AAAA IPv6 or NAME CNAME TARGET."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:357
+msgid "Enter a domain such as et.net. for the static records."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:359
+msgid "Remove duplicate records. A CNAME cannot share a name with another record."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:364
+msgid "dnsmasq Forwarding"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:365
+msgid "Optional. For a trusted zone only, add these lines to the intended dnsmasq section of /etc/config/dhcp and restart dnsmasq. EasyTier does not apply these lines."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:404
+msgid "Static DNS records and port forwarding comments use a temporary configuration file. Remove conflicting configuration file, directory or environment parsing arguments."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:109
+msgid "Trusted Extra Audiences"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:115
+msgid "Only trust additional ID token audiences you need, separated by commas. The token must still include this application’s client ID."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:126
+msgid "Use non-empty audiences without surrounding spaces. The list cannot start with a hyphen."
 msgstr ""

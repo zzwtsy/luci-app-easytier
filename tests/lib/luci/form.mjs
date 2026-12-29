@@ -10,6 +10,7 @@ export function createForm() {
 	root.querySelectorAll = selector => selector === '[data-tab]' ? Object.values(tabs) : [];
 	const section = {
 		render: () => root,
+		formvalue(sectionId, key) { return fields[key].formvalue(sectionId); },
 		tab(id, title, description) {
 			assert.ok(!tabs[id], 'duplicate tab ' + id);
 			tabs[id] = {

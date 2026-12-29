@@ -10,7 +10,8 @@
 htdocs/luci-static/resources/view/easytier/   概览、Core 设置、诊断、TOML 和 Web 页面
 htdocs/luci-static/resources/easytier/
   common.js                                   RPC 调用、服务状态确认与操作反馈
-  settings.js                                 Core 和 Web 表单分组、键盘导航、校验提示
+  settings.js                                 Core 和 Web 表单分组、键盘导航、版本比较和地址校验
+  cli_validation.js                           DHCP、DERP、DNS 记录、转发备注和参数冲突校验
   program.js                                  概览中的程序路径与上传管理
   update.js                                   Core 和 CLI 版本检查、安装确认与进度
   peers.js                                    概览和诊断共用的节点解析与摘要
@@ -24,6 +25,8 @@ root/etc/init.d/easytier                      procd 入口，加载防火墙和�
 root/usr/share/easytier/
   service.sh                                  UCI 加载、共用参数处理、网络与服务编排
   service-core.sh                             Core 预检、CLI/TOML/Web 三种启动方式
+  service-cli.sh                              检查命令行新选项的版本与取值，组装 DHCP、DERP 和传输参数
+  service-overlay.sh                          生成并校验命令行模式下的静态 DNS 记录和转发备注
   service-web.sh                              自建 Web 控制台的预检、参数与启动
   firewall.sh                                 UCI 网络与防火墙规则管理
   manage-upload.sh                            上传校验、程序暂存、替换与回滚
@@ -37,7 +40,8 @@ root/usr/share/easytier/
 
 | 改动 | 同步核对 | 相关检查 |
 | --- | --- | --- |
-| Core 或 Web 设置 | `config.js` 或 `web.js`、`settings.js`、`root/etc/config/easytier` 默认值、`service.sh` 和对应的 `service-core.sh` 或 `service-web.sh`。网络规则还涉及 `firewall.sh` | `npm run test:luci`、`npm run test:runtime` |
+| Core 或 Web 设置 | `config.js` 或 `web.js`、`settings.js`、`root/etc/config/easytier` 默认值、`service.sh` 和对应的 `service-core.sh` 或 `service-web.sh`。命令行选项还涉及 `cli_validation.js` 和 `service-cli.sh`，网络规则涉及 `firewall.sh` | `npm run test:luci`、`npm run test:runtime` |
+| 命令行模式的静态 DNS 和转发备注 | `config.js`、`cli_validation.js`、`service-overlay.sh`、`service-cli.sh`、`service-core.sh` | `tests/luci/config.test.mjs`、`tests/runtime/service-core.test.sh`、`npm run test:browser` |
 | TOML 与机器 ID | `toml.js`、`service-core.sh`、文件路径和方法 ACL | `tests/luci/toml.test.mjs`、`tests/runtime/service-core.test.sh` |
 | 概览与程序安装 | `status.js`、`program.js`、`manage`、`manage-upload.sh` | `tests/luci/program.test.mjs`、`tests/runtime/manage-upload.test.sh` |
 | 在线更新 Core 和 CLI | `program.js`、`update.js`、`manage`、`rpc`、`update`、`update-release.sh`、`update-install.sh`、`manage-upload.sh` 与 ACL | `npm run test:luci`、`npm run test:contracts`、`npm run test:runtime` |
@@ -143,7 +147,9 @@ ZIP 默认直连 GitHub，也可通过 `https://gh-proxy.org/` 或[自定义加�
 2. 在 `version.mk` 更新 `EASYTIER_DEFAULT_VERSION` 和该版本所有资产的 `EASYTIER_HASH_*`；不要只更新当前手头设备对应的架构。
 3. 运行 `npm run check` 和 `.github/scripts/check-arm-abi.sh`。只验证构建时可保留 LuCI 版本。正式发布包含新 Core 的软件包时再递增 `LUCI_APP_VERSION`。
 
-### 同步 EasyTier 2.7.0
+### EasyTier 2.7.x 兼容性
+
+Core 与 Web 可单独替换。LuCI 根据现有 `status` 返回的两个版本分别显示[受支持的设置](docs/usage.md)，启动脚本只在使用相应新选项时通过程序的 `-V` 复核。切换启动方式或降级时保留 UCI 原值。版本过低或无法识别时，记录日志并跳过不支持的参数，IPv4 DHCP 回退到原有的 `-d`。如果启用了 DERP，命令行模式会拒绝启动，避免无意间失去安全模式。升级或关闭 DERP 后可恢复。
 
 同步的上游 LuCI 提交为 `9c51d3f8d2bfcefd039f2ff2354c6a7674293a06`。新增 UCI 字段沿用上游命名。JavaScript 表单负责配置，`service-core.sh` 和 `service-web.sh` 分别组装启动参数。旧版 Lua 页面和配套下载脚本已移除。
 
@@ -151,7 +157,17 @@ ZIP 默认直连 GitHub，也可通过 `https://gh-proxy.org/` 或[自定义加�
 - 官方 Web 账号简写在运行时补全为完整 URL；多线程开关显式传递 `true` 或 `false`，保持升级前的界面语义。
 - `--gateway-relay-data` 只传开关本身；上游脚本附带的 `true` 会被官方 2.7.0 程序拒绝。
 - 保留本地同步 TOML 校验和 `respawn 3600 5 5`。诊断查询继续按需执行，增加请求串行化、隐藏页面暂停和统计/ACL 翻译；复制保留原始输出。
-- `npm run test:runtime` 可通过 `EASYTIER_TEST_CORE`、`EASYTIER_TEST_WEB` 指向主机架构的官方程序，额外核对生成参数是否被接受。常规检查不要求这些二进制；设备上的 VPN Portal、Web 数据库迁移与回退仍需实机验证。
+- 2.7.2 的帮助隐藏了 `--tld-dns-zone`，现有 UCI 配置仍传递该参数。节点输出中的 `cost=ring` 表示本机内部连接。概览统计排除它，诊断页保留它。回归样本 `tests/fixtures/peers-2.7.2-derp.json` 来自仅配置回环 DERP 地址的单节点环境。
+- 命令行模式只把启用的 `dns_records`（Core 2.7.1 起）和带备注的 `port_forward`（2.7.2 起）写入 `/var/run/easytier-cli.toml`。临时文件权限为 `0600`，通过 Core 预检后原子替换，由 procd 跟踪，停用或切换模式时清理。Core 仅合并单个 `-c` 文件，启动时用 `--disable-env-parsing` 保留备注原文。普通规则仍通过启动参数传递。
+- LuCI 只展示当前域名的 dnsmasq 配置示例，无需增加 DHCP 写权限。Web 2.7.2 起，只有启用 OIDC 时才传递 `web_oidc_extra_audiences`。
+
+可将环境变量指向已校验、与主机架构匹配的官方程序。`npm run test:runtime` 使用 `EASYTIER_TEST_CORE` 和 `EASYTIER_TEST_WEB` 检查启动参数，`npm run test:contracts` 使用 `EASYTIER_TEST_CLI` 检查诊断子命令。以下命令同时启用这三项可选检查。实际组网、VPN 门户、Web 数据库迁移和回退仍需在设备上验证。
+
+```sh
+bin=/path/to/easytier-linux-x86_64
+EASYTIER_TEST_CORE="$bin/easytier-core" EASYTIER_TEST_WEB="$bin/easytier-web-embed" \
+  EASYTIER_TEST_CLI="$bin/easytier-cli" npm run check
+```
 
 ### 维护 OpenWrt SDK 和架构
 

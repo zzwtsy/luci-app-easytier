@@ -104,6 +104,18 @@
 .et-editor input[type="text"] { width: 20em; max-width: 100%; box-sizing: border-box; }
 .et-editor .cbi-section,
 .et-settings .cbi-value { overflow-wrap: anywhere; }
+.et-settings [data-name="_dnsmasq"] output {
+	display: block;
+	font-family: monospace;
+	white-space: pre-wrap;
+	user-select: all;
+}
+/* LuCI 将浮动错误提示直接挂在 body 上，长提示也要适应窄屏。 */
+body[data-page^="admin-vpn-easytier-"] > .cbi-tooltip.error {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	max-width: min(32rem, 85vw);
+}
 .et-settings .et-error:not(:empty),
 .et-overview .et-error:not(:empty) {
 	margin-top: .5rem;
