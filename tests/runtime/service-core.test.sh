@@ -327,8 +327,7 @@ EOF
 	unset 'CONFIG_VALUES[main.comp]' 'LIST_VALUES[main.extra_args]'
 	CONFIG_VALUES[main.tld_dns_zone]=mesh.example.
 	LIST_VALUES[main.dns_records]=$'alias CNAME host.example.\nother CNAME @'
-	export TEST_BINARY_VERSION='easytier-core 2.7.1'
-	run_core
+	TEST_BINARY_VERSION='easytier-core 2.7.1' run_core
 	assert_version_probes easytier-core
 	assert_option_values -c "$CLI_OVERLAY"
 	assert_option_values --port-forward "$plain" "$annotated"
@@ -336,8 +335,8 @@ EOF
 	grep -Fxq 'origin = "mesh.example."' "$CLI_OVERLAY" || fail "Missing custom DNS zone"
 	[[ "$(cat "$CLI_OVERLAY")" != *port_forward* && "${LOG_MESSAGES[*]}" == *'port forwarding comments'* ]] ||
 		fail "Core 2.7.1 should omit comments only"
-	for TEST_BINARY_VERSION in 'easytier-core 2.7.0' unknown; do
-		run_core
+	for version in 'easytier-core 2.7.0' unknown; do
+		TEST_BINARY_VERSION="$version" run_core
 		assert_version_probes easytier-core
 		assert_option_values -c
 		assert_option_values --disable-env-parsing
@@ -345,7 +344,6 @@ EOF
 		[[ ! -e "$CLI_OVERLAY" && "${#PROCD_FILES[@]}" == 0 && "${LOG_MESSAGES[*]}" == *'static DNS records'* ]] ||
 			fail "Core downgrade retained the overlay or missed the DNS warning"
 	done
-	unset TEST_BINARY_VERSION
 	CONFIG_VALUES[main.accept_dns]=0
 	run_core
 	assert_version_probes easytier-core
@@ -374,24 +372,23 @@ EOF
 	CONFIG_VALUES[main.enable_udp_fec]=1
 	CONFIG_VALUES[main.enable_udp_fec_kcp]=1
 	CONFIG_VALUES[main.enable_udp_fec_quic]=1
-	export TEST_BINARY_VERSION='easytier-core 2.7.0-8b7f1f01'
-	run_core
+	TEST_BINARY_VERSION='easytier-core 2.7.0-8b7f1f01' run_core
 	assert_version_probes easytier-core
 	assert_args easytier_core "Core 2.7.0" "$TMP/easytier-core" --network-name 'mesh network' \
 		--network-secret 'secret with spaces' -d --hostname 'router name' --multi-thread false \
 		--stun-servers-v6 '[2001:db8::1]:3478' --stun-servers-v6 stun.example.org:3478 \
 		--bind-device false --console-log-level off
 	[[ "${LOG_MESSAGES[*]}" == *2.7.1* ]] || fail "Downgrade did not warn about skipped options"
-	for TEST_BINARY_VERSION in 'easytier-core 2.6.10' unknown 'easytier-web 2.7.2'; do
-		run_core
+	for version in 'easytier-core 2.6.10' unknown 'easytier-web 2.7.2'; do
+		TEST_BINARY_VERSION="$version" run_core
 		assert_version_probes easytier-core
 		assert_option_values --stun-servers-v6
 		assert_option_values --dhcpv6
 		assert_option_values --compression
 	done
 	[[ ! -e "$TMP/checked-cidrs" ]] || fail "An older Core received a CIDR check"
-	for TEST_BINARY_VERSION in 'easytier-core 2.7.1-0d9c52b1-20261115' v2.10.0; do
-		run_core
+	for version in 'easytier-core 2.7.1-0d9c52b1-20261115' v2.10.0; do
+		TEST_BINARY_VERSION="$version" run_core
 		assert_version_probes easytier-core
 		[[ "$(cat "$TMP/checked-cidrs")" == $'-d\n10.2.0.0/24\n--dhcpv6\nfd42::/64' ]] || fail "CIDR preflight used the wrong arguments"
 		assert_args easytier_core "Core 2.7.1+" "$TMP/easytier-core" --network-name 'mesh network' \
@@ -564,10 +561,8 @@ EOF
 	LIST_VALUES[main.derp_peers]='derp://relay.example.org'
 	run_core
 	assert_option_values --derp-map "${CONFIG_VALUES[main.derp_map]}"
-	export TEST_BINARY_VERSION='easytier-core 2.7.1'
-	assert_core_rejected "DERP on a downgraded Core"
-	export TEST_BINARY_VERSION='easytier-core 2.7.2' TEST_VERSION_EXIT=124
-	assert_core_rejected "DERP on an unverified Core"
+	TEST_BINARY_VERSION='easytier-core 2.7.1' assert_core_rejected "DERP on a downgraded Core"
+	TEST_BINARY_VERSION='easytier-core 2.7.2' TEST_VERSION_EXIT=124 assert_core_rejected "DERP on an unverified Core"
 	[[ "${LOG_MESSAGES[*]}" == *'DERP requires EasyTier Core 2.7.2'* ]] || fail "Missing DERP version warning"
 	[[ "${LOG_MESSAGES[*]}" != *private-* && "${LOG_MESSAGES[*]}" != *中文* ]] || fail "DERP log contains sensitive values"
 	CONFIG_VALUES[main.derp_enabled]=0
