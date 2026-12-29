@@ -22,6 +22,7 @@ export default [
 				diagnosticTable: "readonly",
 				peerData: "readonly",
 				programManager: "readonly",
+				settings: "readonly",
 				FormData: "readonly",
 				L: "readonly",
 				dom: "readonly",

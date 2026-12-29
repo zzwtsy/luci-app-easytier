@@ -3,6 +3,7 @@
 .et-overview .et-actions,
 .et-overview .et-component,
 .et-overview .et-component-info,
+.et-editor .et-editor-actions,
 .et-diagnostics .et-toolbar {
 	display: flex;
 	flex-wrap: wrap;
@@ -34,6 +35,7 @@
 	overflow-wrap: anywhere;
 }
 
+.et-editor .et-editor-actions,
 .et-overview .et-actions {
 	margin-top: .75rem;
 	gap: .5rem;
@@ -67,14 +69,19 @@
 .et-overview [role="status"]:not(:empty) { margin-block: .6rem; }
 .et-overview .cbi-section { margin-block: 1rem; }
 .et-overview summary,
+.et-settings summary,
 .et-diagnostics summary { cursor: pointer; }
-.et-overview summary {
+.et-overview summary,
+.et-settings summary {
 	padding-block: .75rem;
 	font-size: 1.1em;
 	font-weight: bold;
 }
 
 .et-overview :focus-visible,
+.et-settings .cbi-tabmenu > li > a:focus-visible,
+.et-settings :focus-visible,
+.et-editor :focus-visible,
 .et-diagnostics :focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: 2px;
@@ -82,6 +89,25 @@
 .et-diagnostics .et-scroll:focus-visible,
 .et-diagnostics .et-scroll summary:focus-visible,
 .et-overview .et-scroll:focus-visible { outline-offset: -2px; }
+
+.et-editor .et-editor-actions { justify-content: flex-end; }
+.et-editor .et-editor-actions [aria-live] { margin-inline-end: auto; }
+.et-editor textarea { font-family: monospace; width: 100%; box-sizing: border-box; }
+.et-editor input[type="text"] { width: 20em; max-width: 100%; box-sizing: border-box; }
+.et-editor .cbi-section,
+.et-settings .cbi-value { overflow-wrap: anywhere; }
+.et-settings .et-error:not(:empty) {
+	margin-top: .5rem;
+	font-weight: bold;
+	border-inline-start: .25rem solid var(--error-color-high, #b42b20);
+	padding-inline-start: .5rem;
+}
+
+.et-settings .et-group {
+	padding-block: .35rem;
+	border-bottom: 1px solid rgba(128,128,128,.25);
+}
+.et-settings .et-group > h4 { margin: .6rem 0; }
 
 .et-diagnostics .cbi-button[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
 .et-diagnostics pre { white-space: pre-wrap; overflow: auto; max-height: 70vh; overflow-wrap: anywhere; }
@@ -105,6 +131,39 @@
 }
 
 @media (max-width: 700px) {
+	.et-settings .cbi-tabmenu {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: .35rem;
+		margin: .75rem 0;
+		padding: 0;
+		background: none;
+	}
+	.et-settings .cbi-tabmenu > li {
+		max-width: none;
+		height: auto;
+		margin: 0;
+		border: 1px solid rgba(128,128,128,.4);
+		border-radius: .3rem;
+	}
+	.et-settings .cbi-tabmenu > li > a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		min-height: 42px;
+		padding: .25rem;
+		box-sizing: border-box;
+		line-height: 1.25;
+		text-align: center;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+	.et-settings .cbi-tabmenu .cbi-tab {
+		box-shadow: inset 0 -3px currentColor;
+		font-weight: bold;
+	}
+	.et-settings .et-group { border-bottom: none; }
 	.et-overview .et-service { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
 	.et-overview .et-component,
 	.et-overview .et-component-info { gap: .4rem .65rem; }
@@ -112,8 +171,19 @@
 	.et-overview .et-paths { grid-template-columns: minmax(0, 1fr); }
 	.et-overview .et-scroll td,
 	.et-overview .et-scroll th { padding: .5rem .25rem; }
+	.et-editor textarea { max-height: 55vh; }
+	.et-editor .et-editor-actions [aria-live]:not(:empty) { flex-basis: 100%; }
+	.et-editor .cbi-button,
 	.et-diagnostics .cbi-button,
-	.et-overview .cbi-button { min-height: 40px; max-width: 100%; white-space: normal; }
+	.et-overview .cbi-button,
+	.et-settings .cbi-button { min-height: 40px; max-width: 100%; white-space: normal; }
+	.et-settings .cbi-value-field .control-group { min-height: 40px; }
+	.et-settings .control-group .cbi-button,
+	.et-settings .control-group .btn { min-width: 40px; line-height: 38px; box-sizing: border-box; }
+	.et-settings .cbi-value input[type="text"],
+	.et-settings .cbi-value input[type="password"],
+	.et-settings select,
+	.et-editor input[type="text"],
 	.et-diagnostics .et-toolbar input[type="search"],
 	.et-diagnostics .et-toolbar select { min-height: 40px; }
 	.et-diagnostics .et-toolbar { gap: .5rem; }
@@ -151,4 +221,8 @@
 		font-weight: normal;
 	}
 	.et-diagnostics .et-peer-table summary { padding: .7rem 0; }
+}
+
+@media (max-width: 360px) {
+	.et-settings .cbi-tabmenu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
