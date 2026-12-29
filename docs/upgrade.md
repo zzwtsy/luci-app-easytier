@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [English](en/upgrade.md)
 
-本分支使用 LuCI 插件 3.1.0，[默认 Core 版本](../version.mk)为 2.7.0。请在 [Core 2.7.0 发布页](https://github.com/EasyTier/EasyTier/releases/tag/v2.7.0)核对变更说明和预发布标注。
+本分支使用 LuCI 插件 3.2.0，[默认 Core 版本](../version.mk)为 2.7.2。完整变更见 [EasyTier 2.7.2 发布说明](https://github.com/EasyTier/EasyTier/releases/tag/v2.7.2)。
 
 ## 升级前备份
 

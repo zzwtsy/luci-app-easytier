@@ -18,7 +18,7 @@
 | 未启用 | 在 **设置 → 基本设置** 勾选 **启用 EasyTier Core**，保存并应用。 |
 | 已停止 | 在 **概览** 点击 **启动**。若 Web 已在运行，点击 **重启** 会同时重启 Web。若 Core 再次停止，到 **诊断 → 日志** 查看错误。 |
 
-刚升级到 Core 2.7.0 时，重点核对 [WireGuard 门户和 TOML 配置](upgrade.md#wireguard-门户和-toml)。
+从 Core 2.7.0 之前的版本升级时，重点核对 [WireGuard 门户和 TOML 配置](upgrade.md#wireguard-门户和-toml)。
 
 ## Core 在运行，为什么看不到其他节点？
 

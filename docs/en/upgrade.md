@@ -2,7 +2,7 @@
 
 [Project home](../../README_EN.md) · [简体中文](../upgrade.md)
 
-This branch uses LuCI app 3.1.0 and [defaults to Core 2.7.0](../../version.mk). Read the [Core 2.7.0 release notes](https://github.com/EasyTier/EasyTier/releases/tag/v2.7.0) and check whether the release is marked as a pre-release.
+This branch uses LuCI app 3.2.0 and [defaults to Core 2.7.2](../../version.mk). See the [EasyTier 2.7.2 release notes](https://github.com/EasyTier/EasyTier/releases/tag/v2.7.2) for the full list of changes.
 
 ## Back up before upgrading
 

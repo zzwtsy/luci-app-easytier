@@ -36,7 +36,7 @@ The screenshots use the LuCI Bootstrap dark theme with sample peers, traffic and
 ## Quick start
 
 > [!WARNING]
-> **Upgrading to Core 2.7.0?** [Back up UCI and TOML](docs/en/upgrade.md) first. If you also upgrade self-hosted Web, back up its database so you can roll back after migration.
+> **Upgrading Core?** [Back up UCI and TOML](docs/en/upgrade.md) first. If you also upgrade self-hosted Web, back up its database so you can roll back after migration.
 
 ### 1. Choose a package
 

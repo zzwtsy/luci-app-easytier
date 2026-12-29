@@ -18,7 +18,7 @@ Check that `luci-app-easytier` is installed, refresh LuCI and open **VPN → Eas
 | Disabled | Select **Enable EasyTier Core** under **Settings → General Settings**, then save and apply. |
 | Stopped | On **Overview**, select **Start**. If Web is already running, **Restart** also restarts Web. If Core stops again, check **Diagnostics → Logs**. |
 
-After upgrading to Core 2.7.0, review the [WireGuard portal and TOML settings](upgrade.md#wireguard-portal-and-toml).
+If you upgraded from a version earlier than Core 2.7.0, review the [WireGuard portal and TOML settings](upgrade.md#wireguard-portal-and-toml).
 
 ## Why are no peers visible while Core is running?
 

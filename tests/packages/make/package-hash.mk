@@ -11,4 +11,5 @@ include $(ROOT)/easytier/common.mk
 
 .PHONY: check
 check:
-	@test -n "$(PKG_HASH)"
+	@printf '%s\n' "$(PKG_HASH)" | grep -Eq '^[[:xdigit:]]{64}$$' || \
+		{ echo "Invalid SHA256 for $(PKG_SOURCE)" >&2; exit 1; }
