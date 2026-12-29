@@ -18,18 +18,20 @@ OpenWrt LuCI 插件，用于配置和管理 [EasyTier](https://github.com/EasyTi
 
 ## 界面预览
 
-![EasyTier 概览和程序管理](docs/image/Overview.png)
+以下截图使用 LuCI Bootstrap 深色主题，节点、流量和配置均为示例数据。
+
+![EasyTier 概览中的服务状态、节点连接和程序管理](docs/image/Overview.png)
 
 <details>
 <summary>查看设置、诊断、配置文件和 Web 控制台页面</summary>
 
-![EasyTier 设置](docs/image/Settings.png)
+![EasyTier Core 的启动方式、网络身份、虚拟地址和对等节点设置](docs/image/Settings.png)
 
-![EasyTier 诊断](docs/image/Diagnostics.png)
+![EasyTier 诊断中的节点延迟、丢包率和展开的连接详情](docs/image/Diagnostics.png)
 
-![EasyTier 配置文件](docs/image/ConfigurationFile.png)
+![EasyTier TOML 编辑器中的启动方式提示和未保存的更改](docs/image/ConfigurationFile.png)
 
-![EasyTier Web 控制台设置](docs/image/WebConsole.png)
+![EasyTier Web 控制台的端口设置和访问地址预览](docs/image/WebConsole.png)
 
 </details>
 
@@ -39,7 +41,7 @@ OpenWrt LuCI 插件，用于配置和管理 [EasyTier](https://github.com/EasyTi
 
 - **LuCI 与平台支持：** 使用 LuCI JavaScript 页面和 rpcd ACL，目标为 OpenWrt 24.10、25.12 及更新版本。上游项目以 LuCI Lua 旧架构为主，并列出 OpenWrt 18.06 至 26.x 的支持范围。
 - **构建与分发：** 按目标架构固定 EasyTier 版本并在构建时校验 SHA256；另提供带签名的 IPK/APK 软件源。设备通过包管理器更新核心程序，服务启动时不会联网下载程序。
-- **运行维护：** 可选检查配置的 IPv4 目标；全部目标都不可达时重启 EasyTier Core。
+- **运行维护：** 可选检查配置的 IPv4 目标，全部目标都不可达时重启整个 EasyTier 服务。
 
 UCI 配置、TOML 编辑、节点诊断、程序上传和 Web 控制台管理等使用场景与上游项目有重合；本项目的主要差异在 OpenWrt 集成方式和软件包维护流程。
 
@@ -146,13 +148,30 @@ apk add --allow-untrusted ./easytier-[0-9]*.apk ./luci-app-easytier-*.apk
 
 - 使用 UCI 表单配置 EasyTier 命令行参数，或编辑 TOML 配置文件。
 - 使用 procd 启动、停止和监控 EasyTier Core 与 Web 控制台。
-- 可选地按配置的 IPv4 目标检查连通性；全部目标不可达时重启 EasyTier Core。
+- 可按配置的 IPv4 目标检查连通性。全部目标不可达时重启整个 EasyTier 服务。
 - 查看服务状态、版本、内存占用、TUN 接口信息、连接信息和系统日志。
 - 根据 UCI 配置管理 EasyTier 网络接口、防火墙规则和转发规则。
 - 手动上传 EasyTier ELF 程序或 ZIP、TAR、TAR.GZ、TGZ 压缩包。上传大小上限为 100 MiB；安装前会校验归档成员、ELF 文件和 EasyTier 版本信息。
 - 配置 Web 控制台、OpenID Connect、Webhook 和数据库路径。
 
 插件配置保存在 `/etc/config/easytier`，TOML 配置保存在 `/etc/easytier/config.toml`。LuCI 菜单位于 **VPN → EasyTier**。
+
+| 任务 | 操作入口 |
+| --- | --- |
+| 查看远端节点 | 在 **概览** 点击 **加载节点**，查看总数和前 5 个远端节点。节点数据按需查询，点击 **刷新节点** 更新。 |
+| 排查连接问题 | 在 **诊断 → 对等节点** 搜索节点，按延迟或丢包率排序，展开详情查看协议和流量。**复制原始输出** 会复制完整的查询结果，不受筛选和排序影响。 |
+| 配置 Core | 在 **设置 → 基本设置** 选择启动方式。命令行模式下可在 **网络连接** 配置监听与穿透，在 **安全** 配置 WireGuard 门户。所有模式均可在 **系统集成** 管理接口、防火墙和连通性检查。 |
+| 访问自建控制台 | 在 **Web 控制台 → 基本设置** 预览配置的访问地址。预览不会检查服务是否可达。登录方式在 **账户与登录** 中设置。 |
+
+在 **设置** 和 **Web 控制台** 中，按 `Tab` 将焦点移到标签页，使用左右方向键切换可见标签，按 `Home` 或 `End` 跳转到首尾。校验提示显示在对应字段下方。手机上的节点详情可直接展开，较宽的路由表可在表格内横向滑动。
+
+**概览**中的启动、停止和重启同时影响 Core 与 Web，启动时只运行已启用的组件。TOML 文件保存后，只有已启用的 Core 使用配置文件模式时才会读取它。该页面的重启按钮也会重启 Web 服务。
+
+修改程序路径后，先点击**保存程序路径**，再核对并应用 LuCI 待生效的更改。上传前请确认**当前生效的安装路径**。CLI 与 Core 安装在同一目录。
+
+切换启动方式会保留已保存的网络密钥、节点和 Web 配置地址等选项。要移除这些值，请在对应模式下清空并保存。关闭监听后，插件会保留端口设置，停止传递这些监听参数，并清理对应的 WAN 放行规则。
+
+删除自建 Web 数据库前，请先停止 Web 服务，应用或撤销数据库路径的更改，并备份数据。在 **Web 控制台 → 数据库维护** 中核对确认框列出的数据库、WAL 和 SHM 文件。路径留空时，删除目标为 `/etc/easytier/et.db` 及其附属文件。
 
 ## 从源码构建
 

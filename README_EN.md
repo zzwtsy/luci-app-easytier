@@ -18,18 +18,20 @@ This branch updates LuCI to 3.1.0 and the default Core to [v2.7.0](https://githu
 
 ## UI preview
 
-![EasyTier overview and program management](docs/image/Overview.png)
+These screenshots use the LuCI Bootstrap dark theme with sample peers, traffic statistics, and settings.
+
+![EasyTier overview showing service status, peer connections, and program management](docs/image/Overview.png)
 
 <details>
 <summary>View settings, diagnostics, configuration file, and Web Console pages</summary>
 
-![EasyTier settings](docs/image/Settings.png)
+![EasyTier Core settings for startup method, network identity, virtual addresses, and peers](docs/image/Settings.png)
 
-![EasyTier diagnostics](docs/image/Diagnostics.png)
+![EasyTier diagnostics showing latency, packet loss, and expanded connection details for one peer](docs/image/Diagnostics.png)
 
-![EasyTier configuration file](docs/image/ConfigurationFile.png)
+![EasyTier TOML editor showing a startup method warning and unsaved changes](docs/image/ConfigurationFile.png)
 
-![EasyTier Web Console settings](docs/image/WebConsole.png)
+![EasyTier Web Console port settings and address preview](docs/image/WebConsole.png)
 
 </details>
 
@@ -39,7 +41,7 @@ This project is based on the [official EasyTier LuCI project](https://github.com
 
 - **LuCI and platform support:** Uses LuCI JavaScript views and rpcd ACLs, targeting OpenWrt 24.10, 25.12, and later. The upstream project centers on the legacy LuCI Lua architecture and lists support for OpenWrt 18.06 through 26.x.
 - **Build and distribution:** Pins the EasyTier version for each target architecture and verifies its SHA256 during the build. It also provides signed IPK/APK package feeds. Devices update the core through the package manager; the service does not download binaries at startup.
-- **Runtime maintenance:** Optionally checks configured IPv4 targets and restarts EasyTier Core when all targets are unreachable.
+- **Runtime maintenance:** Optionally checks configured IPv4 targets and restarts the entire EasyTier service when all targets are unreachable.
 
 UCI configuration, TOML editing, peer diagnostics, binary upload, and Web Console management overlap with the upstream project. The main differences are the OpenWrt integration and package maintenance workflows.
 
@@ -146,13 +148,30 @@ See the OpenWrt [opkg documentation](https://openwrt.org/docs/guide-user/additio
 
 - Configure EasyTier CLI options through UCI forms or edit the TOML configuration file.
 - Start, stop, and supervise EasyTier Core and the Web Console with procd.
-- Optionally monitor configured IPv4 targets and restart EasyTier Core when all targets are unreachable.
+- Optionally monitor configured IPv4 targets and restart the entire EasyTier service when all targets are unreachable.
 - View service state, versions, memory use, TUN interface details, connection information, and system logs.
 - Manage the EasyTier network interface, firewall rules, and forwarding rules from UCI settings.
 - Upload EasyTier ELF binaries or ZIP, TAR, TAR.GZ, and TGZ archives. Uploads are limited to 100 MiB; archive entries, ELF format, and EasyTier version output are checked before installation.
 - Configure the Web Console, OpenID Connect, webhooks, and database path.
 
 Plugin settings are stored in `/etc/config/easytier`; the TOML file is stored in `/etc/easytier/config.toml`. The LuCI menu is **VPN → EasyTier**.
+
+| Task | Where to go |
+| --- | --- |
+| Check remote peers | On **Overview**, select **Load Peers** for the count and the first five remote peers. Select **Refresh Peers** to update this snapshot on demand. |
+| Troubleshoot connections | Under **Diagnostics → Peers**, search or sort by latency or packet loss. Expand **Details** for protocols and traffic. **Copy Raw Output** copies the full response regardless of filters and sorting. |
+| Configure Core | Select a startup method under **Settings → General Settings**. In CLI mode, configure listeners and NAT traversal under **Connectivity** and the WireGuard portal under **Security**. **System Integration** provides interface, firewall, and connectivity checks in all modes. |
+| Access the self-hosted console | **Web Console → General Settings** previews the configured address without checking reachability. Configure sign-in under **Accounts and Sign-in**. |
+
+In **Settings** and **Web Console**, press `Tab` to focus a tab. Use the left and right arrow keys to switch between visible tabs, or `Home` and `End` to reach the first and last tabs. Validation messages appear below the relevant field. On phones, expand a peer to see details or swipe horizontally within a wide routing table.
+
+Start, stop, and restart on the **Overview** page affect both Core and Web. Only enabled components start. Core reads the saved TOML file on startup when enabled in Configuration File mode. Restarting from the configuration file page also restarts Web.
+
+After editing binary paths, select **Save Binary Paths**, then review and apply the pending changes in LuCI. Check **Active installation paths** before uploading. The CLI is installed alongside Core.
+
+Switching startup methods preserves saved network secrets, peers, and Web configuration addresses. To remove a value, clear it in the corresponding mode and save. Disabling listeners preserves port settings, omits the listener arguments, and removes the corresponding WAN firewall rules.
+
+Before deleting the self-hosted Web database, stop the Web service, apply or discard database path changes, and back up your data. Under **Web Console → Database Maintenance**, verify the database, WAL, and SHM files listed in the confirmation dialog. With an empty path, the operation targets `/etc/easytier/et.db` and its companion files.
 
 ## Build from source
 
