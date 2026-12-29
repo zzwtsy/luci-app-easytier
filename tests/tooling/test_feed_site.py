@@ -12,8 +12,9 @@ import subprocess
 import tempfile
 import unittest
 
+from scripts.build.artifacts import versions
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 REQUIRED_PACKAGES = (
     "easytier",
     "easytier-noweb",
@@ -27,13 +28,15 @@ class FeedSiteTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix="easytier-feed-test-")
         self.addCleanup(temporary.cleanup)
         self.repo = pathlib.Path(temporary.name) / "repo"
+        shutil.copytree(ROOT / "scripts", self.repo / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        self.versions = versions()
         for name in (
             ".github/scripts/assemble-feed-site.sh",
             ".github/workflows/build.yml",
             ".github/pages/index.html",
             ".github/pages/keys/easytier-opkg.pub",
             ".github/pages/keys/easytier-apk.pem",
-            "scripts/build_targets.py",
+            "version.mk",
             "config/build-targets.json",
         ):
             destination = self.repo / name
@@ -52,12 +55,15 @@ class FeedSiteTests(unittest.TestCase):
         artifact = self.artifacts / f"{arch}-{sdk['version']}"
         artifact.mkdir()
         records = []
-        for package in REQUIRED_PACKAGES:
-            filename = f"{package}{sdk['package_separator']}1.0-r1.{sdk['package_format']}"
+        for package in (*REQUIRED_PACKAGES, "luci-i18n-easytier-fr"):
+            package_arch = "all" if package.startswith("luci-") else arch
+            suffix = f"_{package_arch}.ipk" if sdk["package_format"] == "ipk" else ".apk"
+            filename = f"{package}{sdk['package_separator']}{self.versions.get(package, '1.0')}-r1{suffix}"
             content = f"Opaque package fixture: {artifact.name}/{package}\n".encode()
             (artifact / filename).write_bytes(content)
             records.append(
                 f"Package: {package}\n"
+                f"Architecture: {package_arch}\n"
                 f"Filename: {filename}\n"
                 f"Size: {len(content)}\n"
                 f"SHA256sum: {hashlib.sha256(content).hexdigest()}\n"
@@ -145,7 +151,7 @@ class FeedSiteTests(unittest.TestCase):
 
         matrix_output = self.repo / "matrix-output"
         result = subprocess.run(
-            ["python3", str(self.repo / "scripts/build_targets.py"), "matrix",
+            ["python3", "-m", "scripts.build.targets", "matrix",
              "--kind", "release", "--github-output", str(matrix_output)],
             cwd=self.repo,
             capture_output=True,
@@ -171,7 +177,7 @@ class FeedSiteTests(unittest.TestCase):
             if not sdk["stable"]:
                 continue
             artifact = self.artifacts / f"{arch}-{sdk['version']}"
-            package = artifact / f"easytier{sdk['package_separator']}1.0-r1.{sdk['package_format']}"
+            package = next(artifact.glob(f"easytier{sdk['package_separator']}[0-9]*.{sdk['package_format']}"))
             index_names = (
                 ("Packages", "Packages.gz", "Packages.sig")
                 if sdk["package_format"] == "ipk" else ("packages.adb",)
@@ -189,6 +195,20 @@ class FeedSiteTests(unittest.TestCase):
                         self.assertIn(message, result.stderr)
                     finally:
                         missing.write_bytes(content)
+
+    def test_opkg_index_must_match_the_feed_architecture(self) -> None:
+        index = next(self.artifacts.glob("x86_64-*/Packages.gz"))
+        records = gzip.decompress(index.read_bytes())
+        wrong = records.replace(b"Architecture: x86_64", b"Architecture: arm_cortex-a7", 1)
+        index.write_bytes(gzip.compress(wrong))
+        result, site = self._assemble()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("architecture mismatch for easytier", result.stderr)
+        self.assertFalse(site.exists())
+        index.write_bytes(gzip.compress(records))
+        result, site = self._assemble()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self._assert_site_matches_artifacts(site)
 
     def test_opkg_index_package_integrity_is_still_checked(self) -> None:
         sdk = next(

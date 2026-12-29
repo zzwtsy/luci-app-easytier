@@ -56,12 +56,10 @@ msgfmt --check --check-header -o /dev/null luci-app-easytier/po/zh_Hans/easytier
 msgfmt --check-format -o /dev/null luci-app-easytier/po/templates/easytier.pot
 python3 scripts/check_translations.py
 
-python3 scripts/build_targets.py check
+python3 -m scripts.build.targets check
 python3 tests/check-rpc-contract.py
-python3 -m unittest tests/test_build_targets.py
-python3 -m unittest tests/test_feed_site.py
+python3 -m unittest discover -s tests/tooling -t .
 python3 -m unittest tests/test_translations.py
-python3 -m unittest tests/test_validate_release.py
 bash tests/check-arch-mapping.sh
 bash tests/package-hashes.sh
 bash tests/firewall.sh

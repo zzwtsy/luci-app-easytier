@@ -3,13 +3,18 @@
 
 from __future__ import annotations
 
+import argparse
 import os
 import re
 import sys
 from collections.abc import Callable
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
+
+from scripts.build.artifacts import versions
+from scripts.build.targets import write_github_output
 
 TAG_PATTERN = re.compile(r"[A-Za-z0-9._+-]+\Z")
 StatusRequest = Callable[[str, str], int]
@@ -96,8 +101,31 @@ def validate_release(
         )
 
 
+def validate_selection(env: dict[str, str]) -> bool:
+    """Return whether the SDK matrix should sign its stable indexes."""
+    tag = env.get("RELEASE_TAG", "")
+    if not tag and env.get("VERIFY_SIGNED_INDEXES") != "true":
+        return False
+    branch = env.get("DEFAULT_BRANCH")
+    if not branch or env.get("GITHUB_REF") != f"refs/heads/{branch}":
+        raise ReleaseValidationError("Signed builds must run from the default branch.")
+    if tag:
+        if tag.removeprefix("v") != versions()["luci-app-easytier"]:
+            raise ReleaseValidationError("Tag version does not match the LuCI app version.")
+        if env.get("BUILD_ARCH") != "all":
+            raise ReleaseValidationError("Release publishing requires architecture=all.")
+    if any(env.get(key + "_SIGNING_KEY_AVAILABLE") != "true" for key in ("APK", "OPKG")):
+        raise ReleaseValidationError("Signed feed verification requires both signing keys.")
+    return True
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--selection", action="store_true", help="validate build inputs and write job outputs")
+    args = parser.parse_args()
     try:
+        if args.selection:
+            sign = validate_selection(dict(os.environ))
         validate_release(
             tag=os.environ.get("RELEASE_TAG", ""),
             git_ref=os.environ.get("GITHUB_REF", ""),
@@ -106,7 +134,11 @@ def main() -> int:
             api_url=os.environ.get("GITHUB_API_URL", ""),
             token=os.environ.get("GITHUB_TOKEN", ""),
         )
-    except ReleaseValidationError as error:
+        if args.selection:
+            output = Path(os.environ["GITHUB_OUTPUT"])
+            write_github_output(output, "release_tag", os.environ.get("RELEASE_TAG", ""))
+            write_github_output(output, "sign", str(sign).lower())
+    except (ReleaseValidationError, OSError, KeyError) as error:
         print(f"::error::{error}", file=sys.stderr)
         return 1
 

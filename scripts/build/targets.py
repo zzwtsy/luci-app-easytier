@@ -11,7 +11,7 @@ import sys
 from typing import Any
 
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "config/build-targets.json"
 RELEASE_WORKFLOW = ROOT / ".github/workflows/build.yml"
 
@@ -53,7 +53,10 @@ def validate_manifest(data: dict[str, Any], workflow: str | None = None) -> None
     if not isinstance(sdks, list) or not sdks:
         raise ValueError("sdks must be a non-empty array")
     sdk_versions = [sdk.get("version") for sdk in sdks]
-    if len(sdk_versions) != len(set(sdk_versions)) or any(not version for version in sdk_versions):
+    if len(sdk_versions) != len(set(sdk_versions)) or any(
+        not isinstance(version, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", version)
+        for version in sdk_versions
+    ):
         raise ValueError("SDK versions must be present and unique")
     feed_paths: set[str] = set()
     for sdk in sdks:
@@ -90,7 +93,10 @@ def validate_manifest(data: dict[str, Any], workflow: str | None = None) -> None
     ):
         if not isinstance(arches, list) or not arches:
             raise ValueError(f"{name} must be a non-empty array")
-        if len(arches) != len(set(arches)) or any(not isinstance(arch, str) or not arch for arch in arches):
+        if len(arches) != len(set(arches)) or any(
+            not isinstance(arch, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", arch)
+            for arch in arches
+        ):
             raise ValueError(f"{name} must contain unique non-empty strings")
     if not set(smoke_arches).issubset(release_arches):
         raise ValueError("PR smoke architectures must be present in release_architectures")
@@ -156,9 +162,6 @@ def main() -> int:
     sdk_parser.add_argument("version")
     sdk_parser.add_argument("field", choices=("package_format", "package_separator", "stable"))
 
-    subparsers.add_parser("sdk-list", help="print SDK metadata as tab-separated rows")
-    subparsers.add_parser("summary", help="print release architecture, SDK, and stable SDK counts")
-
     args = parser.parse_args()
     try:
         data = load_manifest(getattr(args, "manifest", MANIFEST))
@@ -179,25 +182,6 @@ def main() -> int:
                 json.dumps(matrix_output, separators=(",", ":")),
             )
             write_github_output(args.github_output, "expected_artifact_count", str(len(matrix)))
-        elif args.command == "sdk-list":
-            validate_manifest(data)
-            for sdk in data["sdks"]:
-                print(
-                    "\t".join(
-                        (
-                            sdk["version"],
-                            sdk["package_format"],
-                            sdk["package_separator"],
-                            str(sdk["stable"]).lower(),
-                            sdk.get("feed_path", ""),
-                            ",".join(sdk.get("feed_aliases", [])),
-                        )
-                    )
-                )
-        elif args.command == "summary":
-            validate_manifest(data)
-            stable_sdks = sum(1 for sdk in data["sdks"] if sdk["stable"])
-            print(f"{len(data['release_architectures'])}\t{len(data['sdks'])}\t{stable_sdks}")
         else:
             sdk = next((item for item in data["sdks"] if item["version"] == args.version), None)
             if sdk is None:

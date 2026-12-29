@@ -62,7 +62,7 @@ opkg install /tmp/easytier_*.ipk /tmp/luci-app-easytier_*.ipk
 OpenWrt 25.12 及更新版本：
 
 ```sh
-apk add --allow-untrusted /tmp/easytier_*.apk /tmp/luci-app-easytier_*.apk
+apk add --allow-untrusted /tmp/easytier-[0-9]*.apk /tmp/luci-app-easytier-*.apk
 ```
 
 `easytier` 包含 `easytier-core`、`easytier-cli` 和架构支持时的内嵌 Web 控制台。存储空间有限或不需要内嵌 Web 控制台时，使用 `easytier-noweb` 替代；两个核心包不能同时安装。
@@ -133,7 +133,7 @@ opkg --force-downgrade install ./easytier_*.ipk ./luci-app-easytier_*.ipk
 ```sh
 mkdir -p /tmp/easytier-rollback
 cd /tmp/easytier-rollback
-apk add --allow-untrusted ./easytier-*.apk ./luci-app-easytier-*.apk
+apk add --allow-untrusted ./easytier-[0-9]*.apk ./luci-app-easytier-*.apk
 ```
 
 使用 `easytier-noweb` 时，将核心包文件改为对应的 `easytier-noweb` 文件。如果回退中文翻译包，也将它的 `.ipk` 或 `.apk` 加到安装命令中。APK 从本地文件回退后会记录该文件的精确版本；要恢复为软件源版本，可更新索引并对这些指定包执行 `apk upgrade --available`。不要省略包名，以免影响其他系统软件。

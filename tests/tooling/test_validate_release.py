@@ -1,6 +1,45 @@
 import unittest
 
-from scripts.validate_release import ReleaseValidationError, validate_release
+from scripts.build.artifacts import versions
+from scripts.release.validate import ReleaseValidationError, validate_release, validate_selection
+
+
+class SelectionTests(unittest.TestCase):
+    def setUp(self):
+        self.env = {
+            "DEFAULT_BRANCH": "trunk",
+            "GITHUB_REF": "refs/heads/trunk",
+            "BUILD_ARCH": "all",
+            "OPKG_SIGNING_KEY_AVAILABLE": "true",
+            "APK_SIGNING_KEY_AVAILABLE": "true",
+        }
+        self.version = versions()["luci-app-easytier"]
+
+    def test_ordinary_builds_do_not_request_keys(self):
+        self.assertFalse(validate_selection({}))
+        self.assertFalse(validate_selection(self.env))
+
+    def test_signing_is_requested_only_for_releases_or_explicit_verification(self):
+        for tag in (self.version, "v" + self.version):
+            self.assertTrue(validate_selection(dict(self.env, RELEASE_TAG=tag)))
+        self.assertTrue(validate_selection(dict(self.env, BUILD_ARCH="x86_64", VERIFY_SIGNED_INDEXES="true")))
+
+    def test_both_signed_modes_require_the_default_branch_and_both_keys(self):
+        for options in ({"VERIFY_SIGNED_INDEXES": "true"}, {"RELEASE_TAG": self.version}):
+            for missing in ("DEFAULT_BRANCH", "OPKG_SIGNING_KEY_AVAILABLE", "APK_SIGNING_KEY_AVAILABLE"):
+                with self.subTest(options=options, missing=missing):
+                    env = self.env | options
+                    del env[missing]
+                    with self.assertRaises(ReleaseValidationError):
+                        validate_selection(env)
+            with self.assertRaisesRegex(ReleaseValidationError, "default branch"):
+                validate_selection(dict(self.env, **options, GITHUB_REF="refs/heads/feature"))
+
+    def test_release_needs_the_exact_version_and_all_architectures(self):
+        with self.assertRaisesRegex(ReleaseValidationError, "version"):
+            validate_selection(dict(self.env, RELEASE_TAG=self.version + "0"))
+        with self.assertRaisesRegex(ReleaseValidationError, "architecture=all"):
+            validate_selection(dict(self.env, RELEASE_TAG=self.version, BUILD_ARCH="x86_64"))
 
 
 class ReleaseValidationTests(unittest.TestCase):

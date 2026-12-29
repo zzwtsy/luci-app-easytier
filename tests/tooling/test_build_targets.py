@@ -3,16 +3,9 @@
 from __future__ import annotations
 
 import copy
-import importlib.util
-import pathlib
 import unittest
 
-
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("build_targets", ROOT / "scripts/build_targets.py")
-assert SPEC and SPEC.loader
-build_targets = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(build_targets)
+from scripts.build import targets as build_targets
 
 
 class BuildTargetTests(unittest.TestCase):

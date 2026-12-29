@@ -62,7 +62,7 @@ opkg install /tmp/easytier_*.ipk /tmp/luci-app-easytier_*.ipk
 OpenWrt 25.12 and later:
 
 ```sh
-apk add --allow-untrusted /tmp/easytier_*.apk /tmp/luci-app-easytier_*.apk
+apk add --allow-untrusted /tmp/easytier-[0-9]*.apk /tmp/luci-app-easytier-*.apk
 ```
 
 `easytier` includes `easytier-core`, `easytier-cli`, and the embedded Web Console binary where supported by the architecture. Use `easytier-noweb` instead on storage-constrained devices or when the embedded Web Console is not needed. The two core packages conflict and cannot be installed together.
@@ -133,7 +133,7 @@ On 25.12 and later:
 ```sh
 mkdir -p /tmp/easytier-rollback
 cd /tmp/easytier-rollback
-apk add --allow-untrusted ./easytier-*.apk ./luci-app-easytier-*.apk
+apk add --allow-untrusted ./easytier-[0-9]*.apk ./luci-app-easytier-*.apk
 ```
 
 For `easytier-noweb`, use the matching `easytier-noweb` package file. Add the matching `.ipk` or `.apk` to the command if you also need to roll back the Chinese translation. A local APK rollback records the exact package file version. To return those packages to the feed versions, update the index and run `apk upgrade --available` for those package names only. Keep the package names in the command so other system packages are not affected.

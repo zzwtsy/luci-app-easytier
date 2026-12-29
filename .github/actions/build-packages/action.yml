@@ -1,0 +1,46 @@
+name: Build EasyTier packages
+description: Build one OpenWrt architecture and SDK, validate packages and generate the installation guide
+inputs:
+  arch:
+    description: OpenWrt architecture
+    required: true
+  sdk:
+    description: SDK version
+    required: true
+  index:
+    description: Set to 1 to generate and require a package index
+    default: ''
+  release-tag:
+    description: Validated release tag
+    default: ''
+  opkg-key:
+    description: Signing key for a requested signed stable opkg build
+    default: ''
+  apk-key:
+    description: Signing key for a requested signed stable APK build
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Build packages with OpenWrt SDK
+      uses: openwrt/gh-action-sdk@f5813d30eeef3534b58ac7e79c5d8842b6035434
+      env:
+        ARCH: ${{ inputs.arch }}-${{ inputs.sdk }}
+        FEEDNAME: packages_ci
+        # luci.mk produces the translation package during the LuCI build.
+        PACKAGES: easytier easytier-noweb luci-app-easytier
+        INDEX: ${{ inputs.index }}
+        KEY_BUILD: ${{ inputs.opkg-key }}
+        PRIVATE_KEY: ${{ inputs.apk-key }}
+        NO_REFRESH_CHECK: '1'
+        V: s
+    - name: Verify package outputs and generate SDK-specific guide
+      shell: bash
+      env:
+        PACKAGE_DIR: bin/packages/${{ inputs.arch }}/packages_ci
+        BUILD_TARGET: ${{ inputs.arch }}-${{ inputs.sdk }}
+        CHECK_APK_ARCH: '1'
+        SDK: ${{ inputs.sdk }}
+        REQUIRE_PACKAGE_INDEX: ${{ inputs.index || '0' }}
+        RELEASE_TAG: ${{ inputs.release-tag }}
+      run: .github/scripts/prepare-package-artifacts.sh
