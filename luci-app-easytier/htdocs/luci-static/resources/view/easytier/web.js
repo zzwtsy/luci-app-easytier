@@ -126,7 +126,7 @@ function addGateway(s, listeners) {
 			return true;
 		if (webhookEnabled.formvalue(sectionId) === '1')
 			return _('Disable Webhook or clear the Gateway Peer URL.');
-		var match = /^(tcp|udp):\/\/[^/?#\s]\S*$/i.exec(url);
+		var match = /^(tcp|udp):\/\/[^\/?#\s]\S*$/i.exec(url);
 		if (!match || match[1].toLowerCase() !== (listeners.protocol.formvalue(sectionId) || listeners.protocol.default))
 			return _('Use a Gateway Peer URL that matches the Web service protocol (udp:// or tcp://).');
 		return true;

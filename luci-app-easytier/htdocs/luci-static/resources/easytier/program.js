@@ -6,7 +6,7 @@
 'require easytier.common as easytier';
 
 function validPath(path) {
-	return /^\/[A-Za-z0-9_./-]+$/.test(path) && !path.includes('..') && !/\/\.?$/.test(path);
+	return /^\/[A-Za-z0-9_.\/-]+$/.test(path) && !path.includes('..') && !/\/\.?$/.test(path);
 }
 
 function sendFile(file, progress) {
@@ -108,7 +108,7 @@ function create(sid, actions) {
 			status = current;
 			var targets = [];
 			if (status.etcmd && status.easytierbin && status.webbin) {
-				var cli = status.easytierbin.replace(/[^/]+$/, 'easytier-cli');
+				var cli = status.easytierbin.replace(/[^\/]+$/, 'easytier-cli');
 				targets.push(E('strong', {}, _('Active installation paths')));
 				Object.entries({ Core: status.easytierbin, CLI: cli, Web: status.webbin }).forEach(function(entry) {
 					targets.push(E('div', {}, [entry[0], ' · ', entry[1]]));

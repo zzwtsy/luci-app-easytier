@@ -179,7 +179,7 @@ function addSecurity(s) {
 	privateKey.validate = function(sectionId, value) {
 		if (!value)
 			return portal.formvalue(sectionId) ? _('A VPN portal private key is required.') : true;
-		return /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/.test(value) ? true : _('Enter a base64 encoded 32-byte WireGuard private key.');
+		return /^[A-Za-z0-9+\/]{42}[AEIMQUYcgkosw048]=$/.test(value) ? true : _('Enter a base64 encoded 32-byte WireGuard private key.');
 	};
 	var clients = add(s, 'security', form.DynamicList, 'vpn_portal_clients', _('VPN Portal Clients'), _('One named WireGuard client per entry: NAME=IPv4/PREFIX, for example client1=10.14.14.1/24. Requires EasyTier 2.7.0.'));
 	clients.placeholder = 'client1=10.14.14.1/24';
