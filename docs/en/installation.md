@@ -18,7 +18,7 @@ On your router, look up `DISTRIB_RELEASE` and `DISTRIB_ARCH` in `/etc/openwrt_re
 
 Build targets include ARM, AArch64, MIPS, MIPSel and x86_64. Check the [release assets](https://github.com/zzwtsy/luci-app-easytier/releases) for your exact architecture. For other firmware versions, check for a matching archive first.
 
-The plugin requires JavaScript-based LuCI, `unzip` and `kmod-tun`. Use the official OpenWrt feed matching your firmware for kernel modules. Check the package dependencies on your device, as they can vary across point releases sharing a feed.
+The plugin requires JavaScript-based LuCI, `kmod-tun`, `unzip`, `curl`, `ca-bundle`, `jsonfilter`, `flock`, `coreutils-timeout` and `resolveip`. Use the official OpenWrt feed matching your firmware for kernel modules. Check the package dependencies on your device, as they can vary across point releases sharing a feed.
 
 ## Choose packages
 
@@ -69,7 +69,7 @@ Feed URLs keep their original directory names across SDK updates. Use the exact 
 1. Download `EasyTier-<tag>-<architecture>-<SDK>.zip` and `SHA256SUMS` from the same [project release](https://github.com/zzwtsy/luci-app-easytier/releases). Choose by architecture and firmware series. Each series uses one SDK. For example, on 25.12 choose the ZIP ending in `-25.12.<patch>.zip`. For Snapshot choose `-SNAPSHOT.zip`.
 2. Run `sha256sum EasyTier-*.zip` in your download directory. Compare each digest with the entry for that filename in `SHA256SUMS`. Extract the archive only if the digest matches.
 3. Open `README_PACKAGE.md` in the ZIP. Pick the command for the standard, no-web or LuCI-only installation. Upload the files it lists to `/tmp/` on the router and run the command there. Omit the translation package if you prefer.
-4. For a LuCI-only installation, [upload binaries for your architecture](usage.md#upload-custom-binaries) under **VPN → EasyTier → Overview → Program Management**. Include both Core and CLI so you can query peers. The plugin does not download binaries at boot.
+4. For a LuCI-only installation, open **VPN → EasyTier → Overview → Program Management** to [install Core and CLI online](usage.md#update-core-and-cli-online) or [upload custom binaries](usage.md#upload-custom-binaries). The plugin does not download binaries at boot.
 
 ## Verify the installation
 

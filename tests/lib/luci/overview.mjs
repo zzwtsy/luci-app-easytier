@@ -13,7 +13,8 @@ export async function overview(overrides = {}, writable = true) {
 		},
 		network: { available: true, interface: 'tun0', rx_bytes: '0', tx_bytes: '12' },
 		document, notifications: [], actions: [], management: [], changes: [],
-		saved: {}, uploads: 0, response: { size: 12 }, reads: 0, peerReads: 0
+		saved: {}, uploads: 0, response: { size: 12 }, reads: 0, peerReads: 0,
+		updateStatus: () => ({ state: 'idle' })
 	};
 	const load = createLoader({
 		_: s => s === 'Database files removed' ? '数据库文件已删除' : s,
@@ -22,7 +23,10 @@ export async function overview(overrides = {}, writable = true) {
 			env: { sessionid: 'test-session', cgi_base: '/cgi-bin' }, url: s => s, resource: s => s, hasViewPermission: () => writable,
 			resolveDefault: (p, fallback) => p.catch(() => fallback)
 		},
-		window: { setTimeout: fn => fn() },
+		window: {
+			setTimeout: fn => fn(),
+			confirm: prompt => state.confirm?.(prompt) ?? false
+		},
 		poll: { add: fn => { state.poll = fn; } },
 		ui: {
 			addNotification(title, el, level) { state.notifications.push({ level, message: text(el) }); },
@@ -58,6 +62,10 @@ export async function overview(overrides = {}, writable = true) {
 					assert.deepEqual([...args], ['conninfo', 'peer', 'json']);
 					state.peerReads++;
 					return { code: 0, stdout: JSON.stringify(await state.queryPeers()) };
+				}
+				if (args[0] === 'update-status') {
+					assert.deepEqual([...args], ['update-status']);
+					return { code: 0, stdout: JSON.stringify(await state.updateStatus()) };
 				}
 				let data;
 				if (args[0] === 'status') {
@@ -99,6 +107,13 @@ export async function overview(overrides = {}, writable = true) {
 		...page.refs,
 		corePath: elements.find(el => el.attrs.id === 'et-core-path'),
 		webPath: elements.find(el => el.attrs.id === 'et-web-path'),
+		update: elements.find(el => el.attrs.class === 'et-update'),
+		source: elements.find(el => el.attrs.id === 'et-update-source'),
+		proxy: elements.find(el => el.attrs.id === 'et-update-proxy'),
+		proxyError: elements.find(el => el.attrs.id === 'et-update-proxy-error'),
+		proxyHelp: elements.find(el => el.attrs.id === 'et-update-proxy-help'),
+		check: elements.find(el => text(el) === 'Check for Updates'),
+		installUpdate: elements.find(el => text(el) === 'Install Core and CLI'),
 		targets: elements.find(el => el.attrs.class === 'et-targets'),
 		file: elements.find(el => el.attrs.type === 'file'),
 		progress: elements.find(el => el.tag === 'progress'),

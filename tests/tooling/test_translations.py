@@ -21,6 +21,8 @@ class TranslationCheckTests(unittest.TestCase):
                 r'{"acl": {"description": "Manage \"Web\"", "read": {"file": ["ignored"]}}}',
             "root/usr/libexec/easytier/manage":
                 '# error "comment"\nerror "$reply"\nsuccess \'Saved\'\n',
+            "root/usr/libexec/easytier/update":
+                'error "Expired"\n',
             "root/usr/share/easytier/manage-upload.sh":
                 'if check; then :; else error "Failed"; fi\n',
         }
@@ -36,6 +38,7 @@ class TranslationCheckTests(unittest.TestCase):
                     ("verb", "Open"): ["htdocs/luci-static/resources/page.js:2"],
                     ("", 'Manage "Web"'): ["root/usr/share/rpcd/acl.d/acl.json:1"],
                     ("", "Saved"): ["root/usr/libexec/easytier/manage:3"],
+                    ("", "Expired"): ["root/usr/libexec/easytier/update:1"],
                     ("", "Failed"): ["root/usr/share/easytier/manage-upload.sh:1"],
                 })
 

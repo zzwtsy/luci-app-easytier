@@ -109,7 +109,11 @@ def extract_sources() -> dict[Key, list[str]]:
 def extract_management_strings() -> dict[Key, list[str]]:
     # Limit this to literal error/success arguments translated by common.js.
     # xgettext's Shell parser skips replies written as "else error ...; fi".
-    helpers = ["root/usr/libexec/easytier/manage", "root/usr/share/easytier/manage-upload.sh"]
+    helpers = [
+        "root/usr/libexec/easytier/manage",
+        "root/usr/libexec/easytier/update",
+        "root/usr/share/easytier/manage-upload.sh",
+    ]
     call = re.compile(
         r"(?:^|[;&|){])\s*(?:(?:then|else|do)\s+)?(?:error|success)\s+"
         r'''(?:"((?:[^"$`\\]|\\.)+)"|'([^']+)')(?=$|[\s;&|])'''

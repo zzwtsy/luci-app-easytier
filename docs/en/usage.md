@@ -2,7 +2,7 @@
 
 [Project home](../../README_EN.md) · [简体中文](../usage.md)
 
-Open **VPN → EasyTier → Overview** in LuCI. If Core shows **Not installed**, follow the [installation guide](installation.md) or upload a custom build under **Program Management**.
+Open **VPN → EasyTier → Overview** in LuCI. If Core shows **Not installed**, follow the [installation guide](installation.md) or [install Core and CLI online](#update-core-and-cli-online) under **Program Management**.
 
 ## Start Core and verify the connection
 
@@ -52,11 +52,29 @@ Once Core starts, the watchdog restarts EasyTier only if every valid target is u
 
 In **Settings** and **Web Console**, press `Tab` to focus a tab. Switch with the left and right arrows, or jump to the first or last tab with `Home` or `End`. Validation messages appear below each field. On phones, tap to expand peer details or swipe horizontally within wide tables.
 
+## Update Core and CLI online
+
+If you installed Core with `opkg` or `apk`, prefer [updating through the feed](upgrade.md#update-packages). Online installation replaces the binaries directly and leaves the package manager's version records unchanged. A later package upgrade or reinstall may overwrite these files.
+
+1. Open **Overview → Program Management** and find **Core and CLI Update**. CLI goes in the same directory as Core. If you change a path, select **Save Binary Paths** and apply pending LuCI changes. [Back up your existing binaries and configuration](upgrade.md#back-up-before-upgrading) before updating.
+2. Select **Check for Updates**. The router queries the official GitHub API for the latest stable EasyTier release and the ZIP checksum for your architecture. Review the version, architecture, download size and release notes. You can also use this process for a first installation. Check again if the results expire after 30 minutes.
+3. **Download via** defaults to a direct connection to GitHub. For slow downloads, select `https://gh-proxy.org/` or [use a custom download proxy](#use-a-custom-download-proxy). Proxies handle only ZIP downloads. The router still needs direct access to `api.github.com` for the version and SHA256.
+4. Select **Install Core and CLI** and confirm the version, destination paths and custom proxy address (if any). The router verifies the ZIP's SHA256 before installing `easytier-core` and `easytier-cli`. Web and LuCI stay at their current versions.
+5. After installation, start or restart EasyTier manually under **Service Status**. Overview shows the version on disk. A running Core uses the new version the next time it starts. Restarting also briefly interrupts Web if enabled.
+
+Checks and installations run only on request. Online installation blocks downgrades, unrecognized Core or CLI versions and unapplied path changes. If replacement fails, the installer restores the previous files. If you discover an incompatibility after restarting, [roll back manually](upgrade.md#roll-back-to-an-earlier-version).
+
+### Use a custom download proxy
+
+Under **Download via**, select **Custom proxy** and enter a trusted proxy address in **HTTPS prefix**, such as `https://proxy.example.org:8443/github`. The address applies only to the current page. Reloading clears it.
+
+Use an HTTPS domain name that resolves to a public IP address. You can include a port and path prefix. IP literals, usernames, passwords, query strings and fragments are unsupported. The router adds a trailing `/` if needed and appends the full GitHub ZIP URL. The custom proxy must return the ZIP directly. The router does not follow redirects from a custom proxy.
+
 ## Upload custom binaries
 
 For package manager updates, see the [upgrade guide](upgrade.md). Use manual uploads for custom builds or paths.
 
-1. Open **Overview → Program Management**. To change a path, enter an absolute path, select **Save Binary Paths**, and apply pending LuCI changes.
+1. Open **Overview → Program Management** and find **Manual Installation**. To change a path, enter an absolute path, select **Save Binary Paths**, and apply pending LuCI changes.
 2. Verify **Active installation paths**. Peer and route queries require an executable `easytier-cli` in the same directory as `easytier-core`. Install both binaries.
 3. Choose a trusted build for your architecture, up to 100 MiB. Select **Upload and Install**. The router checks archive entries and ELF headers, then runs each program with `-V` to verify version output.
 4. Start or restart EasyTier after installation.

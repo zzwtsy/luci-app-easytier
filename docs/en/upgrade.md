@@ -8,11 +8,11 @@ This branch uses LuCI app 3.1.0 and [defaults to Core 2.7.0](../../version.mk). 
 
 If you reach the router over EasyTier, arrange another way to log in first. Selecting **Stop** on the Overview page stops both Core and Web.
 
-1. Record the installed versions, binary paths and core package (`easytier` or `easytier-noweb`). Keep a copy of any custom binaries uploaded through LuCI.
+1. Record the installed versions, binary paths and core package (`easytier` or `easytier-noweb`). Before [updating Core and CLI online](usage.md#update-core-and-cli-online), save copies of both `easytier-core` and `easytier-cli` off the device.
 2. Save copies of the UCI files `/etc/config/easytier` and `/etc/config/firewall` and the TOML file `/etc/easytier/config.toml` off the device.
-3. If you host the Web Console, check the database path in `web_db_path`. A blank path defaults to `/etc/easytier/et.db`. Stop the Web service, then back up the database together with any remaining `-wal` and `-shm` files.
+3. If you are also upgrading the self-hosted Web Console, check the database path in `web_db_path`. A blank path defaults to `/etc/easytier/et.db`. Stop the Web service, then back up the database together with any remaining `-wal` and `-shm` files.
 
-**The new Web version migrates the database. If you roll back Core, restore the pre-upgrade Web database too.**
+**Rolling back self-hosted Web requires a copy of its database from before migration.** Updating Core and CLI online leaves Web and its database untouched.
 
 ## Migrate to Core 2.7.0
 
@@ -64,6 +64,8 @@ Under **VPN → EasyTier → Overview**, confirm the binary versions and check t
 The first time the service loads the firewall configuration, it preserves any existing `allow_router_input` value. If unset, access is enabled when the old `auto_config_firewall` is `1`, empty or missing. Any other value disables access. The service commits the UCI configuration with `firewall_input_migration_version=1` so later starts skip this migration.
 
 ## Roll back to an earlier version
+
+If you only updated Core and CLI online in LuCI, check the active paths, [upload both backed-up binaries](usage.md#upload-custom-binaries) and restart manually. Compatibility problems after installation do not trigger an automatic rollback. For a package manager upgrade, follow the package rollback steps below.
 
 ### Prepare and check the old packages
 

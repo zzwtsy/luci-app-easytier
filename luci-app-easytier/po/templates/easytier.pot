@@ -27,10 +27,13 @@ msgstr ""
 #: htdocs/luci-static/resources/easytier/common.js:30
 #: htdocs/luci-static/resources/easytier/common.js:33
 #: htdocs/luci-static/resources/easytier/diagnostic.js:135
+#: htdocs/luci-static/resources/easytier/update.js:167
+#: htdocs/luci-static/resources/easytier/update.js:183
 msgid "Invalid reply from EasyTier helper"
 msgstr ""
 
 #: htdocs/luci-static/resources/easytier/common.js:51
+#: htdocs/luci-static/resources/easytier/update.js:174
 msgid "EasyTier operation failed"
 msgstr ""
 
@@ -498,8 +501,8 @@ msgstr ""
 msgid "Unable to copy to clipboard."
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:49
-#: htdocs/luci-static/resources/easytier/program.js:51
+#: htdocs/luci-static/resources/easytier/program.js:50
+#: htdocs/luci-static/resources/easytier/program.js:52
 msgid "Select an official EasyTier binary or release archive."
 msgstr ""
 
@@ -507,7 +510,8 @@ msgstr ""
 msgid "EasyTier Overview"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:173
+#: htdocs/luci-static/resources/easytier/program.js:187
+#: htdocs/luci-static/resources/easytier/update.js:154
 #: htdocs/luci-static/resources/view/easytier/status.js:171
 msgid "Service Status"
 msgstr ""
@@ -538,44 +542,39 @@ msgstr ""
 msgid "Transmitted Bytes"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:75
+#: htdocs/luci-static/resources/easytier/program.js:77
 msgid "Program Management"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:76
-msgid ""
-"Binaries installed by the OpenWrt package manager should be updated through "
-"the package manager. Manual upload is provided for custom builds and custom "
-"installation paths."
-msgstr ""
-
-#: htdocs/luci-static/resources/easytier/program.js:78
+#: htdocs/luci-static/resources/easytier/program.js:80
 msgid "Core Binary Path"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:79
+#: htdocs/luci-static/resources/easytier/program.js:81
 #: htdocs/luci-static/resources/view/easytier/web.js:139
 msgid "Web Binary Path"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:60
+#: htdocs/luci-static/resources/easytier/program.js:61
 msgid "Save Binary Paths"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:84
+#: htdocs/luci-static/resources/easytier/program.js:88
 msgid ""
 "Supported archive formats: ZIP, TAR, TAR.GZ, and TGZ. Supported binaries: "
 "easytier-core, easytier-cli, and easytier-web-embed."
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:154
+#: htdocs/luci-static/resources/easytier/program.js:167
 msgid "Choose a file first."
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:61
+#: htdocs/luci-static/resources/easytier/program.js:62
 msgid "Upload and Install"
 msgstr ""
 
+#: htdocs/luci-static/resources/easytier/update.js:125
+#: htdocs/luci-static/resources/easytier/update.js:144
 #: htdocs/luci-static/resources/view/easytier/status.js:75
 msgid "Not installed"
 msgstr ""
@@ -609,32 +608,32 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:125
+#: htdocs/luci-static/resources/easytier/program.js:138
 msgid ""
 "Paths must be absolute and must not contain parent-directory components."
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:136
+#: htdocs/luci-static/resources/easytier/program.js:149
 msgid "Binary paths saved."
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:156
+#: htdocs/luci-static/resources/easytier/program.js:169
 msgid "Unsupported file name."
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:160
+#: htdocs/luci-static/resources/easytier/program.js:173
 msgid "Uploading…"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:27
+#: htdocs/luci-static/resources/easytier/program.js:28
 msgid "Upload request failed."
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:32
+#: htdocs/luci-static/resources/easytier/program.js:33
 msgid "Upload was rejected."
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:167
+#: htdocs/luci-static/resources/easytier/program.js:180
 msgid "Validating and installing…"
 msgstr ""
 
@@ -1417,7 +1416,7 @@ msgstr ""
 msgid "VPN Portal Private Key"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:112
+#: htdocs/luci-static/resources/easytier/program.js:125
 msgid "Active installation paths"
 msgstr ""
 
@@ -1429,15 +1428,15 @@ msgstr ""
 msgid "Apply or discard pending EasyTier startup changes first."
 msgstr ""
 
-#: root/usr/share/easytier/manage-upload.sh:234
+#: root/usr/share/easytier/manage-upload.sh:266
 msgid "Archive is invalid or contains no valid EasyTier binary"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:137
+#: htdocs/luci-static/resources/easytier/program.js:150
 msgid "Binary paths saved. Apply the pending LuCI changes to use them."
 msgstr ""
 
-#: root/usr/share/easytier/manage-upload.sh:230
+#: root/usr/share/easytier/manage-upload.sh:262
 msgid "Binary validation or staging failed"
 msgstr ""
 
@@ -1449,7 +1448,7 @@ msgstr ""
 msgid "Check the configured binary path."
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:158
+#: htdocs/luci-static/resources/easytier/program.js:171
 msgid "Choose a non-empty file of at most 100 MiB."
 msgstr ""
 
@@ -1508,7 +1507,7 @@ msgstr ""
 msgid "EasyTier has stopped."
 msgstr ""
 
-#: root/usr/share/easytier/manage-upload.sh:238
+#: root/usr/share/easytier/manage-upload.sh:270
 msgid "EasyTier program installed. Restart the service to apply the change."
 msgstr ""
 
@@ -1516,15 +1515,15 @@ msgstr ""
 msgid "Enable EasyTier Core in Settings to use this file."
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:172
+#: htdocs/luci-static/resources/easytier/program.js:186
 msgid "Installation complete. Start or restart EasyTier to use the new programs."
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:178
+#: htdocs/luci-static/resources/easytier/program.js:192
 msgid "Installation cancelled. The next upload will replace /tmp/easytier-upload."
 msgstr ""
 
-#: root/usr/share/easytier/manage-upload.sh:231
+#: root/usr/share/easytier/manage-upload.sh:263
 msgid "Installation failed; previous files were restored"
 msgstr ""
 
@@ -1540,7 +1539,7 @@ msgstr ""
 msgid "Legacy EasyTier log files cleared"
 msgstr ""
 
-#: root/usr/share/easytier/manage-upload.sh:23
+#: root/usr/share/easytier/manage-upload.sh:43
 msgid "No uploaded file was found"
 msgstr ""
 
@@ -1554,11 +1553,6 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/toml.js:88
 msgid "Restore Saved Value"
-msgstr ""
-
-#: htdocs/luci-static/resources/easytier/program.js:100
-#: htdocs/luci-static/resources/easytier/program.js:146
-msgid "Save and apply the binary paths or discard the changes before uploading."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/status.js:249
@@ -1577,7 +1571,8 @@ msgstr ""
 msgid "The timeout utility is unavailable"
 msgstr ""
 
-#: root/usr/share/easytier/manage-upload.sh:227
+#: root/usr/libexec/easytier/update:113
+#: root/usr/share/easytier/manage-upload.sh:259
 msgid "Unable to create a temporary directory"
 msgstr ""
 
@@ -1589,7 +1584,7 @@ msgstr ""
 msgid "Unable to read EasyTier configuration"
 msgstr ""
 
-#: root/usr/share/easytier/manage-upload.sh:25
+#: root/usr/share/easytier/manage-upload.sh:45
 msgid "Unable to read the uploaded file size"
 msgstr ""
 
@@ -1609,7 +1604,8 @@ msgstr ""
 msgid "Unable to secure the temporary log file"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:99
+#: htdocs/luci-static/resources/easytier/program.js:112
+#: htdocs/luci-static/resources/easytier/update.js:15
 #: htdocs/luci-static/resources/view/easytier/status.js:245
 #: htdocs/luci-static/resources/view/easytier/status.js:250
 #: htdocs/luci-static/resources/view/easytier/toml.js:23
@@ -1633,7 +1629,10 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: root/usr/libexec/easytier/manage:90
+#: root/usr/libexec/easytier/manage:94
+#: root/usr/libexec/easytier/update:117
+#: root/usr/libexec/easytier/update:123
+#: root/usr/libexec/easytier/update:124
 msgid "Unknown operation"
 msgstr ""
 
@@ -1641,11 +1640,11 @@ msgstr ""
 msgid "Unsaved changes"
 msgstr ""
 
-#: root/usr/share/easytier/manage-upload.sh:236
+#: root/usr/share/easytier/manage-upload.sh:268
 msgid "Unsupported upload file"
 msgstr ""
 
-#: root/usr/share/easytier/manage-upload.sh:26
+#: root/usr/share/easytier/manage-upload.sh:46
 msgid "Uploaded file must be between 1 byte and 100 MiB"
 msgstr ""
 
@@ -1653,6 +1652,7 @@ msgstr ""
 msgid "Use a Gateway Peer URL that matches the Web service protocol (udp:// or tcp://)."
 msgstr ""
 
+#: htdocs/luci-static/resources/easytier/update.js:125
 #: htdocs/luci-static/resources/view/easytier/status.js:88
 msgid "Version unknown"
 msgstr ""
@@ -1770,7 +1770,7 @@ msgstr ""
 msgid "Manage Machine ID"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:83
+#: htdocs/luci-static/resources/easytier/program.js:87
 msgid "Manual Installation"
 msgstr ""
 
@@ -2034,10 +2034,193 @@ msgstr ""
 msgid "Trace"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/program.js:50
+#: htdocs/luci-static/resources/easytier/program.js:51
 msgid "Upload progress"
 msgstr ""
 
 #: htdocs/luci-static/resources/easytier/settings.js:121
 msgid "Warning"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:157
+msgid "An update is available."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:14
+#: root/usr/libexec/easytier/manage:90
+#: root/usr/libexec/easytier/update:111
+#: root/usr/libexec/easytier/update:118
+msgid "Another installation is in progress. Try again later."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/program.js:113
+#: htdocs/luci-static/resources/easytier/program.js:159
+msgid "Apply or discard the binary path changes before installing programs."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:60
+msgid "Check for Updates"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:7
+msgid "Checking the latest stable release on GitHub…"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:95
+msgid "Core and CLI Update"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:157
+msgid "Core and CLI are available to install."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:153
+msgid "Core and CLI installed. Start or restart EasyTier to use the new programs."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:27
+msgid "Could not install Core and CLI. Check the target directory and available space."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:17
+msgid "Could not reach the GitHub API. Check connectivity and the API rate limit."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:19
+msgid "Could not verify the installed Core or CLI version."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:24
+msgid "Download failed. Check connectivity or try another download method."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:101
+msgid "Download via"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:8
+msgid "Downloading the release archive…"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:218
+msgid "Existing binaries will be replaced. Package records and Web will not change. Restart the service to use the new version."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/program.js:78
+msgid "For programs installed with opkg or apk, use the package manager to keep its records in sync."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:63
+msgid "GitHub (direct)"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:61
+msgid "Install Core and CLI"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:215
+msgid "Install EasyTier %s to these paths?"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:144
+msgid "Installed CLI"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:97
+msgid "Installed Core"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:146
+msgid "Latest stable release"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:16
+msgid "No compatible release was found for this device architecture."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:161
+msgid "No newer stable release is available."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:22
+msgid "Not enough space to download and install Core and CLI."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:104
+msgid "Only the archive can use the proxy. The version and SHA256 checksum always come directly from GitHub."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:149
+msgid "Release notes"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:26
+msgid "The archive does not contain a valid Core and CLI pair."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:25
+msgid "The archive does not match the official SHA256 checksum. Nothing was installed."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:18
+msgid "The release or its official SHA256 checksum is missing or invalid."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:188
+msgid "The router may still be updating. Reopen Program Management to check progress."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:21
+#: root/usr/libexec/easytier/update:127
+msgid "The update information has changed or expired. Check for updates again."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:28
+msgid "The update was interrupted. Check the installed version before trying again."
+msgstr ""
+
+#: root/usr/libexec/easytier/update:119
+#: root/usr/libexec/easytier/update:138
+msgid "Unable to start the update task."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:10
+msgid "Validating and installing Core and CLI…"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:9
+msgid "Verifying the SHA256 checksum…"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:159
+msgid "A newer Core or CLI is installed. Downgrades are not supported."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:20
+msgid "Use easytier-core and easytier-cli in the same directory. Check permissions and avoid symbolic links."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:65
+#: htdocs/luci-static/resources/easytier/update.js:217
+msgid "Custom proxy"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:200
+msgid "Enter an HTTPS prefix such as https://proxy.example.org/. Use a domain name without credentials, a query or a fragment."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:67
+msgid "HTTPS prefix"
+msgstr ""
+
+#: root/usr/libexec/easytier/update:130
+msgid "Invalid custom HTTPS proxy prefix."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:23
+msgid "The custom proxy must resolve to a public IP address. Check its domain name and DNS settings."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/update.js:74
+msgid "Use a public HTTPS domain that returns the ZIP directly. The full GitHub download URL is appended to this prefix. The prefix is not saved."
 msgstr ""

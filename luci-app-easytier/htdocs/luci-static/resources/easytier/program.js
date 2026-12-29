@@ -4,6 +4,7 @@
 'require dom';
 'require uci';
 'require easytier.common as easytier';
+'require easytier.update as coreUpdate';
 
 function validPath(path) {
 	return /^\/[A-Za-z0-9_.\/-]+$/.test(path) && !path.includes('..') && !/\/\.?$/.test(path);
@@ -59,6 +60,7 @@ function create(sid, actions) {
 	}
 	refs.save = button(_('Save Binary Paths'), 'cbi-button-save', savePaths);
 	refs.install = button(_('Upload and Install'), 'cbi-button-action', upload);
+	var updater = coreUpdate.create(actions, button, checkBinaryPaths);
 
 	refs.corePath.defaultValue = (sid && uci.get('easytier', sid, 'easytierbin')) || '/usr/bin/easytier-core';
 	refs.webPath.defaultValue = (sid && uci.get('easytier', sid, 'webbin')) || '/usr/bin/easytier-web';
@@ -73,31 +75,42 @@ function create(sid, actions) {
 
 	var element = E('details', { class: 'cbi-section', id: 'easytier-program' }, [
 		E('summary', {}, _('Program Management')),
-		E('p', {}, _('Binaries installed by the OpenWrt package manager should be updated through the package manager. Manual upload is provided for custom builds and custom installation paths.')),
+		E('p', {}, _('For programs installed with opkg or apk, use the package manager to keep its records in sync.')),
 		E('div', { class: 'et-paths' }, [
 			E('label', { for: 'et-core-path' }, [_('Core Binary Path'), refs.corePath]),
 			E('label', { for: 'et-web-path' }, [_('Web Binary Path'), refs.webPath])
 		]),
 		refs.save, refs.pathHint,
 		E('hr'),
+		updater.element,
+		E('hr'),
 		E('h4', {}, _('Manual Installation')),
 		E('p', { id: 'et-upload-help' }, _('Supported archive formats: ZIP, TAR, TAR.GZ, and TGZ. Supported binaries: easytier-core, easytier-cli, and easytier-web-embed.')),
 		refs.targets, refs.file, refs.progress, refs.message, refs.install
 	]);
+	element.addEventListener('toggle', function() {
+		if (element.open)
+			return updater.resume();
+	});
 
 	function pathsMatch(s) {
 		return s && s.etcmd && s.easytierbin === refs.corePath.value && s.webbin === refs.webPath.value;
 	}
 
+	function pathsSaved() {
+		return refs.corePath.value === refs.corePath.defaultValue && refs.webPath.value === refs.webPath.defaultValue;
+	}
+
 	function updateControls() {
 		var editable = sid && !locked;
-		var active = pathsMatch(status);
+		var active = pathsSaved() && pathsMatch(status);
 		refs.corePath.disabled = refs.webPath.disabled = !editable;
-		refs.save.disabled = !editable || (refs.corePath.value === refs.corePath.defaultValue && refs.webPath.value === refs.webPath.defaultValue);
+		refs.save.disabled = !editable || pathsSaved();
 		refs.file.disabled = !editable;
 		refs.install.disabled = !editable || !active || !refs.file.files.length;
+		updater.update(status, editable && active);
 		var hint = !sid || !status.etcmd ? _('Unable to verify the active EasyTier settings.') :
-			active ? '' : _('Save and apply the binary paths or discard the changes before uploading.');
+			active ? '' : _('Apply or discard the binary path changes before installing programs.');
 		if (refs.pathHint.textContent !== hint)
 			refs.pathHint.textContent = hint;
 	}
@@ -138,12 +151,12 @@ function create(sid, actions) {
 		easytier.notify(message, 'info');
 	}
 
-	async function checkUploadPaths() {
+	async function checkBinaryPaths() {
 		var [status, changes] = await Promise.all([easytier.read('status'), uci.changes()]);
 		actions.updateStatus(status);
 		var pending = easytier.hasPendingChanges(changes, ['easytierbin', 'webbin']);
-		if (pending || !pathsMatch(status))
-			throw new Error(_('Save and apply the binary paths or discard the changes before uploading.'));
+		if (pending || !pathsSaved() || !pathsMatch(status))
+			throw new Error(_('Apply or discard the binary path changes before installing programs.'));
 	}
 
 	async function upload() {
@@ -156,17 +169,18 @@ function create(sid, actions) {
 				throw new Error(_('Unsupported file name.'));
 			if (!file.size || file.size > 100 * 1024 * 1024)
 				throw new Error(_('Choose a non-empty file of at most 100 MiB.'));
-			await checkUploadPaths();
+			await checkBinaryPaths();
 			refs.message.textContent = _('Uploading…');
 			refs.progress.style.display = '';
 			refs.progress.value = 0;
 			await sendFile(file, refs.progress);
 			uploaded = true;
 			// 上传期间另一个页面可能修改了路径，安装前重新核对。
-			await checkUploadPaths();
+			await checkBinaryPaths();
 			refs.message.textContent = _('Validating and installing…');
 			uploaded = false;
 			await easytier.manage('install-upload', [file.name]);
+			updater.reset();
 			await actions.refresh();
 			dom.content(refs.message, [
 				_('Installation complete. Start or restart EasyTier to use the new programs.'), ' ',

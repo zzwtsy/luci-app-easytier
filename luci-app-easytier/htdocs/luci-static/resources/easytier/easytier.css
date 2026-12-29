@@ -63,7 +63,15 @@
 }
 .et-overview .et-addresses { white-space: pre-line; overflow-wrap: anywhere; }
 .et-overview .et-paths input { display: block; width: 100%; box-sizing: border-box; margin-top: .4rem; }
-.et-overview .et-targets { overflow-wrap: anywhere; }
+.et-overview .et-targets,
+.et-overview .et-update { overflow-wrap: anywhere; }
+.et-overview .et-update [hidden] { display: none; }
+.et-overview .et-update select { max-width: 100%; }
+.et-overview #et-update-proxy { flex: 1 1 19rem; max-width: 100%; box-sizing: border-box; }
+.et-overview .et-update label { margin: 0; }
+.et-overview .et-update .et-component > a { margin-inline-start: 0; }
+.et-overview #et-update-proxy-help,
+.et-overview #et-update-help { margin-top: .5rem; }
 .et-overview input[type="file"] { display: block; max-width: 100%; margin: 1rem 0; }
 .et-overview progress { width: 100%; }
 .et-overview [role="status"]:not(:empty) { margin-block: .6rem; }
@@ -96,7 +104,8 @@
 .et-editor input[type="text"] { width: 20em; max-width: 100%; box-sizing: border-box; }
 .et-editor .cbi-section,
 .et-settings .cbi-value { overflow-wrap: anywhere; }
-.et-settings .et-error:not(:empty) {
+.et-settings .et-error:not(:empty),
+.et-overview .et-error:not(:empty) {
 	margin-top: .5rem;
 	font-weight: bold;
 	border-inline-start: .25rem solid var(--error-color-high, #b42b20);
@@ -169,6 +178,8 @@
 	.et-overview .et-component-info { gap: .4rem .65rem; }
 	.et-overview .et-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.et-overview .et-paths { grid-template-columns: minmax(0, 1fr); }
+	.et-overview .et-update select { min-height: 40px; flex: 1 1 auto; }
+	.et-overview #et-update-proxy { min-height: 40px; }
 	.et-overview .et-scroll td,
 	.et-overview .et-scroll th { padding: .5rem .25rem; }
 	.et-editor textarea { max-height: 55vh; }

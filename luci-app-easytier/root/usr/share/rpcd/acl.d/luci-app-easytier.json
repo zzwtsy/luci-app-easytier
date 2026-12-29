@@ -8,6 +8,7 @@
 			},
 			"file": {
 				"/usr/libexec/easytier/rpc status": [ "exec" ],
+				"/usr/libexec/easytier/rpc update-status": [ "exec" ],
 				"/usr/libexec/easytier/rpc conninfo *": [ "exec" ],
 				"/usr/libexec/easytier/rpc netinfo": [ "exec" ],
 				"/usr/libexec/easytier/rpc netinfo *": [ "exec" ],
@@ -25,6 +26,8 @@
 				"/usr/libexec/easytier/manage clear-logs": [ "exec" ],
 				"/usr/libexec/easytier/manage reset-database": [ "exec" ],
 				"/usr/libexec/easytier/manage install-upload *": [ "exec" ],
+				"/usr/libexec/easytier/manage check-update": [ "exec" ],
+				"/usr/libexec/easytier/manage install-update *": [ "exec" ],
 				"/etc/init.d/easytier start": [ "exec" ],
 				"/etc/init.d/easytier stop": [ "exec" ],
 				"/etc/init.d/easytier restart": [ "exec" ],

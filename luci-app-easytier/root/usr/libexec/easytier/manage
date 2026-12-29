@@ -86,6 +86,10 @@ reset_database() {
 case "$1" in
 	clear-logs) clear_logs ;;
 	reset-database) reset_database ;;
-	install-upload) install_upload "$2" ;;
+	install-upload)
+		lock_install || error "Another installation is in progress. Try again later."
+		install_upload "$2"
+		;;
+	check-update|install-update) exec /usr/libexec/easytier/update "$@" ;;
 	*) error "Unknown operation" ;;
 esac

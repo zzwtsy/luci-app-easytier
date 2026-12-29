@@ -44,7 +44,7 @@ async function callRead(action, params) {
 async function callManage(action, params) {
 	var result = await fs.exec('/usr/libexec/easytier/manage', [action].concat(params || []));
 	var reply = parseReply(result.stdout);
-	// 辅助程序只返回固定文案，翻译键与两个管理脚本一起检查。
+	// 辅助程序只返回固定文案，翻译键与管理脚本一起检查。
 	if (typeof reply.message === 'string')
 		reply.message = _(reply.message);
 	if (result.code !== 0 || reply.success !== true)

@@ -14,7 +14,9 @@ class ManagementTests(HelperTestCase):
         self.removed = self.work / "removed"
 
     def test_management_operations_are_allowlisted(self):
-        self.assertCountEqual(case_labels("manage", "1"), ["clear-logs", "reset-database", "install-upload", "*"])
+        self.assertCountEqual(case_labels("manage", "1"), [
+            "clear-logs", "reset-database", "install-upload", "check-update|install-update", "*",
+        ])
         for operation in ("", "status", "unknown-operation"):
             reply = self.call("manage", operation, expected=1)
             self.assertEqual(reply, {"success": False, "message": "Unknown operation"})

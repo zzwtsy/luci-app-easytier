@@ -18,6 +18,7 @@ export default [
 				_: "readonly",
 				E: "readonly",
 				easytier: "readonly",
+				coreUpdate: "readonly",
 				diagnostic: "readonly",
 				diagnosticTable: "readonly",
 				peerData: "readonly",

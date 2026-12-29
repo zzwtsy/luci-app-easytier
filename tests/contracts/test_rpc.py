@@ -5,7 +5,7 @@ from .helpers import HelperTestCase, case_labels
 
 class RPCTests(HelperTestCase):
     def test_read_operations_are_allowlisted(self):
-        self.assertCountEqual(case_labels("rpc", "1"), ["status", "conninfo", "netinfo", "logs", "*"])
+        self.assertCountEqual(case_labels("rpc", "1"), ["status", "update-status", "conninfo", "netinfo", "logs", "*"])
         for operation in ("", "unknown-operation", "reset-database"):
             self.call("rpc", operation, expected=2)
 

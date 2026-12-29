@@ -18,7 +18,7 @@
 
 构建目标涵盖 ARM、AArch64、MIPS、MIPSel 和 x86_64。可用架构以[发布页](https://github.com/zzwtsy/luci-app-easytier/releases)中的文件为准。其他固件版本请先确认有匹配的安装包。
 
-插件需要 JavaScript 版 LuCI、`unzip` 和 `kmod-tun`。请从与当前固件匹配的 OpenWrt 官方源安装内核模块。即使软件源目录相同，不同补丁版本的依赖也可能不同，安装前请核对兼容性。
+插件依赖 JavaScript 版 LuCI、`kmod-tun`、`unzip`、`curl`、`ca-bundle`、`jsonfilter`、`flock`、`coreutils-timeout` 和 `resolveip`。请从与当前固件匹配的 OpenWrt 官方源安装内核模块。即使软件源目录相同，不同补丁版本的依赖也可能不同，安装前请核对兼容性。
 
 ## 选择软件包
 
@@ -69,7 +69,7 @@ apk add easytier luci-app-easytier luci-i18n-easytier-zh-cn
 1. 从[项目发布页](https://github.com/zzwtsy/luci-app-easytier/releases)下载 `EasyTier-<标签>-<架构>-<SDK>.zip` 和同一版本的 `SHA256SUMS`。按架构和固件系列选包，每个系列只提供一个 SDK 构建。例如，25.12 系列选择以 `-25.12.<补丁号>.zip` 结尾的文件。Snapshot 选择 `-SNAPSHOT.zip`。
 2. 在下载目录运行 `sha256sum EasyTier-*.zip`，逐个与 `SHA256SUMS` 中同名文件的摘要比对。只有校验一致才解压。
 3. 打开 ZIP 中的 `README_PACKAGE.md`，选择标准版、精简版或仅安装 LuCI 对应的命令。将该命令列出的文件上传到路由器的 `/tmp/`，在路由器上执行命令。无需中文翻译时可去掉翻译包参数。
-4. 若只安装了 LuCI，在 **VPN → EasyTier → 概览 → 程序管理** [上传匹配架构的程序](usage.md#上传自定义程序)。请同时安装 Core 和 CLI，节点查询需要 CLI。插件不会在开机时自动下载程序。
+4. 若只安装了 LuCI，在 **VPN → EasyTier → 概览 → 程序管理** [在线安装 Core 和 CLI](usage.md#在线更新-core-和-cli)，或[上传自定义程序](usage.md#上传自定义程序)。插件不会在开机时自动下载程序。
 
 ## 检查安装结果
 

@@ -12,13 +12,14 @@ htdocs/luci-static/resources/easytier/
   common.js                                   RPC calls, service state checks, and action feedback
   settings.js                                 Core and Web form groups, keyboard navigation, and validation messages
   program.js                                  Binary paths and uploads on the Overview page
+  update.js                                   Core and CLI version checks, confirmation, and progress
   peers.js                                    Peer parsing and summaries shared by Overview and Diagnostics
   diagnostic.js                               Diagnostic queries, requests, and response parsing
   diagnostic_table.js                         Diagnostic tables, filters, sorting, and details
   easytier.css                                Shared styles
 root/usr/share/luci/menu.d/                   LuCI menu
 root/usr/share/rpcd/acl.d/                    Least-privilege rules
-root/usr/libexec/easytier/                    rpc queries, manage operations, and watchdog connectivity checks
+root/usr/libexec/easytier/                    rpc queries, manage operations, update jobs, and watchdog checks
 root/etc/init.d/easytier                      procd entry point loading the firewall and service modules
 root/usr/share/easytier/
   service.sh                                  UCI loading, shared argument handling, network and service coordination
@@ -26,6 +27,8 @@ root/usr/share/easytier/
   service-web.sh                              Validation, arguments, and startup for the self-hosted Web Console
   firewall.sh                                 UCI network and firewall rules
   manage-upload.sh                            Upload validation, staging, replacement, and rollback
+  update-release.sh                           Official release metadata, architecture matching, and download verification
+  update-install.sh                           Path checks, version comparison, and Core/CLI installation
 ```
 
 ## Cross-file change map
@@ -37,6 +40,7 @@ Use this table to identify related modules and regression checks. Paths to `test
 | Core or Web settings | `config.js` or `web.js`, `settings.js`, defaults in `root/etc/config/easytier`, `service.sh`, and the corresponding `service-core.sh` or `service-web.sh`. Include `firewall.sh` for network rules. | `npm run test:luci`, `npm run test:runtime` |
 | TOML and machine ID | `toml.js`, `service-core.sh`, and file path and method ACLs | `tests/luci/toml.test.mjs`, `tests/runtime/service-core.test.sh` |
 | Overview and binary installation | `status.js`, `program.js`, `manage`, `manage-upload.sh` | `tests/luci/program.test.mjs`, `tests/runtime/manage-upload.test.sh` |
+| Online Core and CLI updates | `program.js`, `update.js`, `manage`, `rpc`, `update`, `update-release.sh`, `update-install.sh`, `manage-upload.sh` and ACLs | `npm run test:luci`, `npm run test:contracts`, `npm run test:runtime` |
 | Peers and diagnostics | `diagnostics.js`, `diagnostic.js`, `diagnostic_table.js`, `peers.js`, and the peer summary on the Overview page | `tests/luci/diagnostics.test.mjs`, `tests/luci/status.test.mjs` |
 | RPC query or management operation | The calling page, `common.js`, the action allowlist in `rpc` or `manage`, and the exact permissions in `root/usr/share/rpcd/acl.d/luci-app-easytier.json` | `npm run test:contracts` |
 | Package version, checksum, or build target | `version.mk`, `config/build-targets.json`, shared check scripts, and `.github/workflows/`. Avoid duplicating target lists in workflow code. | `python3 -m scripts.build.targets check`, `tests/packages/package-hashes.test.sh`, `tests/packages/arch-mapping.test.sh` |
@@ -86,7 +90,7 @@ The browser loads all five views at the intercepted `luci.test` origin with in-m
 
 ## Maintaining translations
 
-Mark JavaScript string literals with `_()` or `N_()` where they are defined. The checker also extracts `title` and `description` from menu and ACL JSON files, plus literal `error` and `success` replies in `manage` and `manage-upload.sh`. The `common.js` module translates these replies.
+Mark JavaScript string literals with `_()` or `N_()` where they are defined. The checker also extracts `title` and `description` from menu and ACL JSON files, plus literal `error` and `success` replies in `manage`, `update`, and `manage-upload.sh`. The `common.js` module translates these replies. The `update.js` module maps update progress and error codes to translated messages.
 
 Update `po/templates/easytier.pot` and `po/zh_Hans/easytier.po` together when wording changes. The first command flags missing and unused keys in either catalog. Chinese translations must be nonempty, free of `fuzzy` flags, and preserve placeholder count, format, and order. The second command runs the checker's unit tests.
 
@@ -101,9 +105,19 @@ python3 -m unittest tests/tooling/test_translations.py
 - `service.sh` loads the configuration, checks Core and the self-hosted Web Console in order, starts the enabled components, then commits network and firewall changes. The `tests/runtime/service.test.sh` harness loads these modules in the order and from the paths listed in the init script.
 - Pass UCI options as separate arguments and append list values one at a time. Core listener arguments and WAN rules share the `cli_listeners_enabled` check. Review both when adding a listener protocol.
 - The interface toggle and firewall toggle manage separate UCI entries. If a port becomes empty or invalid, remove its old rule instead of leaving the previous port open.
-- The service does not fetch or self-update binaries online. OpenWrt package management updates packaged binaries; manual upload is for custom builds and paths.
+- Service startup uses only local binaries. Users initiate online checks and installations in LuCI. The updater neither schedules downloads nor restarts services.
 
 The watchdog checks four decimal IPv4 octets and skips leading zeros, masks and out-of-range addresses. It requests a restart only when there is at least one valid target and all valid targets are unreachable. LuCI validates saved entries and pending input when monitoring is enabled and retains the list when disabled. Both test suites use `tests/fixtures/watchdog-targets.txt`. Tests intercept network and service calls.
+
+## Installing binaries on the router
+
+[Online updates](docs/en/usage.md#update-core-and-cli-online) run as one-shot procd jobs so LuCI requests can finish before downloads complete. The `manage` helper handles `check-update` and `install-update`. The `rpc` helper reports progress through `update-status`. Grant access only to these specific operations. The router determines the official ZIP URL and expected checksum.
+
+`update-release.sh` selects a ZIP using `DISTRIB_ARCH` from `/etc/openwrt_release`. Keep the architecture mapping in sync with `easytier/arch.mk`. The router always fetches the stable release tag, file size, and SHA256 directly from the official GitHub API. After verification, the updater installs Core and CLI at the active paths, leaving Web, LuCI, and package manager records unchanged. See the [installation guide](docs/en/installation.md#check-firmware-and-architecture) for runtime dependencies.
+
+ZIP downloads use GitHub directly by default. Users can select `https://gh-proxy.org/` or [a custom download proxy](docs/en/usage.md#use-a-custom-download-proxy). Keep the custom HTTPS prefix local to the current page and out of UCI. Validate the prefix independently on the router, add a trailing `/` if needed, and append the full official ZIP URL. Resolve the custom proxy domain with `resolveip`, pin the download to a verified public IP address, and reject redirects.
+
+Online updates and manual uploads share an installation lock. The manual upload helper accepts only supported EasyTier filenames and validates archive paths before extraction. Stage every binary, check its ELF header, and verify its version output within a timeout before replacing any files. A failed replacement restores the previous files. After a successful installation, the user decides when to restart.
 
 ## Core packages
 
@@ -111,7 +125,7 @@ The watchdog checks four decimal IPv4 octets and skips leading zeros, masks and 
 
 - `EASYTIER_VERSION` defaults to `EASYTIER_DEFAULT_VERSION` in `version.mk`.
 - A custom core version must set both `EASYTIER_VERSION` and `EASYTIER_HASH`; the build should fail when the checksum is missing.
-- Keep source verification enabled in release builds. Do not download binaries on the device or skip checksum verification.
+- Release builds verify the upstream archive against a pinned SHA256 and bundle the binaries in the package. Online updates on the router leave the build version unchanged.
 - Map ARM packages to the upstream ARM or ARMv7 asset using OpenWrt's `ARCH_PACKAGES` value.
 
 ## Maintenance and release workflows
@@ -122,7 +136,7 @@ The watchdog checks four decimal IPv4 octets and skips leading zeros, masks and 
 | EasyTier Core | `EASYTIER_DEFAULT_VERSION` in `version.mk` | Update with the SHA256 hashes for every architecture when changing the upstream binaries. |
 | OpenWrt SDK | `version` in `config/build-targets.json` | Replace the pinned SDK in place within a series. An SDK patch alone does not require an app release. |
 
-### Updating EasyTier Core
+### Updating the packaged EasyTier Core
 
 1. Choose a new EasyTier upstream release, check each asset architecture against `easytier/arch.mk`, and calculate the SHA256 for every mapped asset.
 2. Update `EASYTIER_DEFAULT_VERSION` and all `EASYTIER_HASH_*` values for that release in `version.mk`. Do not update only the architecture available on your own device.
@@ -130,7 +144,7 @@ The watchdog checks four decimal IPv4 octets and skips leading zeros, masks and 
 
 ### Synchronizing EasyTier 2.7.0
 
-The synchronized upstream LuCI commit is `9c51d3f8d2bfcefd039f2ff2354c6a7674293a06`. New UCI fields keep their upstream names. JavaScript forms handle configuration, and `service-core.sh` and `service-web.sh` build the respective startup arguments. The legacy Lua pages and runtime download scripts have been removed.
+The synchronized upstream LuCI commit is `9c51d3f8d2bfcefd039f2ff2354c6a7674293a06`. New UCI fields keep their upstream names. JavaScript forms handle configuration, and `service-core.sh` and `service-web.sh` build the respective startup arguments. The legacy Lua pages and their download scripts have been removed.
 
 - Keep legacy WireGuard values and refuse startup with instructions to supply a portal key, named clients, and freshly exported client configurations. Pass the key only through `ET_VPN_PORTAL_PRIVATE_KEY`, setting it together with `TZ` to preserve both environment values.
 - Expand official Web username shortcuts into full URLs at runtime. Pass the multithreading choice explicitly as `true` or `false` to preserve the previous UI semantics.
@@ -166,8 +180,6 @@ Only releases and explicit `verify_signed_indexes` runs on the default branch pa
 
 When the service loads firewall configuration, if `firewall_input_migration_version` is not `1` and `allow_router_input` is unset, the plugin maps a legacy `auto_config_firewall` value of `1` to `1` and any other value to `0`; a missing legacy option defaults to `1`. An existing `allow_router_input` value is preserved. The migration then writes the marker and commits the `easytier` UCI package, so later starts do not overwrite the user's choice. `tests/runtime/firewall.test.sh` covers this behavior.
 
-The manual upload helper accepts only the supported EasyTier filenames. It validates archive paths before extracting to a temporary directory. Each target ELF must have a valid file header and return EasyTier version information within a timeout. All files are staged and checked before replacement; a failed replacement restores the previous files.
-
 ## Local build
 
 Add this repository as a feed in an OpenWrt 24.10 or newer SDK:
@@ -193,3 +205,4 @@ The `easytier` package can include the embedded Web Console; `easytier-noweb` om
 - PR smoke runs static checks and 8 representative targets × 3 SDKs; the manual full build covers 22 targets × 3 SDKs.
 - Build the LuCI and core packages in an OpenWrt SDK; confirm target architecture and package format.
 - On a device, check service start/stop, UCI saves, independent interface/firewall toggles, TOML startup, upload validation, and Web database reset.
+- Test first installation, direct downloads, both proxy options, checksum failures, and replacement rollback on a router. Verify that the updater rejects redirects from a custom proxy. Confirm that Web and the running Core process stay untouched, then restart and check the new version and peer connections.

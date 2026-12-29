@@ -156,6 +156,7 @@ emit_logs() {
 # rpcd ACL 仅授权这些只读入口；脚本再做一次动作白名单校验，避免越权调用其他功能。
 case "$1" in
 	status) emit_status ;;
+	update-status) exec /usr/libexec/easytier/update status ;;
 	conninfo) emit_conninfo "$2" "$3" ;;
 	netinfo) emit_netinfo "$2" ;;
 	logs) emit_logs "$2" ;;

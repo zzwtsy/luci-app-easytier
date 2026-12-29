@@ -7,13 +7,33 @@ WORKDIR=
 INSTALL_COMMITTED=0
 TRANSACTION_FINISHED=0
 
+# 手动上传和在线更新共用进程锁。进程退出时自动释放。
+lock_install() {
+	exec 9>>/var/lock/easytier-install.lock
+	flock -n 9
+}
+
+binary_version() {
+	# 官方程序的 -V 输出形如 easytier-core 2.7.0-8b7f1f01。
+	printf '%s\n' "$1" | awk -v name="$2" '
+		NR == 1 && $1 == name && $2 ~ /^v?[0-9]+\.[0-9]+\.[0-9]+(-[[:alnum:]._-]+)?$/ {
+			sub(/^v/, "", $2); sub(/-.*/, "", $2); print $2; found=1
+		}
+		END { if (!found) exit 1 }
+	'
+}
+
 valid_binary() {
 	local path="$1" magic output
 	# 先检查 ELF 文件头，再在超时保护下核对版本输出，避免把任意上传文件安装为程序。
-	magic="$(dd if="$path" bs=4 count=1 2>/dev/null | od -An -tx1 | tr -d ' \n')"
-	[ "$magic" = 7f454c46 ] || return 1
+	magic="$(dd if="$path" bs=4 count=1 2>/dev/null)"
+	[ "$magic" = "$(printf '\177ELF')" ] || return 1
 	command -v timeout >/dev/null 2>&1 || return 1
 	output="$(timeout 10 "$path" -V 2>&1)" || return 1
+	if [ -n "$3" ]; then
+		[ "$(binary_version "$output" "$2")" = "$3" ]
+		return
+	fi
 	printf '%s' "$output" | grep -qi easytier
 }
 
@@ -53,8 +73,9 @@ destination_for() {
 }
 
 stage_binary() {
-	local source="$1" name="$2" directory temporary
+	local source="$1" name="$2" directory temporary expected_path="${3:-}" version="${4:-}"
 	destination_for "$name" || return 1
+	[ -z "$expected_path" ] || [ "$DESTINATION" = "$expected_path" ] || return 1
 	directory="$(dirname "$DESTINATION")"
 	[ -d "$directory" ] && [ -w "$directory" ] || return 1
 	[ ! -d "$DESTINATION" ] || return 1
@@ -63,7 +84,17 @@ stage_binary() {
 	fi
 	# 在目标目录内暂存，校验成功后才能原子替换目标文件。
 	temporary="$(mktemp "$directory/.easytier-install.XXXXXX")" || return 1
-	if ! cp "$source" "$temporary" || ! chmod 0755 "$temporary" || ! valid_binary "$temporary"; then
+	if [ -n "$version" ]; then
+		# 在线安装只流式提取已校验 ZIP 的固定成员，避免在 /tmp 再保留一份程序。
+		(ulimit -f 204800 && unzip -p "$WORKDIR/release.zip" "$source") >"$temporary" 2>/dev/null || {
+			rm -f -- "$temporary"
+			return 1
+		}
+		[ "$(wc -c <"$temporary")" -le "$MAX_UPLOAD_SIZE" ] || { rm -f -- "$temporary"; return 1; }
+	else
+		cp "$source" "$temporary" || { rm -f -- "$temporary"; return 1; }
+	fi
+	if ! chmod 0755 "$temporary" || ! valid_binary "$temporary" "$name" "$version"; then
 		rm -f -- "$temporary"
 		return 1
 	fi
@@ -144,11 +175,12 @@ commit_staged() {
 		mv -- "$temporary" "$destination" || { rollback_install; return 1; }
 	done <"$WORKDIR/transaction"
 
+	# 所有目标已就位。删除备份后不再具备完整的回滚条件。
+	INSTALL_COMMITTED=1
+	TRANSACTION_FINISHED=1
 	while IFS='|' read -r destination temporary backup had_old; do
 		[ "$had_old" = 1 ] && rm -f -- "$backup"
 	done <"$WORKDIR/transaction"
-	INSTALL_COMMITTED=1
-	TRANSACTION_FINISHED=1
 	return 0
 }
 

@@ -14,7 +14,7 @@ Check that `luci-app-easytier` is installed, refresh LuCI and open **VPN → Eas
 
 | Status | Next step |
 | --- | --- |
-| Not installed | Check that a core package is installed. Under **Overview → Program Management**, verify the active path. The default is `/usr/bin/easytier-core`. |
+| Not installed | Under **Overview → Program Management**, verify the active path. The default is `/usr/bin/easytier-core`. If the binary is missing, install a core package or [install Core and CLI online](usage.md#update-core-and-cli-online). |
 | Disabled | Select **Enable EasyTier Core** under **Settings → General Settings**, then save and apply. |
 | Stopped | On **Overview**, select **Start**. If Web is already running, **Restart** also restarts Web. If Core stops again, check **Diagnostics → Logs**. |
 
@@ -30,6 +30,14 @@ Select **Load Peers** on **Overview**. This shows the first five remote peers. O
 ## Why did saving the TOML file have no effect?
 
 Select **Configuration File** as the startup method under **Settings → General Settings**. Apply pending changes and restart the service. Core reads `/etc/easytier/config.toml` at startup. Restarting also affects the self-hosted Web service.
+
+## Why does the update check fail even with a download proxy?
+
+The proxy handles only ZIP downloads. The router needs a direct HTTPS connection to `api.github.com` to fetch the version and SHA256. Check the router's DNS, clock and network connection. If the ZIP checksum fails, switch to a direct connection and repeat the check and download. If the router cannot reach the API, download and verify the official binaries on another device and [upload them manually](usage.md#upload-custom-binaries).
+
+## Why does the updater ask me to check paths and permissions?
+
+Use the default paths `/usr/bin/easytier-core` and `/usr/bin/easytier-cli` where possible. Keep both filenames if you use a custom directory. The directory must exist and be writable by root. Root must own the directory, its parents and any existing programs. Deny write access to the group and others. For temporary storage, use a private subdirectory under `/tmp`. Avoid symbolic links in either path and make sure the Web path does not point to either binary. After editing a path, save and apply the change, then check again.
 
 ## Why does Program Management reject my ZIP?
 

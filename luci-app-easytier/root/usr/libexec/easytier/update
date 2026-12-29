@@ -1,0 +1,168 @@
+#!/bin/sh
+
+# 入口由 manage / rpc / procd 分别调用，LuCI 没有直接执行此文件的权限。
+# shellcheck disable=SC1091
+. /usr/share/libubox/jshn.sh
+# shellcheck disable=SC1091
+. /usr/share/easytier/manage-upload.sh
+# shellcheck disable=SC1091
+. /usr/share/easytier/update-release.sh
+# shellcheck disable=SC1091
+. /usr/share/easytier/update-install.sh
+
+umask 077
+STATE_DIR=/var/run/easytier-update
+STATE="$STATE_DIR/status.json"
+ID="" PHASE="" MIRROR=direct UPDATE_PROXY="" STAMP=0
+ARCH="" VERSION="" DIGEST="" SIZE=0
+CORE_PATH="" CURRENT="" CLI_CURRENT=""
+
+config_value() {
+	uci -q get "easytier.@easytier[0].$1"
+}
+
+error() {
+	json_init
+	json_add_boolean success 0
+	json_add_string message "$1"
+	json_dump
+	exit 1
+}
+
+# LuCI 只提交检查编号和下载方式。安装路径、版本和摘要均来自设备保存的检查结果。
+load_update() {
+	[ -f "$STATE" ] && [ ! -L "$STATE" ] || return 1
+	json_load_file "$STATE" || return 1
+	json_get_var ID id
+	json_get_var PHASE state
+	json_get_var REASON reason
+	json_get_var STAMP stamp
+	json_get_var MIRROR mirror
+	json_get_var UPDATE_PROXY proxy ""
+	json_get_var ARCH arch
+	json_get_var VERSION version
+	json_get_var DIGEST digest
+	json_get_var SIZE size
+	json_get_var CORE_PATH path
+	json_get_var CURRENT current
+	json_get_var CLI_CURRENT cli
+}
+
+# 只返回界面使用的字段。自定义前缀只在排队下载时写入私有状态文件。
+describe_update() {
+	json_init
+	json_add_string id "$ID"
+	json_add_string state "$PHASE"
+	json_add_string reason "$REASON"
+	json_add_string arch "$ARCH"
+	json_add_string version "$VERSION"
+	json_add_int size "$SIZE"
+	json_add_string path "$CORE_PATH"
+	json_add_string current "$CURRENT"
+	json_add_string cli "$CLI_CURRENT"
+}
+
+emit_update() {
+	PHASE="$1"
+	REASON="$2"
+	describe_update
+	json_add_string mirror "$MIRROR"
+	json_add_int stamp "$(date +%s)"
+	json_add_string digest "$DIGEST"
+	if [ "$PHASE" = downloading ] && [ "$MIRROR" = custom ]; then
+		json_add_string proxy "$UPDATE_PROXY"
+	fi
+	json_dump >"$STATE.new" && mv -f "$STATE.new" "$STATE" || exit 1
+}
+
+fail_update() {
+	emit_update failed "$1"
+	exit 1
+}
+
+# procd 接收任务到执行进程取得锁之间，任务仍在排队。
+pending_update() {
+	load_update || return 1
+	case "$PHASE" in
+		checking|downloading) [ "$(($(date +%s) - STAMP))" -le 10 ] ;;
+		*) return 1 ;;
+	esac
+}
+
+# 任务与 rpcd 请求不共享生命周期。若执行进程被系统终止，不能让页面一直等待。
+read_update() {
+	if ! load_update; then
+		echo '{"state":"idle"}'
+		return
+	fi
+	case "$PHASE" in
+		checking|downloading|verifying|installing)
+			if [ "$(($(date +%s) - STAMP))" -gt 10 ] && flock -n 9 9</var/lock/easytier-install.lock; then
+				PHASE=failed
+				REASON=interrupted
+			fi
+			;;
+	esac
+	describe_update
+	json_dump
+}
+
+queue_update() {
+	lock_install || error "Another installation is in progress. Try again later."
+	if ! mkdir -p "$STATE_DIR" || [ -L "$STATE_DIR" ] || [ ! -O "$STATE_DIR" ] || ! chmod 0700 "$STATE_DIR"; then
+		error "Unable to create a temporary directory"
+	fi
+	case "$1" in
+		check-update)
+			[ "$#" = 1 ] || error "Unknown operation"
+			if (pending_update); then error "Another installation is in progress. Try again later."; fi
+			IFS= read -r ID </proc/sys/kernel/random/uuid || error "Unable to start the update task."
+			emit_update checking
+			;;
+		install-update)
+			[ -n "$2" ] || error "Unknown operation"
+			case "$3:$#" in direct:3|gh-proxy:3|custom:4) ;; *) error "Unknown operation" ;; esac
+			load_update && [ "$PHASE" = available ] && [ "$ID" = "$2" ] &&
+				[ "$(date +%s)" -ge "$STAMP" ] && [ "$(($(date +%s) - STAMP))" -le 1800 ] ||
+				error "The update information has changed or expired. Check for updates again."
+			MIRROR="$3"
+			if [ "$MIRROR" = custom ]; then
+				UPDATE_PROXY="$(custom_proxy_prefix "$4")" || error "Invalid custom HTTPS proxy prefix."
+			fi
+			emit_update downloading
+			;;
+	esac
+	# 仅启动固定命令，不向 procd 传递用户输入，不设置 respawn。
+	if ! ubus call service add '{"name":"easytier-update","instances":{"worker":{"command":["/usr/libexec/easytier/update","run"]}}}' >/dev/null; then
+		emit_update failed interrupted
+		error "Unable to start the update task."
+	fi
+	json_init
+	json_add_boolean success 1
+	json_add_string id "$ID"
+	json_dump
+}
+
+run_update() {
+	# 等待发起请求的进程释放锁，随后一直持有到清理和回滚结束。
+	exec 9>>/var/lock/easytier-install.lock
+	flock 9 && load_update || exit 1
+	WORKDIR="$(mktemp -d /tmp/easytier-update.XXXXXX)" || fail_update space
+	# cleanup_install 只清理本次下载，保留手工上传的文件。
+	# shellcheck disable=SC2034
+	UPLOAD="$WORKDIR/release.zip"
+	trap 'cleanup_install' EXIT
+	trap 'fail_update interrupted' HUP INT TERM
+	case "$PHASE" in
+		checking) check_release ;;
+		downloading) install_release ;;
+		*) exit 1 ;;
+	esac
+}
+
+case "$1" in
+	status) read_update ;;
+	check-update|install-update) queue_update "$@" ;;
+	run) run_update ;;
+	*) exit 2 ;;
+esac

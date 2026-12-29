@@ -8,11 +8,11 @@
 
 如果通过 EasyTier 远程管理路由器，请先准备其他登录方式。在概览页停止服务会同时停止 Core 和 Web。
 
-1. 记下当前版本、程序路径和已安装的核心包（`easytier` 或 `easytier-noweb`）。保留通过 LuCI 上传的自定义程序。
+1. 记下当前版本、程序路径和已安装的核心包（`easytier` 或 `easytier-noweb`）。如果准备[在线更新 Core 和 CLI](usage.md#在线更新-core-和-cli)，先将当前的 `easytier-core` 和 `easytier-cli` 一起备份到设备外。
 2. 将 UCI 配置 `/etc/config/easytier`、`/etc/config/firewall` 和 TOML 文件 `/etc/easytier/config.toml` 备份到设备外。
-3. 使用自建 Web 控制台时，核对数据库路径 `web_db_path`，留空时默认为 `/etc/easytier/et.db`。停止 Web 服务后，一起备份数据库和仍存在的 `-wal`、`-shm` 文件。
+3. 如果同时升级自建 Web 控制台，核对数据库路径 `web_db_path`，留空时默认为 `/etc/easytier/et.db`。停止 Web 服务后，一起备份数据库和仍存在的 `-wal`、`-shm` 文件。
 
-**新版 Web 会迁移数据库。回退 Core 时，也要恢复升级前的 Web 数据库。**
+**升级自建 Web 后，回退 Web 时需要恢复迁移前的数据库。** 单独在线更新 Core 和 CLI 不会升级 Web 或迁移数据库。
 
 ## 迁移到 Core 2.7.0
 
@@ -64,6 +64,8 @@ Snapshot 没有稳定软件源。使用 Snapshot 或本地安装包时，请从[
 首次加载防火墙配置时，插件保留已有的 `allow_router_input`。若该项尚未设置，旧的 `auto_config_firewall` 为 `1`、为空或缺失时启用访问，其他值关闭访问。插件会提交 UCI 配置并写入 `firewall_input_migration_version=1`，后续启动不会重复迁移。
 
 ## 回退到旧版本
+
+如果只在 LuCI 中在线更新了 Core 和 CLI，请核对程序路径，按[上传自定义程序](usage.md#上传自定义程序)的步骤恢复备份的两个文件，再手动重启。安装成功后的兼容性问题不会触发自动回退。通过包管理器升级的设备可按以下步骤回退软件包。
 
 ### 准备并核对旧版安装包
 

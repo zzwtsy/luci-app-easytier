@@ -18,7 +18,7 @@ PKG_LICENSE:=Apache-2.0
 PKG_PO_VERSION:=$(PKG_VERSION)
 
 LUCI_TITLE:=LuCI support for EasyTier
-LUCI_DEPENDS:=+luci-base +kmod-tun +unzip
+LUCI_DEPENDS:=+luci-base +kmod-tun +unzip +curl +ca-bundle +jsonfilter +flock +coreutils-timeout +resolveip
 LUCI_PKGARCH:=all
 
 define Package/$(PKG_NAME)/conffiles

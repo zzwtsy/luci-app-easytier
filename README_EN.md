@@ -29,14 +29,14 @@ The screenshots use the LuCI Bootstrap dark theme with sample peers, traffic and
 
 - **Configure your network** using LuCI forms, a TOML file or a remote configuration server.
 - **Diagnose connections** by searching peers, sorting by latency or packet loss and inspecting protocol, traffic and NAT details.
-- **Monitor services** with status, version and memory readings for Core and Web, plus optional connectivity checks.
+- **Manage services** by checking Core and Web status and [updating Core and CLI online](docs/en/usage.md#update-core-and-cli-online).
 - **Manage network access** through OpenWrt interfaces, firewall rules and forwarding policies.
 - **Host a Web Console** with configurable ports, sign-in methods and database location.
 
 ## Quick start
 
 > [!WARNING]
-> **Upgrading to Core 2.7.0?** Back up UCI, TOML and your self-hosted Web database first. The database migration requires a pre-upgrade backup for rollback. Read the [upgrade guide](docs/en/upgrade.md) before you start.
+> **Upgrading to Core 2.7.0?** [Back up UCI and TOML](docs/en/upgrade.md) first. If you also upgrade self-hosted Web, back up its database so you can roll back after migration.
 
 ### 1. Choose a package
 

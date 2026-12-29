@@ -14,7 +14,7 @@ Download packages matching your device architecture and OpenWrt release. / 请�
 - luci-app-easytier: LuCI interface, service scripts, UCI configuration, and tools. / LuCI 管理界面、服务脚本、UCI 配置和管理工具。
 - luci-i18n-easytier-zh-cn: Simplified Chinese translation. / 简体中文翻译。
 
-Install one core package together with the LuCI package. The two core packages conflict; choose only one. / 核心程序包二选一，并与 LuCI 包一起安装；两个核心包互相冲突。
+Choose one of the two core packages, or install LuCI only and add Core and CLI later. / 两个核心包互相冲突，请二选一。也可以只安装 LuCI，稍后再安装 Core 和 CLI。
 
 ## Install the standard package / 安装标准核心包
 
@@ -30,7 +30,7 @@ Upload the packages to /tmp, then run: / 将安装包上传到 /tmp 后执行：
 
     @INSTALL_LUCI_ONLY@
 
-If you install LuCI only, upload matching EasyTier binaries from the official release in LuCI under VPN → EasyTier → Overview. The plugin does not download binaries at runtime. / 只安装 LuCI 时，可在 VPN → EasyTier → 概览 中上传匹配架构的官方 EasyTier 程序。插件不会在运行时下载程序。
+Open VPN → EasyTier → Overview → Program Management to check for updates and install Core and CLI, or upload matching binaries. Downloads require confirmation. / 打开 VPN → EasyTier → 概览 → 程序管理，检查更新并确认安装 Core 和 CLI，也可以手动上传匹配架构的程序。
 
 After installation, refresh LuCI and configure the network name, secret, peers, and firewall policy. / 安装后刷新 LuCI，并配置网络名称、密钥、节点和防火墙策略。
 
