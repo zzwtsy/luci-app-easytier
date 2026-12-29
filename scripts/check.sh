@@ -67,5 +67,6 @@ bash tests/runtime/service.test.sh
 bash tests/runtime/service-core.test.sh
 bash tests/runtime/service-web.test.sh
 bash tests/runtime/manage-upload.test.sh
+bash tests/runtime/watchdog.test.sh
 
 echo "All local development checks passed."

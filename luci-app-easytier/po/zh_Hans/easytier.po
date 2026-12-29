@@ -34,25 +34,25 @@ msgstr "EasyTier 操作失败"
 msgid "Service action failed"
 msgstr "服务操作失败"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:246
+#: htdocs/luci-static/resources/view/easytier/config.js:263
 msgid "EasyTier Settings"
 msgstr "EasyTier 设置"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:247
+#: htdocs/luci-static/resources/view/easytier/config.js:264
 msgid ""
 "Configure EasyTier Core startup, network settings, and firewall integration."
 msgstr "配置 EasyTier Core 的启动方式、网络与防火墙。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:253
+#: htdocs/luci-static/resources/view/easytier/config.js:270
 #: htdocs/luci-static/resources/view/easytier/web.js:204
 msgid "General Settings"
 msgstr "基本设置"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:256
+#: htdocs/luci-static/resources/view/easytier/config.js:273
 msgid "Security"
 msgstr "安全"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:258
+#: htdocs/luci-static/resources/view/easytier/config.js:275
 #: htdocs/luci-static/resources/view/easytier/web.js:208
 msgid "Advanced Settings"
 msgstr "高级设置"
@@ -251,11 +251,11 @@ msgstr "UDP 端口白名单"
 msgid "TCP Port Whitelist"
 msgstr "TCP 端口白名单"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:225
+#: htdocs/luci-static/resources/view/easytier/config.js:242
 msgid "Enable Multithreading"
 msgstr "启用多线程"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:226
+#: htdocs/luci-static/resources/view/easytier/config.js:243
 msgid "Number of Threads"
 msgstr "线程数"
 
@@ -265,23 +265,23 @@ msgid "MTU"
 msgstr "MTU"
 
 #: htdocs/luci-static/resources/easytier/diagnostic.js:68
-#: htdocs/luci-static/resources/view/easytier/config.js:227
+#: htdocs/luci-static/resources/view/easytier/config.js:244
 msgid "Compression Algorithm"
 msgstr "压缩算法"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:227
+#: htdocs/luci-static/resources/view/easytier/config.js:244
 msgid "Zstandard"
 msgstr "Zstandard"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:229
+#: htdocs/luci-static/resources/view/easytier/config.js:246
 msgid "Use Userspace TCP/IP Stack"
 msgstr "使用用户态 TCP/IP 协议栈"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:229
+#: htdocs/luci-static/resources/view/easytier/config.js:246
 msgid "No TUN Mode"
 msgstr "无 TUN 模式"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:230
+#: htdocs/luci-static/resources/view/easytier/config.js:247
 msgid "Disable IPv6"
 msgstr "禁用 IPv6"
 
@@ -289,7 +289,7 @@ msgstr "禁用 IPv6"
 #: htdocs/luci-static/resources/easytier/diagnostic_table.js:12
 #: htdocs/luci-static/resources/easytier/diagnostic_table.js:13
 #: htdocs/luci-static/resources/easytier/diagnostic_table.js:14
-#: htdocs/luci-static/resources/view/easytier/config.js:230
+#: htdocs/luci-static/resources/view/easytier/config.js:247
 msgid "Latency First"
 msgstr "延迟优先"
 
@@ -313,16 +313,16 @@ msgstr "禁用 TCP 打洞"
 msgid "Disable Symmetric NAT Hole Punching"
 msgstr "禁用对称型 NAT 打洞"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:231
+#: htdocs/luci-static/resources/view/easytier/config.js:248
 msgid "Bind to Physical NIC"
 msgstr "绑定物理网卡"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:234
+#: htdocs/luci-static/resources/view/easytier/config.js:251
 msgid "Accept DNS"
 msgstr "接受 DNS"
 
 #: htdocs/luci-static/resources/view/easytier/config.js:58
-#: htdocs/luci-static/resources/view/easytier/config.js:238
+#: htdocs/luci-static/resources/view/easytier/config.js:255
 msgid "Additional Arguments"
 msgstr "附加命令行参数"
 
@@ -354,7 +354,7 @@ msgstr "连通性检测"
 msgid "Check IPs"
 msgstr "检测 IP"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:219
+#: htdocs/luci-static/resources/view/easytier/config.js:236
 msgid "Interval Time (minutes)"
 msgstr "检测间隔（分钟）"
 
@@ -939,13 +939,17 @@ msgstr "逗号分隔的客户端地址范围。"
 msgid "Distinguishes multiple EasyTier instances on this device."
 msgstr "区分本设备上的多个 EasyTier 实例。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:238
+#: htdocs/luci-static/resources/view/easytier/config.js:255
 msgid "Each list entry is passed as one argument."
 msgstr "每个列表条目作为一个参数传递。"
 
 #: htdocs/luci-static/resources/view/easytier/config.js:216
 msgid "IPv4 addresses checked while EasyTier Core is running."
 msgstr "EasyTier Core 运行期间检测的 IPv4 地址。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:217
+msgid "Use IPv4 without a mask or leading zeros."
+msgstr "请输入不带掩码和前导零的 IPv4 地址。"
 
 #: htdocs/luci-static/resources/view/easytier/web.js:142
 msgid ""
@@ -990,7 +994,7 @@ msgid "Do Not Listen"
 msgstr "不监听"
 
 #: htdocs/luci-static/resources/view/easytier/config.js:105
-#: htdocs/luci-static/resources/view/easytier/config.js:227
+#: htdocs/luci-static/resources/view/easytier/config.js:244
 msgid "Default"
 msgstr "默认"
 
@@ -1056,7 +1060,7 @@ msgstr "自定义 TCP STUN 服务器，格式为主机:端口。留空使用内�
 msgid "Custom UDP STUN servers in HOST:PORT format. Leave empty for built-in defaults."
 msgstr "自定义 UDP STUN 服务器，格式为主机:端口。留空使用内置默认值。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:235
+#: htdocs/luci-static/resources/view/easytier/config.js:252
 msgid "DNS zone used by Magic DNS. The default is et.net."
 msgstr "Magic DNS 使用的 DNS 区域，默认为 et.net.。"
 
@@ -1157,11 +1161,11 @@ msgstr "最近活跃"
 msgid "Lazy P2P"
 msgstr "延迟 P2P"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:233
+#: htdocs/luci-static/resources/view/easytier/config.js:250
 msgid "Linux SO_MARK for underlay sockets, used with policy routing."
 msgstr "底层套接字的 Linux SO_MARK 标记，用于策略路由。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:235
+#: htdocs/luci-static/resources/view/easytier/config.js:252
 msgid "Magic DNS Zone"
 msgstr "魔法 DNS 区域"
 
@@ -1234,7 +1238,7 @@ msgstr "STUN 服务器"
 msgid "STUN Servers (TCP)"
 msgstr "STUN 服务器（TCP）"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:233
+#: htdocs/luci-static/resources/view/easytier/config.js:250
 msgid "Socket Mark"
 msgstr "套接字标记"
 
@@ -1545,6 +1549,10 @@ msgstr "找不到上传的文件。"
 msgid "Restart EasyTier (Core and Web)"
 msgstr "重启 EasyTier（含 Core 和 Web）"
 
+#: htdocs/luci-static/resources/view/easytier/config.js:214
+msgid "Restart the EasyTier service (Core and Web) when every configured IPv4 target is unreachable."
+msgstr "所有已配置的 IPv4 目标均不可达时，重启 EasyTier 服务（含 Core 和 Web）。"
+
 #: htdocs/luci-static/resources/view/easytier/toml.js:88
 msgid "Restore Saved Value"
 msgstr "恢复已保存的内容"
@@ -1680,7 +1688,7 @@ msgid "Connection"
 msgstr "连接方式"
 
 #: htdocs/luci-static/resources/easytier/diagnostic.js:13
-#: htdocs/luci-static/resources/view/easytier/config.js:254
+#: htdocs/luci-static/resources/view/easytier/config.js:271
 msgid "Connectivity"
 msgstr "网络连接"
 
@@ -1897,7 +1905,7 @@ msgstr "远端节点"
 msgid "Retry"
 msgstr "重试"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:255
+#: htdocs/luci-static/resources/view/easytier/config.js:272
 msgid "Routing and Proxy"
 msgstr "路由与代理"
 
@@ -1931,7 +1939,7 @@ msgstr "排序依据"
 msgid "Subnets and Routes"
 msgstr "子网与路由"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:257
+#: htdocs/luci-static/resources/view/easytier/config.js:274
 msgid "System Integration"
 msgstr "系统集成"
 
@@ -2034,7 +2042,3 @@ msgstr "上传进度"
 #: htdocs/luci-static/resources/easytier/settings.js:121
 msgid "Warning"
 msgstr "警告"
-
-#: htdocs/luci-static/resources/view/easytier/config.js:214
-msgid "Restart EasyTier Core when every configured IPv4 target is unreachable."
-msgstr "所有已配置的 IPv4 目标均不可达时重启 EasyTier Core。"

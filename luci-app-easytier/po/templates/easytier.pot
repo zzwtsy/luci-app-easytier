@@ -39,25 +39,25 @@ msgstr ""
 msgid "Service action failed"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:246
+#: htdocs/luci-static/resources/view/easytier/config.js:263
 msgid "EasyTier Settings"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:247
+#: htdocs/luci-static/resources/view/easytier/config.js:264
 msgid ""
 "Configure EasyTier Core startup, network settings, and firewall integration."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:253
+#: htdocs/luci-static/resources/view/easytier/config.js:270
 #: htdocs/luci-static/resources/view/easytier/web.js:204
 msgid "General Settings"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:256
+#: htdocs/luci-static/resources/view/easytier/config.js:273
 msgid "Security"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:258
+#: htdocs/luci-static/resources/view/easytier/config.js:275
 #: htdocs/luci-static/resources/view/easytier/web.js:208
 msgid "Advanced Settings"
 msgstr ""
@@ -256,11 +256,11 @@ msgstr ""
 msgid "TCP Port Whitelist"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:225
+#: htdocs/luci-static/resources/view/easytier/config.js:242
 msgid "Enable Multithreading"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:226
+#: htdocs/luci-static/resources/view/easytier/config.js:243
 msgid "Number of Threads"
 msgstr ""
 
@@ -270,23 +270,23 @@ msgid "MTU"
 msgstr ""
 
 #: htdocs/luci-static/resources/easytier/diagnostic.js:68
-#: htdocs/luci-static/resources/view/easytier/config.js:227
+#: htdocs/luci-static/resources/view/easytier/config.js:244
 msgid "Compression Algorithm"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:227
+#: htdocs/luci-static/resources/view/easytier/config.js:244
 msgid "Zstandard"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:229
+#: htdocs/luci-static/resources/view/easytier/config.js:246
 msgid "Use Userspace TCP/IP Stack"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:229
+#: htdocs/luci-static/resources/view/easytier/config.js:246
 msgid "No TUN Mode"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:230
+#: htdocs/luci-static/resources/view/easytier/config.js:247
 msgid "Disable IPv6"
 msgstr ""
 
@@ -294,7 +294,7 @@ msgstr ""
 #: htdocs/luci-static/resources/easytier/diagnostic_table.js:12
 #: htdocs/luci-static/resources/easytier/diagnostic_table.js:13
 #: htdocs/luci-static/resources/easytier/diagnostic_table.js:14
-#: htdocs/luci-static/resources/view/easytier/config.js:230
+#: htdocs/luci-static/resources/view/easytier/config.js:247
 msgid "Latency First"
 msgstr ""
 
@@ -318,16 +318,16 @@ msgstr ""
 msgid "Disable Symmetric NAT Hole Punching"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:231
+#: htdocs/luci-static/resources/view/easytier/config.js:248
 msgid "Bind to Physical NIC"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:234
+#: htdocs/luci-static/resources/view/easytier/config.js:251
 msgid "Accept DNS"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:58
-#: htdocs/luci-static/resources/view/easytier/config.js:238
+#: htdocs/luci-static/resources/view/easytier/config.js:255
 msgid "Additional Arguments"
 msgstr ""
 
@@ -359,7 +359,7 @@ msgstr ""
 msgid "Check IPs"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:219
+#: htdocs/luci-static/resources/view/easytier/config.js:236
 msgid "Interval Time (minutes)"
 msgstr ""
 
@@ -938,12 +938,16 @@ msgstr ""
 msgid "Distinguishes multiple EasyTier instances on this device."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:238
+#: htdocs/luci-static/resources/view/easytier/config.js:255
 msgid "Each list entry is passed as one argument."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:216
 msgid "IPv4 addresses checked while EasyTier Core is running."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:217
+msgid "Use IPv4 without a mask or leading zeros."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/web.js:142
@@ -989,7 +993,7 @@ msgid "Do Not Listen"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:105
-#: htdocs/luci-static/resources/view/easytier/config.js:227
+#: htdocs/luci-static/resources/view/easytier/config.js:244
 msgid "Default"
 msgstr ""
 
@@ -1055,7 +1059,7 @@ msgstr ""
 msgid "Custom UDP STUN servers in HOST:PORT format. Leave empty for built-in defaults."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:235
+#: htdocs/luci-static/resources/view/easytier/config.js:252
 msgid "DNS zone used by Magic DNS. The default is et.net."
 msgstr ""
 
@@ -1156,11 +1160,11 @@ msgstr ""
 msgid "Lazy P2P"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:233
+#: htdocs/luci-static/resources/view/easytier/config.js:250
 msgid "Linux SO_MARK for underlay sockets, used with policy routing."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:235
+#: htdocs/luci-static/resources/view/easytier/config.js:252
 msgid "Magic DNS Zone"
 msgstr ""
 
@@ -1233,7 +1237,7 @@ msgstr ""
 msgid "STUN Servers (TCP)"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:233
+#: htdocs/luci-static/resources/view/easytier/config.js:250
 msgid "Socket Mark"
 msgstr ""
 
@@ -1544,6 +1548,10 @@ msgstr ""
 msgid "Restart EasyTier (Core and Web)"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/config.js:214
+msgid "Restart the EasyTier service (Core and Web) when every configured IPv4 target is unreachable."
+msgstr ""
+
 #: htdocs/luci-static/resources/view/easytier/toml.js:88
 msgid "Restore Saved Value"
 msgstr ""
@@ -1679,7 +1687,7 @@ msgid "Connection"
 msgstr ""
 
 #: htdocs/luci-static/resources/easytier/diagnostic.js:13
-#: htdocs/luci-static/resources/view/easytier/config.js:254
+#: htdocs/luci-static/resources/view/easytier/config.js:271
 msgid "Connectivity"
 msgstr ""
 
@@ -1896,7 +1904,7 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:255
+#: htdocs/luci-static/resources/view/easytier/config.js:272
 msgid "Routing and Proxy"
 msgstr ""
 
@@ -1930,7 +1938,7 @@ msgstr ""
 msgid "Subnets and Routes"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:257
+#: htdocs/luci-static/resources/view/easytier/config.js:274
 msgid "System Integration"
 msgstr ""
 
@@ -2032,8 +2040,4 @@ msgstr ""
 
 #: htdocs/luci-static/resources/easytier/settings.js:121
 msgid "Warning"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/config.js:214
-msgid "Restart EasyTier Core when every configured IPv4 target is unreachable."
 msgstr ""

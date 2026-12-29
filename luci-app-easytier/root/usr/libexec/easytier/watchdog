@@ -5,7 +5,22 @@ targets="$2"
 # 将检查周期限制在 1 到 60 分钟，避免错误配置造成过密轮询或过久失联。
 case "$interval" in ''|*[!0-9]*) interval=2 ;; esac
 [ "${#interval}" -le 2 ] && [ "$interval" -ge 1 ] && [ "$interval" -le 60 ] || interval=2
+# 先去掉前导零，防止 08、09 被算术表达式当作八进制。
+interval="${interval#0}"
 interval=$((interval * 60))
+
+valid_ipv4() {
+	local IFS=. octet
+	case "$1" in ''|*[!0-9.]*|.*|*.) return 1 ;; esac
+	# 只接受四段十进制数，避免 ping 将缩写或带前导零的地址解释为其他目标。
+	# shellcheck disable=SC2086
+	set -- $1
+	[ "$#" -eq 4 ] || return 1
+	for octet in "$@"; do
+		case "$octet" in ''|0?*|????*) return 1 ;; esac
+		[ "$octet" -le 255 ] || return 1
+	done
+}
 
 set -f
 while :; do
@@ -18,7 +33,7 @@ while :; do
 	online=0
 	# 目标来自 UCI 列表；关闭通配符展开后逐项 ping，任一目标可达即保留当前进程。
 	for target in $targets; do
-		case "$target" in *[!0-9.]*|.*|*.) continue ;; esac
+		valid_ipv4 "$target" || continue
 		valid=1
 		if ping -4 -c 2 -W 4 "$target" >/dev/null 2>&1; then
 			online=1
@@ -28,8 +43,8 @@ while :; do
 	if [ "$valid" = 0 ]; then
 		logger -t easytier-watchdog "No valid IPv4 targets are configured; skipping this check"
 	elif [ "$online" = 0 ]; then
-		# 只有配置中存在有效目标且全部不可达时才重启 Core，避免空列表触发重启。
-		logger -t easytier-watchdog "All configured IPv4 targets are unreachable; restarting EasyTier Core"
+		# 只有配置中存在有效目标且全部不可达时才重启整个服务，避免空列表触发重启。
+		logger -t easytier-watchdog "All configured IPv4 targets are unreachable; restarting EasyTier"
 		/etc/init.d/easytier restart >/dev/null 2>&1 &
 	fi
 	sleep "$interval"

@@ -211,10 +211,27 @@ function addIntegration(s) {
 	forward.value('etfwwan', _('Allow traffic from EasyTier to WAN'));
 	forward.value('lanfwet', _('Allow traffic from LAN to EasyTier'));
 	forward.value('wanfwet', _('Allow traffic from WAN to EasyTier'));
-	var connectivityCheck = add(s, 'network', form.Flag, 'check', _('Connectivity Check'), _('Restart EasyTier Core when every configured IPv4 target is unreachable.'));
+	var connectivityCheck = add(s, 'network', form.Flag, 'check', _('Connectivity Check'), _('Restart the EasyTier service (Core and Web) when every configured IPv4 target is unreachable.'));
 	connectivityCheck.default = '0';
 	var checkTargets = add(s, 'network', form.DynamicList, 'checkip', _('Check IPs'), _('IPv4 addresses checked while EasyTier Core is running.'));
-	checkTargets.datatype = 'ip4addr';
+	var targetError = _('Use IPv4 without a mask or leading zeros.');
+	checkTargets.validate = function(sectionId, value) {
+		var targets = Array.isArray(value) ? value : [value];
+		return targets.every(function(target) {
+			if (!target)
+				return true;
+			var address = validation.parseIPv4(target);
+			return address && address.join('.') === target;
+		}) ? true : targetError;
+	};
+	// DynamicList 只校验添加框，且会从表单值中排除无效草稿。保存时还要检查已有条目。
+	checkTargets.isValid = function(sectionId) {
+		var field = this.map.findElement('data-field', this.cbid(sectionId));
+		var input = field && field.querySelector('input[type="text"]');
+		return this.validate(sectionId, this.formvalue(sectionId)) === true &&
+			(!input || this.validate(sectionId, input.value) === true);
+	};
+	checkTargets.getValidationError = function() { return targetError; };
 	checkTargets.depends('check', '1');
 	var checkInterval = add(s, 'network', form.Value, 'checktime', _('Interval Time (minutes)'), null, 'range(1,60)');
 	checkInterval.default = '2';

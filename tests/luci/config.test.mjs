@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { isIPv6 } from 'node:net';
 import { loadModule } from '../lib/luci/loader.mjs';
@@ -26,6 +27,30 @@ function corePage() {
 
 const { fields, form } = corePage();
 
+test('connectivity checks use the same IPv4 targets as the watchdog', () => {
+	const { checkip } = corePage().fields;
+	const cases = readFileSync(new URL('../fixtures/watchdog-targets.txt', import.meta.url), 'utf8');
+	assert.equal(checkip.validate('main', ''), true);
+	for (const line of cases.trim().split('\n')) {
+		const [rule, target] = line.split(' ');
+		for (const value of [target, ['10.0.0.1', target]])
+			assert.equal(checkip.validate('main', value) === true, rule === 'accept', line);
+	}
+});
+
+test('saving checks both stored targets and the pending DynamicList input', () => {
+	const { checkip } = corePage().fields;
+	const input = { value: '' };
+	checkip.map = { findElement: () => ({ querySelector: () => input }) };
+	checkip.saved = ['10.0.0.01'];
+	assert.equal(checkip.isValid('main'), false);
+	checkip.saved = ['10.0.0.1'];
+	input.value = '10.0.0.2/24';
+	assert.equal(checkip.isValid('main'), false);
+	input.value = '10.0.0.2';
+	assert.equal(checkip.isValid('main'), true);
+});
+
 test('Core loads the EasyTier package and masks the network credentials', async () => {
 	const { page, section, fields } = corePage();
 	assert.deepEqual(await page.load(), ['easytier']);
@@ -50,7 +75,6 @@ test('Core choices and defaults retain the UCI values used by the service and fi
 		encryption_algorithm: 'aes-gcm', comp: 'none', checktime: '2'
 	}))
 		assert.equal(fields[name].default, value, name);
-	assert.equal(fields.checkip.datatype, 'ip4addr');
 	assert.equal(fields.checktime.datatype, 'range(1,60)');
 });
 
