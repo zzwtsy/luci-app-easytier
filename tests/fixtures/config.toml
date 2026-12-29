@@ -1,0 +1,13 @@
+instance_name = "home-lab"
+instance_id = "00000000-0000-4000-8000-000000000001"
+dhcp = true
+listeners = []
+exit_nodes = []
+
+[network_identity]
+network_name = "home-lab"
+# 使用前请替换网络密钥和节点地址
+network_secret = "REPLACE_WITH_YOUR_SECRET"
+
+[[peer]]
+uri = "tcp://peer.example.org:11010"

@@ -1,4 +1,4 @@
-ROOT:=$(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
+ROOT:=$(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../..)
 include $(ROOT)/version.mk
 
 PKG_VERSION?=$(EASYTIER_VERSION)

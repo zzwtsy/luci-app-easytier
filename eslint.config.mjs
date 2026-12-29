@@ -39,8 +39,21 @@ export default [
 				view: "readonly",
 				window: "readonly"
 			}
-		},
-			rules: {
+		}
+	},
+	{
+		files: ["tests/browser/*.mjs"],
+		languageOptions: { globals: { window: "readonly", document: "readonly", innerWidth: "readonly" } }
+	},
+	{
+		files: ["tests/**/*.mjs"],
+		languageOptions: {
+			globals: { console: "readonly", URL: "readonly", process: "readonly", setTimeout: "readonly", clearTimeout: "readonly", setImmediate: "readonly", structuredClone: "readonly" }
+		}
+	},
+	{
+		files: ["luci-app-easytier/htdocs/**/*.js", "tests/**/*.mjs"],
+		rules: {
 			"constructor-super": "error",
 			"no-async-promise-executor": "error",
 			"no-cond-assign": "error",

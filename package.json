@@ -8,7 +8,15 @@
   },
   "scripts": {
     "check": "bash scripts/check.sh",
-    "lint": "eslint 'luci-app-easytier/htdocs/**/*.js'"
+    "lint": "bash scripts/check.sh lint",
+    "test": "bash scripts/check.sh test",
+    "test:luci": "bash scripts/check.sh luci",
+    "test:runtime": "bash scripts/check.sh runtime",
+    "test:contracts": "bash scripts/check.sh contracts",
+    "test:packages": "bash scripts/check.sh packages",
+    "test:tooling": "bash scripts/check.sh tooling",
+    "check:abi": "bash .github/scripts/check-arm-abi.sh",
+    "test:browser": "node tests/browser/smoke.mjs"
   },
   "devDependencies": {
     "eslint": "10.4.0"

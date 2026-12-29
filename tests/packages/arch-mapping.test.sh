@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-MAKEFILE="$ROOT/easytier/tests/arch-mapping.mk"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+MAKEFILE="$ROOT/tests/packages/make/arch-mapping.mk"
 
 check_mapping() {
 	local arch="$1" packages="$2" float="$3" expected="$4"

@@ -1,72 +1,80 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$PWD/node_modules/.bin:$PATH"
+groups=(luci runtime contracts packages tooling)
+shopt -s nullglob globstar dotglob
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
+# Fail before running any suite if a test would be silently left out.
+check_test_locations() {
+	local file group
+	for file in tests/*.{mjs,sh} tests/**/{*.test.mjs,*.test.sh,test_*.py}; do
+		for group in "${groups[@]}"; do
+			[[ "$file" == tests/"$group"/* ]] && continue 2
+		done
+		echo "Move $file to a test group (${groups[*]})." >&2
+		exit 1
+	done
+}
 
-require_command() {
-	command -v "$1" >/dev/null 2>&1 || {
-		echo "Required development tool is missing: $1" >&2
+require_tools() {
+	local tool
+	for tool in "$@"; do
+		command -v "$tool" >/dev/null || { echo "Required development tool is missing: $tool" >&2; exit 1; }
+	done
+}
+
+check_node() {
+	require_tools node
+	[[ "$(node -p 'process.versions.node.split(".")[0]')" == 24 ]] || {
+		echo "Node.js 24 is required; found $(node --version)" >&2
 		exit 1
 	}
 }
 
-for tool in node eslint shellcheck python3 msgfmt xgettext; do require_command "$tool"; done
-
-node_major="$(node -p 'process.versions.node.split(".")[0]')"
-[[ "$node_major" == 24 ]] || {
-	echo "Node.js 24 is required; found $(node --version)" >&2
-	exit 1
+lint() {
+	require_tools rg python3 eslint shellcheck msgfmt xgettext
+	check_node
+	echo '==> Static checks'
+	bash scripts/checks/static.sh
 }
 
-npm run --silent lint
+test_group() {
+	local group=$1 file start=$SECONDS
+	local -a files python=()
+	files=(tests/"$group"/**/{*.test.mjs,*.test.sh,test_*.py})
+	(( ${#files[@]} )) || { echo "No tests found for $group" >&2; exit 1; }
+	echo "==> $group (${#files[@]} files)"
+	for file in "${files[@]}"; do
+		case "$file" in
+			*.mjs) echo "$file"; node "$file" ;;
+			*.sh) echo "$file"; bash "$file" ;;
+			*.py) python+=("$file") ;;
+		esac
+	done
+	if (( ${#python[@]} )); then python3 -m unittest "${python[@]}"; fi
+	echo "Passed $group in $((SECONDS - start))s."
+}
 
-# Check scripts according to their declared shell. OpenWrt /bin/sh scripts use POSIX sh;
-# host tests and CI helpers explicitly use Bash.
-mapfile -t shell_files < <(
-	rg --files luci-app-easytier/root tests scripts .github/scripts \
-		-g '*.sh' -g 'easytier' -g 'manage' -g 'rpc' -g 'watchdog' \
-		-g 'luci-easytier' -g 'luci-i18n-easytier-zh-cn' | sort
-)
-for script in "${shell_files[@]}"; do
-	IFS= read -r first_line <"$script" || true
-	case "$script" in
-		luci-app-easytier/root/*)
-			shellcheck --external-sources --shell=busybox "$script"
-			sh -n "$script"
-			;;
-		*)
-		case "$first_line" in
-				*'bash'*) shellcheck --external-sources --shell=bash "$script"; bash -n "$script" ;;
-				*'sh'*) shellcheck --external-sources --shell=sh "$script"; sh -n "$script" ;;
-			esac
-			;;
-	esac
-done
+case "${1:-check}" in
+	lint) lint; exit ;;
+	check) lint ;;
+	test) ;;
+	*)
+		for group in "${groups[@]}"; do
+			if [[ "$1" == "$group" ]]; then test_group "$group"; exit; fi
+		done
+		echo "Unknown check: $1" >&2
+		exit 2
+		;;
+esac
 
-mapfile -t js_files < <(rg --files luci-app-easytier/htdocs -g '*.js' | sort)
-for script in "${js_files[@]}"; do node --check "$script"; done
-node --test tests/luci/*.test.mjs
-
-while IFS= read -r json_file; do
-	python3 -m json.tool "$json_file" >/dev/null
-done < <(rg --files --hidden -g '*.json' -g '!node_modules/**' | sort)
-
-msgfmt --check --check-header -o /dev/null luci-app-easytier/po/zh_Hans/easytier.po
-msgfmt --check-format -o /dev/null luci-app-easytier/po/templates/easytier.pot
-python3 scripts/check_translations.py
-
-python3 -m scripts.build.targets check
-python3 -m unittest discover -s tests/contracts -t .
-python3 -m unittest discover -s tests/tooling -t .
-python3 -m unittest tests/test_translations.py
-bash tests/check-arch-mapping.sh
-bash tests/package-hashes.sh
-bash tests/runtime/firewall.test.sh
-bash tests/runtime/service.test.sh
-bash tests/runtime/service-core.test.sh
-bash tests/runtime/service-web.test.sh
-bash tests/runtime/manage-upload.test.sh
-bash tests/runtime/watchdog.test.sh
-
-echo "All local development checks passed."
+check_node
+require_tools python3 make unzip tar gzip xgettext
+check_test_locations
+for group in "${groups[@]}"; do test_group "$group"; done
+if [[ "${1:-check}" == test ]]; then
+	echo 'All host tests passed.'
+else
+	echo 'All local development checks passed.'
+fi

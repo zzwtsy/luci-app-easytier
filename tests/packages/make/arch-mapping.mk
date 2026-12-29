@@ -1,4 +1,4 @@
-EASYTIER_COMMON_DIR:=$(dir $(abspath $(lastword $(MAKEFILE_LIST))))../
+EASYTIER_COMMON_DIR:=$(dir $(abspath $(lastword $(MAKEFILE_LIST))))../../../easytier/
 include $(EASYTIER_COMMON_DIR)arch.mk
 
 .PHONY: check
