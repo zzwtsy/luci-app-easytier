@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import derpPeers from '../fixtures/peers-2.7.2-derp.json' with { type: 'json' };
 import { text } from '../lib/luci/dom.mjs';
 import { overview } from '../lib/luci/overview.mjs';
 
@@ -106,6 +107,29 @@ test('overview separates IP addresses and readable counters from raw TUN statist
 	page.updateNetinfo({ rx_bytes: '0', tx_bytes: '' });
 	assert.equal(text(refs.rx), '0 B');
 	assert.equal(text(refs.tx), '—');
+});
+
+test('DERP internal links do not count as remote peers, including across instances', async () => {
+	const state = await overview({ core_running: true }, false);
+	const { refs } = state;
+	state.queryPeers = () => ({ output: JSON.stringify(derpPeers) });
+	await refs.loadPeers.click();
+	assert.equal(text(refs.peerCount), '0');
+	assert.equal(text(refs.peers), 'No remote peers.');
+
+	// A missing IPv4 address or an overlay-like name does not identify an internal link.
+	state.queryPeers = () => ({ output: JSON.stringify([
+		{ instance_id: 'a', result: derpPeers },
+		{ instance_id: 'b', result: [
+			{ hostname: 'internal', cost: 'Ring' },
+			{ hostname: 'overlay-7', ipv6: 'fd00::7', cost: 'p2p' },
+			{ hostname: 'mobile', cost: 'relay' }
+		] }
+	]) });
+	await refs.loadPeers.click();
+	assert.equal(text(refs.peerCount), '2');
+	assert.match(text(refs.peers), /overlay-7.*fd00::7.*Direct.*mobile.*Relay/);
+	assert.doesNotMatch(text(refs.peers), /internal|local1|overlay-976993051/);
 });
 
 test('peer preview is on demand, excludes local rows, limits output and respects manual collapse', async () => {

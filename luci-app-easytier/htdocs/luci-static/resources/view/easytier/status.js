@@ -295,7 +295,7 @@ return view.extend({
 			var rows = reply.success !== false && peerData.extractRows(JSON.parse(reply.output), 'peer');
 			if (!rows)
 				throw new Error();
-			var remote = rows.filter(function(row) { return String(row.cost).toLowerCase() !== 'local'; });
+			var remote = rows.filter(peerData.isRemotePeer);
 			refs.peerCount.textContent = String(remote.length);
 			refs.peerUpdated.textContent = _('Last updated: %s').format(new Date().toLocaleTimeString());
 			dom.content(refs.peers, remote.length ? peerList(remote) : [_('No remote peers.')]);

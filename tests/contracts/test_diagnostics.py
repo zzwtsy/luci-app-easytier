@@ -1,6 +1,7 @@
 """Exercise LuCI requests and RPC dispatch against independent CLI expectations."""
 
 import json
+import os
 import subprocess
 
 from .helpers import HERE, HelperTestCase, case_labels
@@ -51,6 +52,18 @@ class DiagnosticTests(HelperTestCase):
                     self.assertIs(reply["success"], True)
                     expected = ["5", str(self.cli), *prefix, *args]
                     self.assertEqual(self.argv.read_text().split("\0"), [*expected, ""])
+
+    def test_official_cli_accepts_diagnostic_arguments(self):
+        cli = os.environ.get("EASYTIER_TEST_CLI")
+        if not cli:
+            self.skipTest("Set EASYTIER_TEST_CLI to check the official CLI parser")
+        for key, args in QUERIES.items():
+            with self.subTest(key=key):
+                # Parse the subcommand and JSON option without contacting a running Core.
+                subprocess.run(
+                    [cli, "--output", "json", *args, "--help"],
+                    check=True, stdout=subprocess.DEVNULL, timeout=5,
+                )
 
     def test_unknown_queries_never_run_the_cli(self):
         for key in ("", "log", "unknown-query", "acl stats", "--help"):

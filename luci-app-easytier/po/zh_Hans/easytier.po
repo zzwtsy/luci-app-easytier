@@ -1757,6 +1757,10 @@ msgstr "延迟"
 msgid "Load Peers"
 msgstr "加载节点"
 
+#: htdocs/luci-static/resources/easytier/peers.js:45
+msgid "Internal link (ring)"
+msgstr "本机内部连接（ring）"
+
 #: htdocs/luci-static/resources/easytier/peers.js:42
 msgid "Local"
 msgstr "本机"

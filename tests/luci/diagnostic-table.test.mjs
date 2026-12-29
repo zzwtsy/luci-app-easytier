@@ -1,7 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import derpPeers from '../fixtures/peers-2.7.2-derp.json' with { type: 'json' };
 import { createView } from '../lib/luci/diagnostics.mjs';
 import { text } from '../lib/luci/dom.mjs';
+
+test('DERP internal links stay visible in diagnostics and unchanged in the raw output', async () => {
+	const { page, requests } = createView(true, '#peer');
+	const { output, raw } = page.refs;
+	const original = JSON.stringify(derpPeers);
+	const pending = page.refresh(true);
+	requests[0].resolve({ output: original });
+	await pending;
+	assert.match(text(output), /overlay-976993051.*Internal link \(ring\)/);
+	raw.checked = true;
+	raw.attrs.change();
+	assert.equal(text(output), original);
+});
 
 test('peer details, local filtering and numeric sorting leave the raw response intact across polls', async () => {
 	const { page, requests, clipboard, polling, interval, changeSource } = createView(true, '#peer');

@@ -42,6 +42,7 @@ function peerSummary(row) {
 	case 'local': connection = _('Local'); break;
 	case 'p2p': connection = _('Direct'); break;
 	case 'relay': connection = _('Relay'); break;
+	case 'ring': connection = _('Internal link (ring)'); break;
 	}
 	return {
 		name: field(row.hostname) || field(row.name) || field(row.id) || '—',
@@ -52,7 +53,14 @@ function peerSummary(row) {
 	};
 }
 
+// EasyTier 2.7.2 的 ring 连接指向本机内部节点，诊断页仍需显示这条记录。
+function isRemotePeer(row) {
+	var cost = typeof row.cost === 'string' ? row.cost.trim().toLowerCase() : '';
+	return cost !== 'local' && cost !== 'ring';
+}
+
 return baseclass.extend({
 	extractRows: extractRows,
+	isRemotePeer: isRemotePeer,
 	peerSummary: peerSummary
 });

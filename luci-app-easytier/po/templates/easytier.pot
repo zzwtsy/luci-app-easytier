@@ -1758,6 +1758,10 @@ msgstr ""
 msgid "Load Peers"
 msgstr ""
 
+#: htdocs/luci-static/resources/easytier/peers.js:45
+msgid "Internal link (ring)"
+msgstr ""
+
 #: htdocs/luci-static/resources/easytier/peers.js:42
 msgid "Local"
 msgstr ""

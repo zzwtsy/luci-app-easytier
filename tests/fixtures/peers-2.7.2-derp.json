@@ -1,0 +1,30 @@
+[
+	{
+		"cidr": "10.9.8.1/24",
+		"ipv4": "10.9.8.1",
+		"hostname": "local1",
+		"cost": "Local",
+		"lat_ms": "-",
+		"loss_rate": "-",
+		"rx_bytes": "-",
+		"tx_bytes": "-",
+		"tunnel_proto": "-",
+		"nat_type": "Unknown",
+		"id": "3230617973",
+		"version": "2.7.2-2d5d1c9e-20261223"
+	},
+	{
+		"cidr": "",
+		"ipv4": "",
+		"hostname": "overlay-976993051",
+		"cost": "ring",
+		"lat_ms": "0.01",
+		"loss_rate": "0.0%",
+		"rx_bytes": "1.43 kB",
+		"tx_bytes": "1.44 kB",
+		"tunnel_proto": "",
+		"nat_type": "Unknown",
+		"id": "976993051",
+		"version": "2.7.2"
+	}
+]
