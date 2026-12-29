@@ -1,0 +1,23 @@
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -7,3 +7,10 @@
+ ADD entrypoint.sh /
+-
++
++# Release images already include the SDK (openwrt/gh-action-sdk#73).
++# Install snapshots here so apk is still available after the build container exits.
++RUN if [ "${RUN_SETUP:-0}" != 1 ] && [ -f setup.sh ]; then bash setup.sh; fi \
++    && test -f Makefile \
++    && test -x scripts/feeds \
++    && rm -f setup.sh
++
+ ENTRYPOINT ["/entrypoint.sh"]
+--- a/action.yml
++++ b/action.yml
+@@ -31,4 +31,4 @@
+           ARCH
+-        cache-to: type=gha,mode=max,scope=${{ env.CONTAINER }}-${{ env.ARCH }}
+-        cache-from: type=gha,scope=${{ env.CONTAINER }}-${{ env.ARCH }}
++        # The snapshot URL is stable even when the SDK contents change.
++        no-cache: true
+         load: true

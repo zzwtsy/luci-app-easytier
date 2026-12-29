@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-easytier 3.0.0\n"
+"Project-Id-Version: luci-app-easytier 3.1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-26 17:23-0700\n"
 "PO-Revision-Date: 2026-09-26 15:41-0700\n"
@@ -12,290 +12,292 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: htdocs/luci-static/resources/easytier/common.js:9
+#: htdocs/luci-static/resources/easytier/common.js:40
+#: htdocs/luci-static/resources/easytier/diagnostic.js:160
+#: htdocs/luci-static/resources/easytier/diagnostic.js:170
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:223
 msgid "EasyTier status request failed"
 msgstr "获取 EasyTier 状态失败"
 
-#: htdocs/luci-static/resources/easytier/common.js:14
-#: htdocs/luci-static/resources/easytier/common.js:28
+#: htdocs/luci-static/resources/easytier/common.js:30
+#: htdocs/luci-static/resources/easytier/common.js:33
+#: htdocs/luci-static/resources/easytier/diagnostic.js:135
 msgid "Invalid reply from EasyTier helper"
 msgstr "EasyTier 辅助程序返回了无效响应"
 
-#: htdocs/luci-static/resources/easytier/common.js:31
+#: htdocs/luci-static/resources/easytier/common.js:51
 msgid "EasyTier operation failed"
 msgstr "EasyTier 操作失败"
 
-#: htdocs/luci-static/resources/easytier/common.js:40
+#: htdocs/luci-static/resources/easytier/common.js:58
+#: htdocs/luci-static/resources/easytier/common.js:61
 msgid "Service action failed"
 msgstr "服务操作失败"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:26
+#: htdocs/luci-static/resources/view/easytier/config.js:263
 msgid "EasyTier Settings"
 msgstr "EasyTier 设置"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:27
+#: htdocs/luci-static/resources/view/easytier/config.js:264
 msgid ""
 "Configure EasyTier Core startup, network settings, and firewall integration."
 msgstr "配置 EasyTier Core 的启动方式、网络与防火墙。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:33
+#: htdocs/luci-static/resources/view/easytier/config.js:270
+#: htdocs/luci-static/resources/view/easytier/web.js:204
 msgid "General Settings"
 msgstr "基本设置"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:34
-msgid "Listeners"
-msgstr "监听"
-
-#: htdocs/luci-static/resources/view/easytier/config.js:35
-msgid "Forwarding and Proxy"
-msgstr "转发与代理"
-
-#: htdocs/luci-static/resources/view/easytier/config.js:36
+#: htdocs/luci-static/resources/view/easytier/config.js:273
 msgid "Security"
 msgstr "安全"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:37
+#: htdocs/luci-static/resources/view/easytier/config.js:275
+#: htdocs/luci-static/resources/view/easytier/web.js:208
 msgid "Advanced Settings"
 msgstr "高级设置"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:38
+#: htdocs/luci-static/resources/view/easytier/web.js:205
 msgid "Network and Firewall"
 msgstr "网络与防火墙"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:40
+#: htdocs/luci-static/resources/view/easytier/config.js:63
 msgid "Enable EasyTier Core"
 msgstr "启用 EasyTier Core"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:43
+#: htdocs/luci-static/resources/view/easytier/config.js:64
+#: htdocs/luci-static/resources/view/easytier/status.js:172
 msgid "Startup Method"
 msgstr "启动方式"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:46
+#: htdocs/luci-static/resources/view/easytier/config.js:67
 msgid "Program Log Level"
 msgstr "程序日志级别"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:49
+#: htdocs/luci-static/resources/view/easytier/config.js:84
 msgid "Network Name"
 msgstr "网络名称"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:53
+#: htdocs/luci-static/resources/view/easytier/config.js:88
 msgid "Network Secret"
 msgstr "网络密钥"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:57
+#: htdocs/luci-static/resources/view/easytier/config.js:99
 msgid "External Node"
 msgstr "外部节点地址"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:58
+#: htdocs/luci-static/resources/view/easytier/config.js:95
 msgid "Enable DHCP"
-msgstr "启用DHCP"
+msgstr "启用 DHCP"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:59
+#: htdocs/luci-static/resources/view/easytier/config.js:96
 msgid "Interface IPv4 Address"
 msgstr "虚拟 IPv4 地址"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:60
+#: htdocs/luci-static/resources/view/easytier/config.js:97
 msgid "Interface IPv6 Address"
 msgstr "虚拟 IPv6 地址"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:61
+#: htdocs/luci-static/resources/view/easytier/config.js:98
 msgid "Peer Nodes"
-msgstr "节点/服务器"
+msgstr "对等节点"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:62
+#: htdocs/luci-static/resources/view/easytier/config.js:75
 msgid "Web Configuration Address"
 msgstr "Web 配置地址"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:63
+#: htdocs/luci-static/resources/view/easytier/config.js:92
 msgid "Hostname"
 msgstr "主机名"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:64
+#: htdocs/luci-static/resources/view/easytier/config.js:201
 msgid "Virtual Interface Name"
 msgstr "虚拟网卡名称"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:66
+#: htdocs/luci-static/resources/view/easytier/config.js:107
 msgid "Listener Ports"
 msgstr "监听端口"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:70
+#: htdocs/luci-static/resources/view/easytier/config.js:111
 msgid "TCP/UDP Port"
 msgstr "TCP/UDP 端口"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:70
+#: htdocs/luci-static/resources/view/easytier/config.js:111
 msgid "UDP Port"
 msgstr "UDP 端口"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:70
+#: htdocs/luci-static/resources/view/easytier/config.js:111
 msgid "WS Port"
 msgstr "WS 端口"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:70
+#: htdocs/luci-static/resources/view/easytier/config.js:111
 msgid "WSS Port"
 msgstr "WSS 端口"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:71
+#: htdocs/luci-static/resources/view/easytier/config.js:112
 msgid "WireGuard Port"
 msgstr "WireGuard 端口"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:71
+#: htdocs/luci-static/resources/view/easytier/config.js:112
 msgid "QUIC Port"
 msgstr "QUIC 端口"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:76
+#: htdocs/luci-static/resources/view/easytier/config.js:117
 msgid "Mapped Listener Addresses"
 msgstr "映射监听地址"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:78
+#: htdocs/luci-static/resources/view/easytier/config.js:104
 msgid "Default Protocol"
 msgstr "默认协议"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:82
+#: htdocs/luci-static/resources/view/easytier/config.js:131
 msgid "Subnet Proxy"
 msgstr "子网代理"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:83
+#: htdocs/luci-static/resources/view/easytier/config.js:132
 msgid "Disable Built-in NAT"
 msgstr "禁用内置 NAT"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:84
+#: htdocs/luci-static/resources/view/easytier/config.js:138
 msgid "Allow Forwarding from All Peers"
 msgstr "允许转发所有节点的流量"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:85
+#: htdocs/luci-static/resources/view/easytier/config.js:139
 msgid "Limit Forwarded Networks"
 msgstr "限制转发网络"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:87
+#: htdocs/luci-static/resources/view/easytier/config.js:141
 msgid "Whitelisted Networks"
 msgstr "白名单网络"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:89
+#: htdocs/luci-static/resources/view/easytier/config.js:133
 msgid "Enable Exit Node"
 msgstr "启用出口节点"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:90
+#: htdocs/luci-static/resources/view/easytier/config.js:134
 msgid "Exit Node Addresses"
 msgstr "出口节点地址"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:91
+#: htdocs/luci-static/resources/view/easytier/config.js:135
 msgid "Manual Routes"
 msgstr "手动路由"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:92
+#: htdocs/luci-static/resources/view/easytier/config.js:136
 msgid "SOCKS5 Port"
 msgstr "SOCKS5端口"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:93
+#: htdocs/luci-static/resources/view/easytier/config.js:137
 msgid "Port Forwarding"
 msgstr "端口转发"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:94
+#: htdocs/luci-static/resources/view/easytier/config.js:143
 msgid "Foreign Relay Bandwidth Limit"
 msgstr "外部中继带宽限制"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:96
+#: htdocs/luci-static/resources/view/easytier/config.js:146
 msgid "Enable KCP Proxy"
 msgstr "启用 KCP 代理"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:96
+#: htdocs/luci-static/resources/view/easytier/config.js:146
 msgid "Disable KCP Input"
 msgstr "禁用 KCP 输入"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:97
+#: htdocs/luci-static/resources/view/easytier/config.js:147
 msgid "Enable QUIC Proxy"
 msgstr "启用 QUIC 代理"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:97
+#: htdocs/luci-static/resources/view/easytier/config.js:147
 msgid "Disable QUIC Input"
 msgstr "禁用 QUIC 输入"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:98
+#: htdocs/luci-static/resources/view/easytier/config.js:148
 msgid "Enable Foreign Network KCP Relay"
 msgstr "启用外部网络 KCP 中继"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:98
+#: htdocs/luci-static/resources/view/easytier/config.js:148
 msgid "Disable Relay KCP"
 msgstr "禁用中继 KCP"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:101
+#: htdocs/luci-static/resources/view/easytier/config.js:154
 msgid "Disable Encryption"
 msgstr "禁用加密"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:102
+#: htdocs/luci-static/resources/view/easytier/config.js:155
 msgid "Encryption Algorithm"
 msgstr "加密算法"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:106
+#: htdocs/luci-static/resources/view/easytier/config.js:159
 msgid "Private Mode"
 msgstr "私有模式"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:107
+#: htdocs/luci-static/resources/view/easytier/config.js:160
 msgid "RPC Portal Port"
 msgstr "RPC 管理端口"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:108
+#: htdocs/luci-static/resources/view/easytier/config.js:161
 msgid "RPC Access Whitelist"
 msgstr "RPC 管理访问白名单"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:109
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:8
+#: htdocs/luci-static/resources/view/easytier/config.js:100
 msgid "Instance Name"
 msgstr "实例名称"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:110
+#: htdocs/luci-static/resources/view/easytier/config.js:162
 msgid "UDP Port Whitelist"
 msgstr "UDP 端口白名单"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:111
+#: htdocs/luci-static/resources/view/easytier/config.js:163
 msgid "TCP Port Whitelist"
 msgstr "TCP 端口白名单"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:113
+#: htdocs/luci-static/resources/view/easytier/config.js:242
 msgid "Enable Multithreading"
 msgstr "启用多线程"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:114
+#: htdocs/luci-static/resources/view/easytier/config.js:243
 msgid "Number of Threads"
 msgstr "线程数"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:115
-#: htdocs/luci-static/resources/view/easytier/status.js:79
+#: htdocs/luci-static/resources/view/easytier/config.js:202
+#: htdocs/luci-static/resources/view/easytier/status.js:196
 msgid "MTU"
 msgstr "MTU"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:116
-msgid "VPN Portal URL"
-msgstr "VPN门户URL"
-
-#: htdocs/luci-static/resources/view/easytier/config.js:117
+#: htdocs/luci-static/resources/easytier/diagnostic.js:68
+#: htdocs/luci-static/resources/view/easytier/config.js:244
 msgid "Compression Algorithm"
 msgstr "压缩算法"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:117
+#: htdocs/luci-static/resources/view/easytier/config.js:244
 msgid "Zstandard"
 msgstr "Zstandard"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:119
+#: htdocs/luci-static/resources/view/easytier/config.js:246
 msgid "Use Userspace TCP/IP Stack"
 msgstr "使用用户态 TCP/IP 协议栈"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:119
+#: htdocs/luci-static/resources/view/easytier/config.js:246
 msgid "No TUN Mode"
 msgstr "无 TUN 模式"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:120
+#: htdocs/luci-static/resources/view/easytier/config.js:247
 msgid "Disable IPv6"
 msgstr "禁用 IPv6"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:120
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:11
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:12
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:13
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:14
+#: htdocs/luci-static/resources/view/easytier/config.js:247
 msgid "Latency First"
 msgstr "延迟优先"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:121
+#: htdocs/luci-static/resources/view/easytier/config.js:120
 msgid "Disable P2P"
 msgstr "禁用 P2P"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:121
+#: htdocs/luci-static/resources/view/easytier/config.js:120
 msgid "P2P Only"
 msgstr "仅 P2P"
 
@@ -311,226 +313,231 @@ msgstr "禁用 TCP 打洞"
 msgid "Disable Symmetric NAT Hole Punching"
 msgstr "禁用对称型 NAT 打洞"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:123
+#: htdocs/luci-static/resources/view/easytier/config.js:248
 msgid "Bind to Physical NIC"
 msgstr "绑定物理网卡"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:124
+#: htdocs/luci-static/resources/view/easytier/config.js:251
 msgid "Accept DNS"
 msgstr "接受 DNS"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:126
+#: htdocs/luci-static/resources/view/easytier/config.js:58
+#: htdocs/luci-static/resources/view/easytier/config.js:255
 msgid "Additional Arguments"
 msgstr "附加命令行参数"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:129
+#: htdocs/luci-static/resources/view/easytier/config.js:200
 msgid "Manage EasyTier Network Interface"
 msgstr "管理 EasyTier 网络接口"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:130
+#: htdocs/luci-static/resources/view/easytier/config.js:205
 msgid "Manage EasyTier Firewall Rules"
 msgstr "管理 EasyTier 防火墙规则"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:131
+#: htdocs/luci-static/resources/view/easytier/config.js:206
 msgid "Allow EasyTier Nodes to Access Router Services"
 msgstr "允许 EasyTier 节点访问路由器服务"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:131
+#: htdocs/luci-static/resources/view/easytier/config.js:207
 msgid "Allow nodes in the EasyTier network to reach services on the router itself."
 msgstr "允许 EasyTier 网络中的节点访问路由器本机服务。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:134
+#: htdocs/luci-static/resources/view/easytier/config.js:203
 msgid "Interface IPv4 Netmask"
 msgstr "接口 IPv4 子网掩码"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:135
+#: htdocs/luci-static/resources/view/easytier/config.js:214
 msgid "Connectivity Check"
 msgstr "连通性检测"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:137
+#: htdocs/luci-static/resources/view/easytier/config.js:216
 msgid "Check IPs"
 msgstr "检测 IP"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:140
+#: htdocs/luci-static/resources/view/easytier/config.js:236
 msgid "Interval Time (minutes)"
 msgstr "检测间隔（分钟）"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:143
+#: htdocs/luci-static/resources/view/easytier/config.js:50
+#: htdocs/luci-static/resources/view/easytier/config.js:208
 msgid "Access Control"
 msgstr "访问控制"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:144
+#: htdocs/luci-static/resources/view/easytier/config.js:210
 msgid "Allow traffic from EasyTier to LAN"
 msgstr "允许 EasyTier 网络访问 LAN"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:145
+#: htdocs/luci-static/resources/view/easytier/config.js:211
 msgid "Allow traffic from EasyTier to WAN"
 msgstr "允许 EasyTier 网络访问 WAN"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:146
+#: htdocs/luci-static/resources/view/easytier/config.js:212
 msgid "Allow traffic from LAN to EasyTier"
 msgstr "允许 LAN 访问 EasyTier 网络"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:147
+#: htdocs/luci-static/resources/view/easytier/config.js:213
 msgid "Allow traffic from WAN to EasyTier"
 msgstr "允许 WAN 访问 EasyTier 网络"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:11
+#: htdocs/luci-static/resources/easytier/diagnostic.js:9
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:77
 msgid "Peers"
 msgstr "对等节点"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:12
+#: htdocs/luci-static/resources/easytier/diagnostic.js:10
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:77
 msgid "Routes"
 msgstr "路由"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:13
+#: htdocs/luci-static/resources/easytier/diagnostic.js:14
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:65
+#: htdocs/luci-static/resources/view/easytier/status.js:40
 msgid "Node"
 msgstr "节点"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:14
+#: htdocs/luci-static/resources/easytier/diagnostic.js:15
 msgid "Connectors"
 msgstr "连接器"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:15
+#: htdocs/luci-static/resources/easytier/diagnostic.js:16
 msgid "STUN"
-msgstr "STUN信息"
+msgstr "STUN 信息"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:16
+#: htdocs/luci-static/resources/easytier/diagnostic.js:17
 msgid "Peer Center"
 msgstr "节点中心"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:17
+#: htdocs/luci-static/resources/easytier/diagnostic.js:21
 msgid "VPN Portal"
 msgstr "VPN 门户"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:18
+#: htdocs/luci-static/resources/easytier/diagnostic.js:22
 msgid "Proxy"
 msgstr "代理信息"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:19
+#: htdocs/luci-static/resources/easytier/diagnostic.js:26
 msgid "ACL Statistics"
 msgstr "ACL 统计"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:20
+#: htdocs/luci-static/resources/easytier/diagnostic.js:18
 msgid "Mapped Listeners"
 msgstr "映射监听地址"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:21
+#: htdocs/luci-static/resources/easytier/diagnostic.js:24
+#: htdocs/luci-static/resources/easytier/diagnostic.js:25
 msgid "Statistics"
 msgstr "统计数据"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:22
+#: htdocs/luci-static/resources/easytier/diagnostic.js:11
 msgid "Logs"
 msgstr "日志"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:85
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:84
 msgid "Auto Refresh: Off"
 msgstr "自动刷新：关闭"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:86
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:85
 msgid "Auto Refresh: 5s"
 msgstr "自动刷新：5 秒"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:87
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:86
 msgid "Auto Refresh: 10s"
 msgstr "自动刷新：10 秒"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:88
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:87
 msgid "Auto Refresh: 30s"
 msgstr "自动刷新：30 秒"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:95
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:100
 msgid "Clear Temporary Log Files"
 msgstr "清除临时日志文件"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:113
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:134
 msgid "EasyTier Diagnostics"
 msgstr "EasyTier 诊断"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:121
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:52
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:192
+#: htdocs/luci-static/resources/view/easytier/status.js:161
 msgid "Refresh"
 msgstr "立即刷新"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:125
-msgid "Copy"
-msgstr "复制"
-
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:129
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:142
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:47
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:193
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:195
+#: htdocs/luci-static/resources/view/easytier/status.js:288
 msgid "Loading…"
 msgstr "正在加载…"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:147
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:217
+#: htdocs/luci-static/resources/view/easytier/status.js:300
 #, javascript-format
 msgid "Last updated: %s"
 msgstr "最后更新：%s"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:158
+#: htdocs/luci-static/resources/easytier/diagnostic.js:163
 msgid "No EasyTier log entries are available."
 msgstr "暂无 EasyTier 日志。"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:165
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:181
+#: htdocs/luci-static/resources/easytier/diagnostic.js:163
 msgid "No information available"
 msgstr "暂无可用信息"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:191
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:244
 msgid "Copied to clipboard."
 msgstr "已复制到剪贴板。"
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:194
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:247
 msgid "Unable to copy to clipboard."
 msgstr "无法复制到剪贴板。"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:38
+#: htdocs/luci-static/resources/easytier/program.js:49
+#: htdocs/luci-static/resources/easytier/program.js:51
 msgid "Select an official EasyTier binary or release archive."
 msgstr "选择官方 EasyTier 程序或 Release 压缩包。"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:42
-msgid "Restart EasyTier"
-msgstr "重启 EasyTier"
-
-#: htdocs/luci-static/resources/view/easytier/status.js:46
+#: htdocs/luci-static/resources/view/easytier/status.js:168
 msgid "EasyTier Overview"
 msgstr "EasyTier 概览"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:49
+#: htdocs/luci-static/resources/easytier/program.js:173
+#: htdocs/luci-static/resources/view/easytier/status.js:171
 msgid "Service Status"
 msgstr "服务状态"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:52
+#: htdocs/luci-static/resources/view/easytier/status.js:113
+#: htdocs/luci-static/resources/view/easytier/status.js:174
 msgid "EasyTier Core"
-msgstr "EasyTier 核心"
+msgstr "EasyTier Core"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:62
+#: htdocs/luci-static/resources/view/easytier/status.js:113
+#: htdocs/luci-static/resources/view/easytier/status.js:175
 msgid "EasyTier Web"
-msgstr "自建控制台"
+msgstr "EasyTier Web"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:75
+#: htdocs/luci-static/resources/view/easytier/status.js:194
 msgid "TUN Interface"
 msgstr "TUN 接口"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:77
+#: htdocs/luci-static/resources/view/easytier/status.js:196
 msgid "Interface"
 msgstr "接口名称"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:78
-msgid "Addresses"
-msgstr "IP 地址"
-
-#: htdocs/luci-static/resources/view/easytier/status.js:80
+#: htdocs/luci-static/resources/view/easytier/status.js:197
 msgid "Received Bytes"
 msgstr "接收字节数"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:81
+#: htdocs/luci-static/resources/view/easytier/status.js:197
 msgid "Transmitted Bytes"
 msgstr "发送字节数"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:85
+#: htdocs/luci-static/resources/easytier/program.js:75
 msgid "Program Management"
 msgstr "程序管理"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:86
+#: htdocs/luci-static/resources/easytier/program.js:76
 msgid ""
 "Binaries installed by the OpenWrt package manager should be updated through "
 "the package manager. Manual upload is provided for custom builds and custom "
@@ -539,20 +546,20 @@ msgstr ""
 "通过 OpenWrt 包管理器安装的程序应使用包管理器更新。手动上传适用于自定义构建和"
 "自定义安装路径。"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:88
+#: htdocs/luci-static/resources/easytier/program.js:78
 msgid "Core Binary Path"
-msgstr "核心程序路径"
+msgstr "Core 程序路径"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:89
-#: htdocs/luci-static/resources/view/easytier/web.js:41
+#: htdocs/luci-static/resources/easytier/program.js:79
+#: htdocs/luci-static/resources/view/easytier/web.js:139
 msgid "Web Binary Path"
 msgstr "Web 程序路径"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:94
+#: htdocs/luci-static/resources/easytier/program.js:60
 msgid "Save Binary Paths"
 msgstr "保存程序路径"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:96
+#: htdocs/luci-static/resources/easytier/program.js:84
 msgid ""
 "Supported archive formats: ZIP, TAR, TAR.GZ, and TGZ. Supported binaries: "
 "easytier-core, easytier-cli, and easytier-web-embed."
@@ -560,123 +567,92 @@ msgstr ""
 "支持 ZIP、TAR、TAR.GZ 和 TGZ 压缩包，以及 easytier-core、easytier-cli、"
 "easytier-web-embed 程序。"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:104
+#: htdocs/luci-static/resources/easytier/program.js:154
 msgid "Choose a file first."
 msgstr "请先选择文件。"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:109
+#: htdocs/luci-static/resources/easytier/program.js:61
 msgid "Upload and Install"
 msgstr "上传并安装"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:132
+#: htdocs/luci-static/resources/view/easytier/status.js:75
 msgid "Not installed"
 msgstr "未安装"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:137
+#: htdocs/luci-static/resources/view/easytier/status.js:73
 msgid "Running"
 msgstr "运行中"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:142
+#: htdocs/luci-static/resources/view/easytier/status.js:77
 msgid "Stopped"
 msgstr "已停止"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:158
-msgid ""
-"The EasyTier Core program is not installed. Install it in the program "
-"management section below first."
-msgstr "未安装 EasyTier Core 程序，请先在下方“程序管理”区安装。"
-
-#: htdocs/luci-static/resources/view/easytier/status.js:164
+#: htdocs/luci-static/resources/view/easytier/status.js:103
 msgid "Go to Program Management"
 msgstr "前往程序管理"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:168
-msgid "EasyTier Core is enabled but not running."
-msgstr "EasyTier Core 已启用但未在运行。"
-
-#: htdocs/luci-static/resources/view/easytier/status.js:170
+#: htdocs/luci-static/resources/easytier/common.js:100
+#: htdocs/luci-static/resources/view/easytier/status.js:107
 msgid "Open Diagnostics"
 msgstr "打开诊断"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:181
+#: htdocs/luci-static/resources/view/easytier/status.js:159
 msgid "Stop"
 msgstr "停止"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:186
+#: htdocs/luci-static/resources/view/easytier/status.js:160
 msgid "Restart"
 msgstr "重启"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:192
+#: htdocs/luci-static/resources/view/easytier/status.js:158
 msgid "Start"
 msgstr "启动"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:206
-#, javascript-format
-msgid "Service action requested: %s"
-msgstr "已请求执行服务操作：%s"
-
-#: htdocs/luci-static/resources/view/easytier/status.js:214
+#: htdocs/luci-static/resources/easytier/program.js:125
 msgid ""
 "Paths must be absolute and must not contain parent-directory components."
 msgstr "路径必须是绝对路径，且不能包含上级目录。"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:220
+#: htdocs/luci-static/resources/easytier/program.js:136
 msgid "Binary paths saved."
 msgstr "程序路径已保存。"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:222
-#, javascript-format
-msgid "Unable to save binary paths: %s"
-msgstr "无法保存程序路径：%s"
-
-#: htdocs/luci-static/resources/view/easytier/status.js:229
+#: htdocs/luci-static/resources/easytier/program.js:156
 msgid "Unsupported file name."
 msgstr "不支持的文件名。"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:233
-msgid "File exceeds the 100 MiB upload limit."
-msgstr "文件超过 100 MiB 上传上限。"
-
-#: htdocs/luci-static/resources/view/easytier/status.js:236
+#: htdocs/luci-static/resources/easytier/program.js:160
 msgid "Uploading…"
 msgstr "正在上传…"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:252
+#: htdocs/luci-static/resources/easytier/program.js:27
 msgid "Upload request failed."
 msgstr "上传请求失败。"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:255
+#: htdocs/luci-static/resources/easytier/program.js:32
 msgid "Upload was rejected."
 msgstr "上传请求被拒绝。"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:259
+#: htdocs/luci-static/resources/easytier/program.js:167
 msgid "Validating and installing…"
 msgstr "正在校验并安装…"
 
-#: htdocs/luci-static/resources/view/easytier/status.js:275
-#: htdocs/luci-static/resources/view/easytier/toml.js:87
-msgid "EasyTier service restarted."
-msgstr "EasyTier 服务已重启。"
-
-#: htdocs/luci-static/resources/view/easytier/toml.js:39
+#: htdocs/luci-static/resources/view/easytier/toml.js:34
 msgid ""
 "The current startup method does not use this file. Set Startup Method to "
 "Configuration File in the settings for it to take effect."
 msgstr "当前启动方式不会使用此文件。请在设置中将“启动方式”设为“配置文件”后再使用。"
 
-#: htdocs/luci-static/resources/view/easytier/toml.js:41
+#: htdocs/luci-static/resources/view/easytier/status.js:111
+#: htdocs/luci-static/resources/view/easytier/toml.js:204
 msgid "Open Settings"
 msgstr "打开设置"
 
-#: htdocs/luci-static/resources/view/easytier/toml.js:48
-msgid "Restart EasyTier Core"
-msgstr "重启 EasyTier Core"
-
-#: htdocs/luci-static/resources/view/easytier/toml.js:52
+#: htdocs/luci-static/resources/view/easytier/toml.js:213
 msgid "EasyTier Configuration File"
 msgstr "EasyTier 配置文件"
 
-#: htdocs/luci-static/resources/view/easytier/toml.js:55
+#: htdocs/luci-static/resources/view/easytier/toml.js:216
 msgid ""
 "Edit /etc/easytier/config.toml. The Core startup method must be set to "
 "Configuration File for this file to be used."
@@ -684,408 +660,1385 @@ msgstr ""
 "编辑 /etc/easytier/config.toml。需要将 Core 启动方式设为“配置文件”才能使用此"
 "文件。"
 
-#: htdocs/luci-static/resources/view/easytier/toml.js:60
+#: htdocs/luci-static/resources/view/easytier/toml.js:217
 msgid "Save Configuration File"
 msgstr "保存配置文件"
 
-#: htdocs/luci-static/resources/view/easytier/toml.js:64
+#: htdocs/luci-static/resources/view/easytier/config.js:78
+#: htdocs/luci-static/resources/view/easytier/toml.js:222
 msgid "Machine ID"
 msgstr "机器 ID"
 
-#: htdocs/luci-static/resources/view/easytier/toml.js:65
+#: htdocs/luci-static/resources/view/easytier/toml.js:223
 msgid ""
 "Used by the EasyTier Web configuration mode. Leave empty to generate an ID "
 "on service start."
 msgstr "EasyTier Web 配置模式会使用此 ID。留空时，服务启动后会按需生成。"
 
-#: htdocs/luci-static/resources/view/easytier/toml.js:70
+#: htdocs/luci-static/resources/view/easytier/toml.js:224
 msgid "Save Machine ID"
 msgstr "保存机器 ID"
 
-#: htdocs/luci-static/resources/view/easytier/toml.js:77
-msgid "Configuration file saved. Restart EasyTier Core to apply it."
-msgstr "配置文件已保存。重启 EasyTier Core 后生效。"
-
-#: htdocs/luci-static/resources/view/easytier/toml.js:96
+#: htdocs/luci-static/resources/view/easytier/toml.js:57
 msgid "Machine ID may contain only letters, numbers, and hyphens."
 msgstr "机器 ID 只能包含字母、数字和连字符。"
 
-#: htdocs/luci-static/resources/view/easytier/toml.js:102
+#: htdocs/luci-static/resources/view/easytier/toml.js:64
 msgid "Machine ID removed. A new ID will be generated when required."
 msgstr "机器 ID 已删除，需要时会重新生成。"
 
-#: htdocs/luci-static/resources/view/easytier/toml.js:105
+#: htdocs/luci-static/resources/view/easytier/toml.js:60
 msgid "Machine ID saved."
 msgstr "机器 ID 已保存。"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:33
+#: htdocs/luci-static/resources/view/easytier/web.js:199
 msgid "EasyTier Web Console"
 msgstr "EasyTier Web 控制台"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:34
+#: htdocs/luci-static/resources/view/easytier/web.js:200
 msgid "Configure the self-hosted EasyTier Web Console service."
 msgstr "配置自建 EasyTier Web 控制台服务。"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:36
-msgid "Web Service"
-msgstr "Web 服务"
-
-#: htdocs/luci-static/resources/view/easytier/web.js:37
-msgid "Service listening addresses, ports, and firewall access."
-msgstr "服务监听地址、端口与防火墙访问。"
-
-#: htdocs/luci-static/resources/view/easytier/web.js:40
+#: htdocs/luci-static/resources/view/easytier/web.js:47
 msgid "Enable EasyTier Web"
 msgstr "启用 EasyTier Web"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:42
+#: htdocs/luci-static/resources/view/easytier/web.js:141
 msgid "Database Path"
 msgstr "数据库路径"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:43
+#: htdocs/luci-static/resources/easytier/diagnostic.js:73
+#: htdocs/luci-static/resources/easytier/diagnostic.js:83
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:6
+#: htdocs/luci-static/resources/view/easytier/web.js:48
 msgid "Protocol"
 msgstr "协议"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:47
+#: htdocs/luci-static/resources/view/easytier/web.js:52
 msgid "Web Service Port"
 msgstr "Web 服务端口"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:48
+#: htdocs/luci-static/resources/view/easytier/web.js:53
 msgid "API Port"
-msgstr "API端口"
+msgstr "API 端口"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:49
+#: htdocs/luci-static/resources/view/easytier/web.js:54
 msgid "HTML Port"
 msgstr "HTML 端口"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:50
+#: htdocs/luci-static/resources/view/easytier/web.js:59
 msgid "API Listen Address"
 msgstr "API 监听地址"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:51
+#: htdocs/luci-static/resources/view/easytier/web.js:58
 msgid "HTML Listen Address"
 msgstr "HTML 监听地址"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:52
+#: htdocs/luci-static/resources/view/easytier/web.js:60
 msgid "API Host"
 msgstr "API 主机"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:53
+#: htdocs/luci-static/resources/view/easytier/web.js:140
 msgid "GeoIP Database Path"
 msgstr "GeoIP 数据库路径"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:54
+#: htdocs/luci-static/resources/view/easytier/web.js:148
+msgid "The database path has changed. Apply or discard the changes and reload this page before deleting the database."
+msgstr "数据库路径已变更。请先应用或撤销更改，刷新页面后再删除数据库。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:160
+msgid "Stop EasyTier Web before deleting the database."
+msgstr "请先停止 EasyTier Web 服务，再删除数据库。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:166
+msgid "EasyTier Web must be stopped. Permanently delete the following database and its WAL and SHM files?"
+msgstr "删除前必须停止 EasyTier Web 服务。确定要永久删除以下数据库及其 WAL 和 SHM 文件吗？"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:209
+msgid "Database Maintenance"
+msgstr "数据库维护"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:210
+msgid "Stop EasyTier Web and apply any database path changes before deleting the database. This action cannot be undone."
+msgstr "删除数据库前，请先停止 EasyTier Web 服务，并应用对数据库路径的更改。删除后无法恢复。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:179
 msgid "Reset Database"
 msgstr "重置数据库"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:55
+#: htdocs/luci-static/resources/view/easytier/web.js:180
 msgid "Delete Web Database"
 msgstr "删除 Web 数据库"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:59
-msgid ""
-"This permanently deletes the Web Console database and its WAL files. "
-"Continue?"
-msgstr "这将永久删除 Web 控制台数据库及其 WAL 文件。是否继续？"
-
-#: htdocs/luci-static/resources/view/easytier/web.js:67
+#: htdocs/luci-static/resources/view/easytier/web.js:61
 msgid "Allow Web Service Through WAN Firewall"
 msgstr "允许 Web 服务通过 WAN 防火墙"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:68
+#: htdocs/luci-static/resources/view/easytier/web.js:62
 msgid "Allow API and HTML Through WAN Firewall"
 msgstr "允许 API 和 HTML 服务通过 WAN 防火墙"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:69
+#: htdocs/luci-static/resources/view/easytier/web.js:84
 msgid "Disable Registration"
 msgstr "禁用注册"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:70
+#: htdocs/luci-static/resources/view/easytier/web.js:85
 msgid "Allow Automatic User Creation"
 msgstr "允许自动创建用户"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:71
+#: htdocs/luci-static/resources/view/easytier/web.js:137
 msgid "Web Log Level"
-msgstr "Web 日志等级"
+msgstr "Web 日志级别"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:74
-msgid "OpenID Connect"
-msgstr "OpenID Connect"
-
-#: htdocs/luci-static/resources/view/easytier/web.js:75
+#: htdocs/luci-static/resources/view/easytier/web.js:87
 msgid "External identity provider sign-in for the Web Console."
 msgstr "使用外部身份提供方登录 Web 控制台。"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:78
+#: htdocs/luci-static/resources/view/easytier/web.js:86
 msgid "Enable OpenID Connect"
 msgstr "启用 OpenID Connect"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:80
+#: htdocs/luci-static/resources/view/easytier/web.js:92
 msgid "Issuer URL"
 msgstr "颁发方 URL"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:80
+#: htdocs/luci-static/resources/view/easytier/web.js:93
 msgid "Client ID"
 msgstr "客户端 ID"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:81
+#: htdocs/luci-static/resources/view/easytier/web.js:95
 msgid "Redirect URL"
 msgstr "重定向 URL"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:81
+#: htdocs/luci-static/resources/view/easytier/web.js:96
 msgid "Username Claim"
 msgstr "用户名声明"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:82
+#: htdocs/luci-static/resources/view/easytier/web.js:97
 msgid "Scopes"
 msgstr "授权范围"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:82
+#: htdocs/luci-static/resources/view/easytier/web.js:98
 msgid "Frontend Base URL"
 msgstr "前端基础 URL"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:84
+#: htdocs/luci-static/resources/view/easytier/web.js:94
 msgid "Client Secret"
 msgstr "客户端密钥"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:85
+#: htdocs/luci-static/resources/view/easytier/web.js:99
 msgid "Disable PKCE"
 msgstr "禁用PKCE"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:87
-msgid "Webhook and Internal Authentication"
-msgstr "Webhook 与内部身份验证"
-
-#: htdocs/luci-static/resources/view/easytier/web.js:88
+#: htdocs/luci-static/resources/view/easytier/web.js:113
 msgid "Event notifications and trusted access between services."
 msgstr "事件通知与服务间可信访问。"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:91
+#: htdocs/luci-static/resources/view/easytier/web.js:112
 msgid "Enable Webhook"
 msgstr "启用 Webhook"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:92
+#: htdocs/luci-static/resources/view/easytier/web.js:117
 msgid "Webhook URL"
 msgstr "Webhook URL"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:93
+#: htdocs/luci-static/resources/view/easytier/web.js:118
 msgid "Webhook Secret"
-msgstr "Webhook密钥"
+msgstr "Webhook 密钥"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:94
+#: htdocs/luci-static/resources/view/easytier/web.js:119
 msgid "Internal Authentication Token"
 msgstr "内部认证令牌"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:96
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:8
+#: htdocs/luci-static/resources/view/easytier/web.js:120
 msgid "Instance ID"
 msgstr "实例 ID"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:97
+#: htdocs/luci-static/resources/view/easytier/web.js:121
 msgid "Instance API Base URL"
 msgstr "实例 API 基础 URL"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:43
+#: htdocs/luci-static/resources/view/easytier/config.js:64
 msgid "Choose CLI arguments, TOML file, or Web Console configuration."
 msgstr "选择使用命令行参数、TOML 配置文件或 Web 控制台配置。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:46
-msgid "Log level passed to EasyTier Core."
-msgstr "传递给 EasyTier Core 的日志级别。"
-
-#: htdocs/luci-static/resources/view/easytier/config.js:49
+#: htdocs/luci-static/resources/view/easytier/config.js:84
 msgid "Identifies the virtual network."
 msgstr "用于标识虚拟网络。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:53
+#: htdocs/luci-static/resources/view/easytier/config.js:88
 msgid "Shared secret used to authenticate this node."
 msgstr "用于认证本节点的共享密钥。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:57
+#: htdocs/luci-static/resources/view/easytier/config.js:99
 msgid "Optional public address advertised by this node."
 msgstr "本节点对外公布的可选公共地址。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:58
+#: htdocs/luci-static/resources/view/easytier/config.js:95
 msgid "Obtain the virtual address from EasyTier."
 msgstr "从 EasyTier 获取虚拟地址。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:59
-msgid "Leave empty for forwarding only."
-msgstr "留空表示仅转发流量。"
-
-#: htdocs/luci-static/resources/view/easytier/config.js:60
+#: htdocs/luci-static/resources/view/easytier/config.js:97
 msgid "Optional address for dual-stack operation."
 msgstr "可选的双栈运行地址。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:61
+#: htdocs/luci-static/resources/view/easytier/config.js:98
 msgid "Initial peer addresses."
 msgstr "初始对等节点地址。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:62
-msgid ""
-"Use a username for the official console or udp://host:port/username for a "
-"self-hosted console."
-msgstr "官方控制台填写用户名；自建控制台使用 udp://主机:端口/用户名。"
-
-#: htdocs/luci-static/resources/view/easytier/config.js:63
+#: htdocs/luci-static/resources/view/easytier/config.js:92
 msgid "Name shown to other nodes."
 msgstr "向其他节点显示的名称。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:64
+#: htdocs/luci-static/resources/view/easytier/config.js:201
 msgid "TUN device name."
 msgstr "TUN 设备名称。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:66
+#: htdocs/luci-static/resources/view/easytier/config.js:107
 msgid "Disable listeners when this node only connects to peers."
 msgstr "当本节点只连接其他节点时，可禁用监听。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:73
-msgid "Listening port used by the selected protocol."
-msgstr "所选协议使用的监听端口。"
-
-#: htdocs/luci-static/resources/view/easytier/config.js:76
+#: htdocs/luci-static/resources/view/easytier/config.js:117
 msgid "Public addresses for listening ports."
 msgstr "监听端口对外公布的地址。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:82
+#: htdocs/luci-static/resources/view/easytier/config.js:131
 msgid "Local networks exported to EasyTier peers."
 msgstr "导出给 EasyTier 对等节点的本地网络。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:87
+#: htdocs/luci-static/resources/view/easytier/config.js:141
 msgid "Empty list disables forwarding."
 msgstr "列表为空时禁用转发。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:90
+#: htdocs/luci-static/resources/view/easytier/config.js:134
 msgid "Virtual IPv4 addresses of exit nodes."
 msgstr "出口节点的虚拟 IPv4 地址。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:91
+#: htdocs/luci-static/resources/view/easytier/config.js:135
 msgid "Route CIDR entries."
 msgstr "路由 CIDR 条目。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:92
+#: htdocs/luci-static/resources/view/easytier/config.js:136
 msgid "Leave empty to disable SOCKS5."
 msgstr "留空表示禁用 SOCKS5。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:93
+#: htdocs/luci-static/resources/view/easytier/config.js:137
 msgid "Port forwarding rules for EasyTier peers."
 msgstr "EasyTier 对等节点的端口转发规则。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:107
+#: htdocs/luci-static/resources/view/easytier/config.js:160
 msgid "Local management port used by easytier-cli."
 msgstr "easytier-cli 使用的本地管理端口。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:108
+#: htdocs/luci-static/resources/view/easytier/config.js:161
 msgid "Comma-separated client address ranges."
 msgstr "逗号分隔的客户端地址范围。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:109
+#: htdocs/luci-static/resources/view/easytier/config.js:100
 msgid "Distinguishes multiple EasyTier instances on this device."
 msgstr "区分本设备上的多个 EasyTier 实例。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:116
-msgid "Optional WireGuard VPN portal."
-msgstr "可选的 WireGuard VPN 门户。"
-
-#: htdocs/luci-static/resources/view/easytier/config.js:126
+#: htdocs/luci-static/resources/view/easytier/config.js:255
 msgid "Each list entry is passed as one argument."
 msgstr "每个列表条目作为一个参数传递。"
 
-#: htdocs/luci-static/resources/view/easytier/config.js:135
-msgid "Restart EasyTier Core when every configured IPv4 target is unreachable."
-msgstr "所有已配置的 IPv4 目标均不可达时重启 EasyTier Core。"
-
-#: htdocs/luci-static/resources/view/easytier/config.js:137
+#: htdocs/luci-static/resources/view/easytier/config.js:216
 msgid "IPv4 addresses checked while EasyTier Core is running."
 msgstr "EasyTier Core 运行期间检测的 IPv4 地址。"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:42
+#: htdocs/luci-static/resources/view/easytier/config.js:217
+msgid "Use IPv4 without a mask or leading zeros."
+msgstr "请输入不带掩码和前导零的 IPv4 地址。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:142
 msgid ""
 "Database files are restricted to /etc/easytier or /var/lib/easytier by the "
 "reset operation."
 msgstr "重置操作仅允许删除 /etc/easytier 或 /var/lib/easytier 中的数据库文件。"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:49
+#: htdocs/luci-static/resources/view/easytier/web.js:54
 msgid "Leave empty to disable the HTML service."
 msgstr "留空表示禁用 HTML 服务。"
 
-#: htdocs/luci-static/resources/view/easytier/web.js:50
-#: htdocs/luci-static/resources/view/easytier/web.js:51
+#: htdocs/luci-static/resources/view/easytier/web.js:58
+#: htdocs/luci-static/resources/view/easytier/web.js:59
 msgid "Defaults to 0.0.0.0."
 msgstr "默认为 0.0.0.0。"
 
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
+#: htdocs/luci-static/resources/view/easytier/config.js:65
+#: htdocs/luci-static/resources/view/easytier/status.js:229
 msgid "CLI Arguments"
 msgstr "命令行参数"
 
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
+#: htdocs/luci-static/resources/view/easytier/config.js:65
+#: htdocs/luci-static/resources/view/easytier/config.js:69
+#: htdocs/luci-static/resources/view/easytier/status.js:230
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:47
 msgid "Configuration File"
 msgstr "配置文件"
 
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
+#: htdocs/luci-static/resources/view/easytier/config.js:36
+#: htdocs/luci-static/resources/view/easytier/config.js:65
+#: htdocs/luci-static/resources/view/easytier/status.js:231
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:58
 msgid "Web Console"
 msgstr "Web 控制台"
 
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
+#: htdocs/luci-static/resources/view/easytier/config.js:108
 msgid "Listen"
 msgstr "监听"
 
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
+#: htdocs/luci-static/resources/view/easytier/config.js:108
 msgid "Do Not Listen"
 msgstr "不监听"
 
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
+#: htdocs/luci-static/resources/view/easytier/config.js:105
+#: htdocs/luci-static/resources/view/easytier/config.js:244
 msgid "Default"
 msgstr "默认"
 
-#: luci-app-easytier/root/usr/share/luci/menu.d/luci-app-easytier.json
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:3
 msgid "EasyTier"
 msgstr "EasyTier"
 
-#: luci-app-easytier/root/usr/share/luci/menu.d/luci-app-easytier.json
+#: htdocs/luci-static/resources/view/easytier/toml.js:204
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:14
 msgid "Overview"
 msgstr "概览"
 
-#: luci-app-easytier/root/usr/share/luci/menu.d/luci-app-easytier.json
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:25
 msgid "Settings"
 msgstr "设置"
 
-#: luci-app-easytier/root/usr/share/luci/menu.d/luci-app-easytier.json
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:36
 msgid "Diagnostics"
 msgstr "诊断"
 
-#~ msgid "Upload EasyTier Program"
-#~ msgstr "上传 EasyTier 程序"
+#: htdocs/luci-static/resources/view/easytier/config.js:174
+#: htdocs/luci-static/resources/view/easytier/config.js:181
+msgid "A VPN portal private key is required."
+msgstr "必须填写 VPN 门户私钥。"
 
-#~ msgid "EasyTier Logs"
-#~ msgstr "EasyTier 日志"
+#: htdocs/luci-static/resources/easytier/diagnostic.js:81
+msgid "Action"
+msgstr "动作"
 
-#~ msgid ""
-#~ "Recent messages from the OpenWrt system log that contain “easytier”. "
-#~ "Clearing temporary log files does not remove messages from the system log."
-#~ msgstr ""
-#~ "OpenWrt 系统日志中最近 200 条包含“easytier”的消息。清除临时日志文件不会删"
-#~ "除系统日志中的消息。"
+#: htdocs/luci-static/resources/easytier/diagnostic.js:101
+msgid "Allow"
+msgstr "允许"
 
-#~ msgid "Core Version"
-#~ msgstr "核心版本"
+#: htdocs/luci-static/resources/view/easytier/web.js:106
+msgid "Allow this Web gateway to relay data traffic."
+msgstr "允许此 Web 网关中继数据流量。"
 
-#~ msgid "Core Memory"
-#~ msgstr "核心内存"
+#: htdocs/luci-static/resources/easytier/diagnostic.js:104
+msgid "Any"
+msgstr "任意"
 
-#~ msgid "Web Version"
-#~ msgstr "Web 版本"
+#: htdocs/luci-static/resources/view/easytier/config.js:176
+msgid "Base64 encoded 32-byte WireGuard private key. Passed through the process environment."
+msgstr "Base64 编码的 32 字节 WireGuard 私钥，通过进程环境变量传递。"
 
-#~ msgid "Web Memory"
-#~ msgstr "Web 内存"
+#: htdocs/luci-static/resources/easytier/diagnostic.js:90
+msgid "Burst Limit"
+msgstr "突发限制"
 
-#~ msgid "Select a section and load its information."
-#~ msgstr "选择信息类别并加载对应内容。"
+#: htdocs/luci-static/resources/easytier/diagnostic.js:92
+msgid "Bytes"
+msgstr "字节数"
 
-#~ msgid "Connection Information"
-#~ msgstr "连接信息"
+#: htdocs/luci-static/resources/easytier/diagnostic.js:96
+msgid "Created"
+msgstr "创建时间"
 
-#~ msgid "Status"
-#~ msgstr "状态"
+#: htdocs/luci-static/resources/view/easytier/config.js:127
+msgid "Custom TCP STUN servers in HOST:PORT format. Leave empty for built-in defaults."
+msgstr "自定义 TCP STUN 服务器，格式为主机:端口。留空使用内置默认值。"
 
-#~ msgid "Upload Program"
-#~ msgstr "上传程序"
+#: htdocs/luci-static/resources/view/easytier/config.js:126
+msgid "Custom UDP STUN servers in HOST:PORT format. Leave empty for built-in defaults."
+msgstr "自定义 UDP STUN 服务器，格式为主机:端口。留空使用内置默认值。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:252
+msgid "DNS zone used by Magic DNS. The default is et.net."
+msgstr "Magic DNS 使用的 DNS 区域，默认为 et.net.。"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:110
+msgid "Default / None"
+msgstr "默认 / 无"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:94
+msgid "Destination Address"
+msgstr "目标地址"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:70
+msgid "Destination IP"
+msgstr "目标 IP"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:87
+msgid "Destination IPs"
+msgstr "目标 IP"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:69
+msgid "Direction"
+msgstr "方向"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:149
+msgid "Disable Relay QUIC"
+msgstr "禁用 QUIC 中继"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:125
+msgid "Disable UPnP"
+msgstr "禁用 UPnP"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:125
+msgid "Disable automatic UPnP and NAT-PMP listener port mapping. Requires EasyTier 2.7.0."
+msgstr "禁用通过 UPnP 和 NAT-PMP 自动映射监听端口，需要 EasyTier 2.7.0。"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:102
+msgid "Drop (no response)"
+msgstr "丢弃（不回应）"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:165
+msgid "EasyTier 2.7.0 requires wg://IP:PORT, a non-empty network secret, a portal private key and named clients. Migrate old CIDR URLs and export new client configurations."
+msgstr "EasyTier 2.7.0 要求使用 wg://IP:端口、非空的网络密钥、门户私钥和具名客户端。请迁移带 CIDR 的旧地址并重新导出客户端配置。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:149
+msgid "Enable Foreign Network QUIC Relay"
+msgstr "启用其他网络的 QUIC 中继"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:82
+#: htdocs/luci-static/resources/view/easytier/status.js:86
+msgid "Enabled"
+msgstr "已启用"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:182
+msgid "Enter a base64 encoded 32-byte WireGuard private key."
+msgstr "请输入 Base64 编码的 32 字节 WireGuard 私钥。"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:72
+msgid "Error Type"
+msgstr "错误类型"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:107
+msgid "Established"
+msgstr "已建立"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:74
+msgid "From Instance ID"
+msgstr "来源实例ID"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:103
+msgid "Gateway Peer URL"
+msgstr "网关对等节点地址"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:105
+msgid "Gateway Relay Data"
+msgstr "网关转发数据"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:107
+msgid "Heartbeat Minimum Response Time (ms)"
+msgstr "心跳最小响应时间（毫秒）"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:109
+msgid "Heartbeat Timeout (ms)"
+msgstr "心跳超时时间（毫秒）"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:144
+msgid "Instance Receive Rate Limit"
+msgstr "实例接收限速"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:109
+msgid "Invalid"
+msgstr "无效"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:97
+msgid "Last Seen"
+msgstr "最近活跃"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:121
+msgid "Lazy P2P"
+msgstr "延迟 P2P"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:250
+msgid "Linux SO_MARK for underlay sockets, used with policy routing."
+msgstr "底层套接字的 Linux SO_MARK 标记，用于策略路由。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:252
+msgid "Magic DNS Zone"
+msgstr "魔法 DNS 区域"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:71
+msgid "Mapped Destination IP"
+msgstr "映射后目标 IP"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:144
+msgid "Maximum inbound bytes per second for this instance. Leave empty for no limit."
+msgstr "此实例每秒允许接收的最大字节数，留空不限速。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:108
+msgid "Minimum heartbeat response delay. The default is 3500 ms."
+msgstr "心跳响应的最小延迟，默认为 3500 毫秒。"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:79
+msgid "Name"
+msgstr "名称"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:121
+msgid "Need P2P"
+msgstr "强制 P2P"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:106
+msgid "New"
+msgstr "新建"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:103
+msgid "Noop"
+msgstr "不处理"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:184
+msgid "One named WireGuard client per entry: NAME=IPv4/PREFIX, for example client1=10.14.14.1/24. Requires EasyTier 2.7.0."
+msgstr "每项配置一个具名 WireGuard 客户端，格式为名称=IPv4/前缀，例如 client1=10.14.14.1/24。需要 EasyTier 2.7.0。"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:91
+msgid "Packets"
+msgstr "数据包数"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:57
+msgid "Peer RPC Errors"
+msgstr "节点 RPC 错误数"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:104
+msgid "Peer URL used by this Web instance as a gateway. Its scheme must match the service protocol. Requires central network mode without a webhook."
+msgstr "此 Web 实例作为网关时使用的节点 URL，协议须与服务协议一致，需要未启用 Webhook 的中心化网络模式。"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:84
+msgid "Ports"
+msgstr "端口"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:80
+msgid "Priority"
+msgstr "优先级"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:89
+msgid "Rate Limit"
+msgstr "速率限制"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:108
+msgid "Related"
+msgstr "关联"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:44
+#: htdocs/luci-static/resources/view/easytier/config.js:126
+msgid "STUN Servers"
+msgstr "STUN 服务器"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:127
+msgid "STUN Servers (TCP)"
+msgstr "STUN 服务器（TCP）"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:250
+msgid "Socket Mark"
+msgstr "套接字标记"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:93
+msgid "Source Address"
+msgstr "源地址"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:86
+msgid "Source IPs"
+msgstr "源 IP"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:85
+msgid "Source Ports"
+msgstr "源端口"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:95
+msgid "State"
+msgstr "状态"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:88
+msgid "Stateful"
+msgstr "有状态"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:58
+msgid "TCP Proxy Connect"
+msgstr "TCP 代理连接数"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:110
+msgid "Time before a silent client is marked offline. The default is 15000 ms."
+msgstr "无响应客户端被标记离线前的等待时间，默认为 15000 毫秒。"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:75
+msgid "To Instance ID"
+msgstr "目标实例ID"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:53
+msgid "Traffic Bytes Foreign Forward Forwarded"
+msgstr "跨网中转转发字节数"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:51
+msgid "Traffic Bytes Foreign Forward RX"
+msgstr "跨网中转接收字节数"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:52
+msgid "Traffic Bytes Foreign Forward TX"
+msgstr "跨网中转发送字节数"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:47
+msgid "Traffic Bytes RX By Instance"
+msgstr "按实例统计接收字节数（总计）"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:48
+msgid "Traffic Bytes TX By Instance"
+msgstr "按实例统计发送字节数（总计）"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:39
+msgid "Traffic Control Bytes Forwarded"
+msgstr "流量控制转发字节数"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:37
+msgid "Traffic Control Bytes RX"
+msgstr "流量控制接收字节数"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:40
+msgid "Traffic Control Bytes RX By Instance"
+msgstr "按实例统计接收字节数"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:38
+msgid "Traffic Control Bytes TX"
+msgstr "流量控制发送字节数"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:41
+msgid "Traffic Control Bytes TX By Instance"
+msgstr "按实例统计发送字节数"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:44
+msgid "Traffic Control Packets Forwarded"
+msgstr "流量控制转发数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:42
+msgid "Traffic Control Packets RX"
+msgstr "流量控制接收数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:45
+msgid "Traffic Control Packets RX By Instance"
+msgstr "按实例统计接收数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:43
+msgid "Traffic Control Packets TX"
+msgstr "流量控制发送数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:46
+msgid "Traffic Control Packets TX By Instance"
+msgstr "按实例统计发送数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:56
+msgid "Traffic Packets Foreign Forward Forwarded"
+msgstr "跨网中转转发数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:54
+msgid "Traffic Packets Foreign Forward RX"
+msgstr "跨网中转接收数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:55
+msgid "Traffic Packets Foreign Forward TX"
+msgstr "跨网中转发送数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:49
+msgid "Traffic Packets RX By Instance"
+msgstr "按实例统计接收数据包（总计）"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:50
+msgid "Traffic Packets TX By Instance"
+msgstr "按实例统计发送数据包（总计）"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:59
+msgid "UDP Broadcast Relay Packets Captured"
+msgstr "UDP 广播中继捕获数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:61
+msgid "UDP Broadcast Relay Packets Forward Failed"
+msgstr "UDP 广播中继转发失败数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:60
+msgid "UDP Broadcast Relay Packets Forwarded"
+msgstr "UDP 广播中继转发数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:62
+msgid "UDP Broadcast Relay Packets Ignored"
+msgstr "UDP 广播中继忽略数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:105
+msgid "Unspecified"
+msgstr "未指定"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:194
+msgid "Use NAME=IPv4/PREFIX; names may contain letters, digits and dashes."
+msgstr "请使用名称=IPv4/前缀，名称只能包含字母、数字和短横线。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:75
+msgid "Use a full URL such as udp://config-server.easytier.cn:22020/username. Legacy official usernames are expanded automatically."
+msgstr "请使用完整 URL，例如 udp://config-server.easytier.cn:22020/username。已有的官方账号简写会自动补全。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:173
+msgid "Use wg://IP:PORT without a client CIDR path."
+msgstr "请使用 wg://IP:端口，不要在地址后附加客户端 CIDR。"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:63
+msgid "VPN Portal Client"
+msgstr "VPN 门户客户端"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:64
+msgid "VPN Portal Client Bytes RX"
+msgstr "VPN 门户客户端接收字节数"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:65
+msgid "VPN Portal Client Bytes TX"
+msgstr "VPN 门户客户端发送字节数"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:66
+msgid "VPN Portal Client Packets RX"
+msgstr "VPN 门户客户端接收数据包"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:67
+msgid "VPN Portal Client Packets TX"
+msgstr "VPN 门户客户端发送数据包"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:184
+msgid "VPN Portal Clients"
+msgstr "VPN 门户客户端"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:165
+msgid "VPN Portal Listen Address"
+msgstr "VPN 门户监听地址"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:176
+msgid "VPN Portal Private Key"
+msgstr "VPN 门户私钥"
+
+#: htdocs/luci-static/resources/easytier/program.js:112
+msgid "Active installation paths"
+msgstr "当前生效的安装路径"
+
+#: htdocs/luci-static/resources/easytier/common.js:93
+msgid "All enabled EasyTier components are running."
+msgstr "已启用的 EasyTier 组件均在运行。"
+
+#: htdocs/luci-static/resources/view/easytier/toml.js:29
+msgid "Apply or discard pending EasyTier startup changes first."
+msgstr "请先应用或撤销待生效的 EasyTier 启动设置。"
+
+#: root/usr/share/easytier/manage-upload.sh:234
+msgid "Archive is invalid or contains no valid EasyTier binary"
+msgstr "压缩包无效或未包含有效的 EasyTier 程序。"
+
+#: htdocs/luci-static/resources/easytier/program.js:137
+msgid "Binary paths saved. Apply the pending LuCI changes to use them."
+msgstr "程序路径已暂存。请在 LuCI 中应用待生效的更改。"
+
+#: root/usr/share/easytier/manage-upload.sh:230
+msgid "Binary validation or staging failed"
+msgstr "程序校验或暂存失败。"
+
+#: htdocs/luci-static/resources/view/easytier/toml.js:38
+msgid "Check the EasyTier Core program and its path on the Overview page."
+msgstr "请在概览页检查 EasyTier Core 程序及其路径。"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:92
+msgid "Check the configured binary path."
+msgstr "请检查已配置的程序路径。"
+
+#: htdocs/luci-static/resources/easytier/program.js:158
+msgid "Choose a non-empty file of at most 100 MiB."
+msgstr "请选择非空且不超过 100 MiB 的文件。"
+
+#: htdocs/luci-static/resources/view/easytier/toml.js:50
+msgid "Configuration file saved."
+msgstr "配置文件已保存。"
+
+#: root/usr/libexec/easytier/manage:66
+msgid "Database file does not exist"
+msgstr "数据库文件不存在。"
+
+#: root/usr/libexec/easytier/manage:78
+msgid "Database files removed"
+msgstr "已删除数据库及其附属文件。"
+
+#: root/usr/libexec/easytier/manage:58
+msgid "Database parent directory is outside the allowed locations"
+msgstr "数据库所在目录超出允许范围。"
+
+#: root/usr/libexec/easytier/manage:76
+msgid "Database path changed during reset"
+msgstr "重置期间数据库路径发生变化，已取消删除。"
+
+#: root/usr/libexec/easytier/manage:51
+msgid "Database path must be inside /etc/easytier or /var/lib/easytier"
+msgstr "数据库路径须位于 /etc/easytier 或 /var/lib/easytier 内。"
+
+#: root/usr/libexec/easytier/manage:67
+msgid "Database path must not be a symlink"
+msgstr "数据库文件不能是符号链接。"
+
+#: root/usr/libexec/easytier/manage:62
+msgid "Database path must not traverse a symlinked directory"
+msgstr "数据库路径不能经过符号链接目录。"
+
+#: root/usr/libexec/easytier/manage:65
+msgid "Database path must not use a symlinked directory"
+msgstr "数据库目录不能是符号链接。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:128
+msgid "Disable Webhook or clear the Gateway Peer URL."
+msgstr "请停用 Webhook 或清空网关对等节点地址。"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:77
+#: htdocs/luci-static/resources/view/easytier/status.js:86
+#: htdocs/luci-static/resources/view/easytier/web.js:10
+msgid "Disabled"
+msgstr "未启用"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:140
+#: htdocs/luci-static/resources/view/easytier/status.js:245
+msgid "EasyTier Core is not running"
+msgstr "EasyTier Core 未运行"
+
+#: htdocs/luci-static/resources/easytier/common.js:93
+msgid "EasyTier has stopped."
+msgstr "EasyTier 已停止。"
+
+#: root/usr/share/easytier/manage-upload.sh:238
+msgid "EasyTier program installed. Restart the service to apply the change."
+msgstr "EasyTier 程序已安装。重启服务后生效。"
+
+#: htdocs/luci-static/resources/view/easytier/toml.js:36
+msgid "Enable EasyTier Core in Settings to use this file."
+msgstr "请在设置中启用 EasyTier Core 以使用此配置文件。"
+
+#: htdocs/luci-static/resources/easytier/program.js:172
+msgid "Installation complete. Start or restart EasyTier to use the new programs."
+msgstr "安装完成。启动或重启 EasyTier 即可使用新程序。"
+
+#: htdocs/luci-static/resources/easytier/program.js:178
+msgid "Installation cancelled. The next upload will replace /tmp/easytier-upload."
+msgstr "已取消安装。下次上传时会覆盖临时文件 /tmp/easytier-upload。"
+
+#: root/usr/share/easytier/manage-upload.sh:231
+msgid "Installation failed; previous files were restored"
+msgstr "安装失败，已恢复原文件。"
+
+#: root/usr/libexec/easytier/manage:71
+msgid "Invalid Web binary path"
+msgstr "Web 程序路径无效。"
+
+#: root/usr/libexec/easytier/manage:53
+msgid "Invalid database path"
+msgstr "数据库路径无效。"
+
+#: root/usr/libexec/easytier/manage:34
+msgid "Legacy EasyTier log files cleared"
+msgstr "已清空旧版 EasyTier 临时日志文件。"
+
+#: root/usr/share/easytier/manage-upload.sh:23
+msgid "No uploaded file was found"
+msgstr "找不到上传的文件。"
+
+#: htdocs/luci-static/resources/view/easytier/toml.js:99
+msgid "Restart EasyTier (Core and Web)"
+msgstr "重启 EasyTier（含 Core 和 Web）"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:214
+msgid "Restart the EasyTier service (Core and Web) when every configured IPv4 target is unreachable."
+msgstr "所有已配置的 IPv4 目标均不可达时，重启 EasyTier 服务（含 Core 和 Web）。"
+
+#: htdocs/luci-static/resources/view/easytier/toml.js:88
+msgid "Restore Saved Value"
+msgstr "恢复已保存的内容"
+
+#: htdocs/luci-static/resources/easytier/program.js:100
+#: htdocs/luci-static/resources/easytier/program.js:146
+msgid "Save and apply the binary paths or discard the changes before uploading."
+msgstr "上传前请保存并应用程序路径，或撤销更改。"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:249
+msgid "Service actions affect Core and Web together. Only enabled components are started."
+msgstr "操作会同时影响 Core 和 Web。启动时仅运行已启用的组件。"
+
+#: root/usr/libexec/easytier/manage:74
+msgid "Stop EasyTier Web before resetting its database"
+msgstr "重置数据库前请先停止 EasyTier Web。"
+
+#: htdocs/luci-static/resources/easytier/common.js:99
+msgid "The service request was sent, but the expected state could not be confirmed."
+msgstr "已发送服务请求，暂时无法确认是否达到预期状态。"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:141
+msgid "The timeout utility is unavailable"
+msgstr "无法使用 timeout 工具"
+
+#: root/usr/share/easytier/manage-upload.sh:227
+msgid "Unable to create a temporary directory"
+msgstr "无法创建临时目录。"
+
+#: root/usr/libexec/easytier/manage:30
+msgid "Unable to create a temporary log file"
+msgstr "无法创建临时日志文件。"
+
+#: root/usr/libexec/easytier/manage:47
+msgid "Unable to read EasyTier configuration"
+msgstr "无法读取 EasyTier 配置。"
+
+#: root/usr/share/easytier/manage-upload.sh:25
+msgid "Unable to read the uploaded file size"
+msgstr "无法读取上传文件的大小。"
+
+#: htdocs/luci-static/resources/view/easytier/toml.js:72
+msgid "Unable to read this file. Reload the page before editing."
+msgstr "无法读取此文件。请刷新页面后再编辑。"
+
+#: root/usr/libexec/easytier/manage:77
+msgid "Unable to remove database files"
+msgstr "无法删除数据库文件。"
+
+#: root/usr/libexec/easytier/manage:32
+msgid "Unable to replace a legacy log file"
+msgstr "无法替换旧版日志文件。"
+
+#: root/usr/libexec/easytier/manage:31
+msgid "Unable to secure the temporary log file"
+msgstr "无法设置临时日志文件权限。"
+
+#: htdocs/luci-static/resources/easytier/program.js:99
+#: htdocs/luci-static/resources/view/easytier/status.js:245
+#: htdocs/luci-static/resources/view/easytier/status.js:250
+#: htdocs/luci-static/resources/view/easytier/toml.js:23
+msgid "Unable to verify the active EasyTier settings."
+msgstr "无法核对当前生效的 EasyTier 设置。"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:272
+#: htdocs/luci-static/resources/view/easytier/web.js:14
+#: htdocs/luci-static/resources/view/easytier/web.js:19
+#: htdocs/luci-static/resources/view/easytier/web.js:23
+#: htdocs/luci-static/resources/view/easytier/web.js:27
+#: htdocs/luci-static/resources/view/easytier/web.js:33
+#: htdocs/luci-static/resources/view/easytier/web.js:36
+#: htdocs/luci-static/resources/view/easytier/web.js:42
+msgid "Unavailable"
+msgstr "不可用"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:71
+#: htdocs/luci-static/resources/view/easytier/status.js:232
+#: htdocs/luci-static/resources/view/easytier/status.js:271
+msgid "Unknown"
+msgstr "状态未知"
+
+#: root/usr/libexec/easytier/manage:90
+msgid "Unknown operation"
+msgstr "未知操作。"
+
+#: htdocs/luci-static/resources/view/easytier/toml.js:115
+msgid "Unsaved changes"
+msgstr "尚未保存"
+
+#: root/usr/share/easytier/manage-upload.sh:236
+msgid "Unsupported upload file"
+msgstr "不支持此上传文件。"
+
+#: root/usr/share/easytier/manage-upload.sh:26
+msgid "Uploaded file must be between 1 byte and 100 MiB"
+msgstr "上传文件大小须在 1 字节到 100 MiB 之间。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:131
+msgid "Use a Gateway Peer URL that matches the Web service protocol (udp:// or tcp://)."
+msgstr "网关对等节点地址的协议须与 Web 服务协议一致（udp:// 或 tcp://）。"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:88
+msgid "Version unknown"
+msgstr "版本未知"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:142
+msgid "easytier-cli is not installed"
+msgstr "未安装 easytier-cli"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:206
+msgid "Accounts and Sign-in"
+msgstr "账户与登录"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:54
+msgid "Service Monitoring"
+msgstr "服务监测"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:96
+msgid "Leave empty for DHCP or forwarding only."
+msgstr "使用 DHCP 自动获取地址或仅转发流量时请留空。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:42
+msgid "Additional Listeners"
+msgstr "更多监听端口与映射地址"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:83
+msgid "Auto Refresh"
+msgstr "自动刷新"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/view/easytier/status.js:40
+msgid "Connection"
+msgstr "连接方式"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:13
+#: htdocs/luci-static/resources/view/easytier/config.js:271
+msgid "Connectivity"
+msgstr "网络连接"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:57
+msgid "Copy Raw Output"
+msgstr "复制原始输出"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:70
+msgid "Core checks this file before startup. Apply changes to the startup method before restarting."
+msgstr "Core 会在启动前校验此文件。切换启动方式后，请先应用更改再重启。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:79
+msgid "Core connects to a configuration server. The self-hosted Web service is optional."
+msgstr "Core 将连接配置服务器，无需在本机启用 Web 服务。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:57
+msgid "DNS"
+msgstr "DNS"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:64
+msgid "Default order"
+msgstr "默认顺序"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:33
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+msgid "Details"
+msgstr "详情"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:75
+msgid "Diagnostic Source"
+msgstr "诊断来源"
+
+#: htdocs/luci-static/resources/easytier/peers.js:43
+msgid "Direct"
+msgstr "直连"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:49
+msgid "Encryption and Privacy"
+msgstr "加密与隐私"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:53
+msgid "Firewall"
+msgstr "防火墙"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:207
+msgid "Gateway and Webhook"
+msgstr "网关与 Webhook"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:13
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+msgid "Hops"
+msgstr "跳数"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:48
+msgid "KCP and QUIC"
+msgstr "KCP 与 QUIC"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:67
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:68
+#: htdocs/luci-static/resources/view/easytier/status.js:40
+msgid "Latency"
+msgstr "延迟"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:164
+#: htdocs/luci-static/resources/view/easytier/status.js:246
+msgid "Load Peers"
+msgstr "加载节点"
+
+#: htdocs/luci-static/resources/easytier/peers.js:42
+msgid "Local"
+msgstr "本机"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:102
+msgid "Log Maintenance"
+msgstr "日志维护"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:80
+msgid "Manage Machine ID"
+msgstr "管理机器 ID"
+
+#: htdocs/luci-static/resources/easytier/program.js:83
+msgid "Manual Installation"
+msgstr "手动安装"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:90
+msgid "Memory"
+msgstr "内存"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:40
+msgid "More Network Options"
+msgstr "更多网络选项"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:6
+msgid "NAT Type"
+msgstr "NAT 类型"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:37
+msgid "Network Identity"
+msgstr "网络身份"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:56
+msgid "Network Stack"
+msgstr "网络协议栈"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:179
+msgid "Network Status"
+msgstr "网络状态"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:12
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+msgid "Next Hop"
+msgstr "下一跳"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:9
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:11
+msgid "Next Hop IP"
+msgstr "下一跳 IP"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:9
+msgid "Next Hop Latency (ms)"
+msgstr "下一跳延迟（毫秒）"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:86
+msgid "No matching nodes."
+msgstr "没有匹配的节点。"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:301
+msgid "No remote peers."
+msgstr "当前没有远端节点。"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:6
+msgid "Node ID"
+msgstr "节点 ID"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:103
+msgid "Only legacy temporary files are removed. System logs are kept."
+msgstr "仅清理旧版临时日志文件，系统日志会保留。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:52
+msgid "OpenWrt Interface"
+msgstr "OpenWrt 接口"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:43
+msgid "P2P and NAT Traversal"
+msgstr "P2P 与 NAT 穿透"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:69
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:70
+msgid "Packet Loss"
+msgstr "丢包率"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:10
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:14
+msgid "Path Latency (ms)"
+msgstr "路径延迟（毫秒）"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:39
+#: htdocs/luci-static/resources/view/easytier/status.js:49
+#: htdocs/luci-static/resources/view/easytier/status.js:187
+msgid "Peer Connections"
+msgstr "节点连接"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:55
+msgid "Performance"
+msgstr "性能"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:41
+msgid "Protocol and Listeners"
+msgstr "协议与监听"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+msgid "Proxy Subnets"
+msgstr "代理子网"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:46
+msgid "Proxy and Port Forwarding"
+msgstr "代理与端口转发"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:8
+msgid "Quick Access"
+msgstr "常用查询"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:73
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:170
+msgid "Raw Output"
+msgstr "原始输出"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:7
+#: htdocs/luci-static/resources/view/easytier/status.js:183
+msgid "Received"
+msgstr "已接收"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:310
+msgid "Refresh Peers"
+msgstr "刷新节点"
+
+#: htdocs/luci-static/resources/easytier/peers.js:44
+msgid "Relay"
+msgstr "中继"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:47
+msgid "Relay and Bandwidth Limits"
+msgstr "中继与带宽限制"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:50
+#: htdocs/luci-static/resources/view/easytier/status.js:182
+msgid "Remote Peers"
+msgstr "远端节点"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:222
+msgid "Retry"
+msgstr "重试"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:272
+msgid "Routing and Proxy"
+msgstr "路由与代理"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:60
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:61
+msgid "Search nodes"
+msgstr "搜索节点"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:7
+#: htdocs/luci-static/resources/view/easytier/status.js:184
+msgid "Sent"
+msgstr "已发送"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:35
+msgid "Service"
+msgstr "服务"
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:20
+msgid "Services"
+msgstr "服务"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:12
+msgid "Set an HTML port to enable the Web page."
+msgstr "设置 HTML 端口后可访问 Web 页面。"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:63
+msgid "Sort by"
+msgstr "排序依据"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:45
+msgid "Subnets and Routes"
+msgstr "子网与路由"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:274
+msgid "System Integration"
+msgstr "系统集成"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:29
+msgid "The Web page listens only on the router's loopback interface."
+msgstr "Web 页面仅监听路由器的回环地址。"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:305
+msgid "Unable to load peers. Open Diagnostics to check the CLI output."
+msgstr "无法加载节点。请打开诊断页查看命令行输出。"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:114
+msgid "Use a different port for an additional UDP listener."
+msgstr "TCP/UDP 端口已同时监听 UDP。如需额外监听 UDP，请填写其他端口。"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:7
+msgid "Version"
+msgstr "版本"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:188
+msgid "View All Peers"
+msgstr "查看全部节点"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:38
+msgid "Virtual Addresses"
+msgstr "虚拟地址"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:66
+#: htdocs/luci-static/resources/view/easytier/status.js:40
+#: htdocs/luci-static/resources/view/easytier/status.js:181
+msgid "Virtual IP"
+msgstr "虚拟 IP"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:205
+msgid "WAN access applies only to ports entered under General Settings."
+msgstr "仅对“基本设置”中填写的端口开放 WAN 访问。"
+
+#: htdocs/luci-static/resources/view/easytier/web.js:56
+msgid "Web Console Address Preview"
+msgstr "Web 访问地址预览"
+
+#: htdocs/luci-static/resources/view/easytier/config.js:51
+msgid "WireGuard VPN Portal"
+msgstr "WireGuard VPN 门户"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:65
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:66
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:67
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:69
+msgid "%s (ascending)"
+msgstr "%s（升序）"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:68
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:70
+msgid "%s (descending)"
+msgstr "%s（降序）"
+
+#: htdocs/luci-static/resources/view/easytier/status.js:113
+msgid "%s · %s"
+msgstr "%s · %s"
+
+#: htdocs/luci-static/resources/easytier/settings.js:122
+msgid "Debug"
+msgstr "调试"
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:33
+msgid "Details for %s"
+msgstr "%s 的详情"
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:163
+msgid "Diagnostic query failed"
+msgstr "诊断查询失败"
+
+#: htdocs/luci-static/resources/easytier/settings.js:121
+msgid "Error"
+msgstr "错误"
+
+#: htdocs/luci-static/resources/easytier/settings.js:122
+msgid "Info"
+msgstr "信息"
+
+#: root/usr/share/rpcd/acl.d/luci-app-easytier.json:3
+msgid "Manage EasyTier services and configuration"
+msgstr "管理 EasyTier 服务与配置"
+
+#: htdocs/luci-static/resources/easytier/settings.js:121
+msgid "Off"
+msgstr "关闭"
+
+#: htdocs/luci-static/resources/easytier/settings.js:122
+msgid "Trace"
+msgstr "跟踪"
+
+#: htdocs/luci-static/resources/easytier/program.js:50
+msgid "Upload progress"
+msgstr "上传进度"
+
+#: htdocs/luci-static/resources/easytier/settings.js:121
+msgid "Warning"
+msgstr "警告"

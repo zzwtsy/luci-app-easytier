@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (optional v prefix; leave empty to build only)'
+        description: 'LuCI release tag (optional v prefix). Leave blank for SDK checks or build-only runs.'
         required: false
         default: ''
         type: string
@@ -57,12 +57,15 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       release_tag: ${{ steps.selection.outputs.release_tag }}
+      sign: ${{ steps.selection.outputs.sign }}
       build_matrix: ${{ steps.selection.outputs.build_matrix }}
       expected_artifact_count: ${{ steps.selection.outputs.expected_artifact_count }}
+      sdk_summary: ${{ steps.selection.outputs.sdk_summary }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 1
+      - uses: ./.github/actions/host-checks
       - id: selection
         name: Validate build selection and release tag
         env:
@@ -76,33 +79,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          if [[ -n "$RELEASE_TAG" ]]; then
-            python3 scripts/validate_release.py
-            case "$RELEASE_TAG" in
-              *[!A-Za-z0-9._+-]*)
-                echo "::error::Tag contains unsupported characters."
-                exit 1
-                ;;
-            esac
-            requested_version="${RELEASE_TAG#v}"
-            expected_version="$(awk -F= '$1 == "LUCI_APP_VERSION" { print $2; exit }' version.mk)"
-            if [[ "$requested_version" != "$expected_version" ]]; then
-              echo "::error::Tag version $requested_version does not match LuCI app version $expected_version."
-              exit 1
-            fi
-            if [[ "$BUILD_ARCH" != all ]]; then
-              echo "::error::Release publishing requires architecture=all."
-              exit 1
-            fi
-          fi
-          if [[ -n "$RELEASE_TAG" || "$VERIFY_SIGNED_INDEXES" == "true" ]]; then
-            if [[ "$OPKG_SIGNING_KEY_AVAILABLE" != "true" || "$APK_SIGNING_KEY_AVAILABLE" != "true" ]]; then
-              echo "::error::Signed feed verification requires OPKG_FEED_SIGNING_KEY and APK_FEED_SIGNING_KEY repository secrets."
-              exit 1
-            fi
-          fi
-          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
-          python3 scripts/build_targets.py matrix --kind release --selected "$BUILD_ARCH" --github-output "$GITHUB_OUTPUT"
+          python3 -m scripts.release.validate --selection
+          python3 -m scripts.build.targets matrix --kind release --selected "$BUILD_ARCH" --github-output "$GITHUB_OUTPUT"
 
   build:
     name: Build ${{ matrix.arch }}-${{ matrix.sdk }}
@@ -115,29 +93,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 1
-      - name: Build packages with OpenWrt SDK
-        uses: openwrt/gh-action-sdk@f5813d30eeef3534b58ac7e79c5d8842b6035434
-        env:
-          ARCH: ${{ matrix.arch }}-${{ matrix.sdk }}
-          FEEDNAME: packages_ci
-          # luci.mk emits the i18n package while building luci-app-easytier; it has no download target.
-          PACKAGES: easytier easytier-noweb luci-app-easytier
-          INDEX: 1
-          KEY_BUILD: ${{ matrix.package_format == 'ipk' && secrets.OPKG_FEED_SIGNING_KEY || '' }}
-          PRIVATE_KEY: ${{ matrix.package_format == 'apk' && secrets.APK_FEED_SIGNING_KEY || '' }}
-          NO_REFRESH_CHECK: 1
-          V: s
-      - name: Verify package outputs and generate SDK-specific guide
-        env:
-          PACKAGE_DIR: bin/packages/${{ matrix.arch }}/packages_ci
-          BUILD_TARGET: ${{ matrix.arch }}-${{ matrix.sdk }}
-          SDK: ${{ matrix.sdk }}
-          RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
-        run: .github/scripts/prepare-package-artifacts.sh
+      - uses: ./.github/actions/build-packages
+        with:
+          arch: ${{ matrix.arch }}
+          sdk: ${{ matrix.sdk }}
+          index: '1'
+          release-tag: ${{ needs.validate.outputs.release_tag }}
+          opkg-key: ${{ needs.validate.outputs.sign == 'true' && matrix.stable && matrix.package_format == 'ipk' && secrets.OPKG_FEED_SIGNING_KEY || '' }}
+          apk-key: ${{ needs.validate.outputs.sign == 'true' && matrix.stable && matrix.package_format == 'apk' && secrets.APK_FEED_SIGNING_KEY || '' }}
       - name: Verify signed stable package indexes
-        if: ${{ (needs.validate.outputs.release_tag != '' || inputs.verify_signed_indexes) && matrix.stable == true }}
+        if: ${{ needs.validate.outputs.sign == 'true' && matrix.stable }}
         env:
           PACKAGE_DIR: ${{ github.workspace }}/bin/packages/${{ matrix.arch }}/packages_ci
+          PACKAGE_ARCH: ${{ matrix.arch }}
           SDK: ${{ matrix.sdk }}
         run: .github/scripts/verify-package-index.sh
       - name: Upload build artifact
@@ -174,53 +142,15 @@ jobs:
         if: ${{ needs.validate.outputs.release_tag != '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/validate_release.py
+        run: python3 -m scripts.release.validate
       - name: Download all build artifacts
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
           path: artifacts
       - name: Package and checksum release archives
         run: |
-          set -euo pipefail
-          shopt -s nullglob
-          mkdir -p release
-          artifact_dirs=(artifacts/*)
-          [[ ${#artifact_dirs[@]} -eq $EXPECTED_ARTIFACT_COUNT ]] || {
-            echo "::error::Expected $EXPECTED_ARTIFACT_COUNT build artifacts, found ${#artifact_dirs[@]}."
-            exit 1
-          }
-          archives=()
-          for dir in "${artifact_dirs[@]}"; do
-            name="${dir##*/}"
-            sdk="${name##*-}"
-            extension="$(python3 scripts/build_targets.py sdk-field "$sdk" package_format)"
-            package_separator="$(python3 scripts/build_targets.py sdk-field "$sdk" package_separator)"
-            packages=("$dir"/*."$extension")
-            guide="$dir/README_PACKAGE.md"
-            [[ -f "$guide" ]] || {
-              echo "::error::Missing package guide in $name."
-              exit 1
-            }
-            for prefix in easytier easytier-noweb luci-app-easytier luci-i18n-easytier-zh-cn; do
-              matches=("$dir/$prefix$package_separator"*."$extension")
-              [[ ${#matches[@]} -gt 0 ]] || {
-                echo "::error::Missing $prefix *.$extension package in $name."
-                exit 1
-              }
-            done
-            archive="release/EasyTier-$RELEASE_TAG-$name.zip"
-            zip -j -q "$archive" "${packages[@]}" "$guide"
-            unzip -Z1 "$archive" | grep -q "\\.$extension$" || {
-              echo "::error::Archive $archive has no .$extension packages."
-              exit 1
-            }
-            archives+=("$archive")
-          done
-          [[ ${#archives[@]} -eq $EXPECTED_ARTIFACT_COUNT ]] || {
-            echo "::error::Expected $EXPECTED_ARTIFACT_COUNT release archives, found ${#archives[@]}."
-            exit 1
-          }
-          (cd release && sha256sum ./*.zip > SHA256SUMS && sha256sum -c SHA256SUMS)
+          python3 -m scripts.release.archive
+          (cd release && sha256sum -c SHA256SUMS)
       - name: Assemble stable feeds for GitHub Pages
         run: .github/scripts/assemble-feed-site.sh artifacts site
       - name: Upload GitHub Pages artifact
@@ -234,9 +164,10 @@ jobs:
           tag_name: ${{ needs.validate.outputs.release_tag }}
           target_commitish: ${{ github.sha }}
           body: |
-            - OpenWrt 24.10 packages use .ipk and opkg.
-            - OpenWrt 25.12 and Snapshot packages use .apk and apk.
-            - Each architecture/SDK ZIP includes the matching installation guide.
+            OpenWrt builds · ${{ needs.validate.outputs.sdk_summary }}
+
+            - Choose your architecture and OpenWrt series. The ZIP suffix identifies the SDK used to build it.
+            - Each ZIP includes installation commands for opkg (IPK) or apk (APK).
             - Verify downloads with sha256sum -c SHA256SUMS.
             ${{ inputs.text }}
           files: |

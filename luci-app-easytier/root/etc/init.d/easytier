@@ -13,3 +13,7 @@ USE_PROCD=1
 . /usr/share/easytier/firewall.sh
 # shellcheck disable=SC1091
 . /usr/share/easytier/service.sh
+# shellcheck disable=SC1091
+. /usr/share/easytier/service-core.sh
+# shellcheck disable=SC1091
+. /usr/share/easytier/service-web.sh

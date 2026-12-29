@@ -1,85 +1,170 @@
 # 开发指南
 
-[English](DEVELOPMENT_EN.md) | 简体中文
+[项目首页](README.md) · [English](DEVELOPMENT_EN.md)
 
 ## 目标平台与结构
 
-目标平台为 OpenWrt 24.10、25.12 及更新版本。LuCI 使用 JavaScript `view`、`form`、`uci`、`fs` 和 `poll` 模块；菜单由 `menu.d` JSON 注册，页面能力由 rpcd ACL 控制。系统服务使用 `/etc/rc.common` 和 procd。
+目标平台为 OpenWrt 24.10、25.12 及更新版本。LuCI 页面使用原生 JavaScript 模块，系统服务由 `/etc/rc.common` 和 procd 管理。下列路径相对于 `luci-app-easytier/`。
 
 ```text
-htdocs/luci-static/resources/view/easytier/   LuCI 页面
-htdocs/luci-static/resources/easytier/        页面共用模块
+htdocs/luci-static/resources/view/easytier/   概览、Core 设置、诊断、TOML 和 Web 页面
+htdocs/luci-static/resources/easytier/
+  common.js                                   RPC 调用、服务状态确认与操作反馈
+  settings.js                                 Core 和 Web 表单分组、键盘导航、校验提示
+  program.js                                  概览中的程序路径与上传管理
+  peers.js                                    概览和诊断共用的节点解析与摘要
+  diagnostic.js                               诊断查询列表、请求与结果解析
+  diagnostic_table.js                         诊断表格、筛选、排序与详情
+  easytier.css                                页面共用样式
 root/usr/share/luci/menu.d/                   LuCI 菜单
 root/usr/share/rpcd/acl.d/                    最小权限规则
-root/usr/libexec/easytier/                    固定操作与状态辅助程序
-root/etc/init.d/easytier                      procd 服务定义
-root/usr/share/easytier/firewall.sh            UCI 网络和防火墙管理
+root/usr/libexec/easytier/                    rpc 查询、manage 管理操作、watchdog 连通性检查
+root/etc/init.d/easytier                      procd 入口，加载防火墙和服务模块
+root/usr/share/easytier/
+  service.sh                                  UCI 加载、共用参数处理、网络与服务编排
+  service-core.sh                             Core 预检、CLI/TOML/Web 三种启动方式
+  service-web.sh                              自建 Web 控制台的预检、参数与启动
+  firewall.sh                                 UCI 网络与防火墙规则管理
+  manage-upload.sh                            上传校验、暂存、替换与回滚
 ```
 
 ## 跨文件改动地图
 
-新增或修改配置项时，沿着数据流核对相关文件：
+从下表找到改动涉及的模块及回归检查。`tests/`、`scripts/` 和构建文件的路径相对于仓库根目录。
 
-| 配置类型 | 需要同步检查 |
-| --- | --- |
-| LuCI 设置 | `htdocs/luci-static/resources/view/easytier/` 中对应表单、`root/etc/config/easytier` 默认值、`root/etc/init.d/easytier` 加载的服务逻辑、`root/usr/share/easytier/firewall.sh`（若影响网络规则）、`po/templates/easytier.pot`、`po/zh_Hans/easytier.po` 和相关回归检查 |
-| RPC 查询或管理操作 | `htdocs/luci-static/resources/easytier/common.js` 与对应页面调用、`root/usr/libexec/easytier/rpc` 或 `manage` 的服务端白名单、`root/usr/share/rpcd/acl.d/luci-app-easytier.json` 的精确权限，以及 RPC 合约检查 |
-| 包版本、校验和或构建目标 | `version.mk`、`config/build-targets.json`、共享检查脚本及 `.github/workflows/`；不要在工作流中另行复制目标列表 |
+| 改动 | 同步核对 | 相关检查 |
+| --- | --- | --- |
+| Core 或 Web 设置 | `config.js` 或 `web.js`、`settings.js`、`root/etc/config/easytier` 默认值、`service.sh` 和对应的 `service-core.sh` 或 `service-web.sh`。网络规则还涉及 `firewall.sh` | `npm run test:luci`、`npm run test:runtime` |
+| TOML 与机器 ID | `toml.js`、`service-core.sh`、文件路径和方法 ACL | `tests/luci/toml.test.mjs`、`tests/runtime/service-core.test.sh` |
+| 概览与程序安装 | `status.js`、`program.js`、`manage`、`manage-upload.sh` | `tests/luci/program.test.mjs`、`tests/runtime/manage-upload.test.sh` |
+| 节点与诊断 | `diagnostics.js`、`diagnostic.js`、`diagnostic_table.js`、`peers.js` 和概览中的节点摘要 | `tests/luci/diagnostics.test.mjs`、`tests/luci/status.test.mjs` |
+| RPC 查询或管理操作 | 调用页面、`common.js`、`rpc` 或 `manage` 的操作白名单、`root/usr/share/rpcd/acl.d/luci-app-easytier.json` 的精确权限 | `npm run test:contracts` |
+| 包版本、校验和或构建目标 | `version.mk`、`config/build-targets.json`、共享检查脚本及 `.github/workflows/`。避免在工作流中重复维护目标列表 | `python3 -m scripts.build.targets check`、`tests/packages/package-hashes.test.sh`、`tests/packages/arch-mapping.test.sh` |
+| 安装和回退说明 | 两份 README、`docs/` 和 `docs/en/` 下的对应指南、`.github/pages/index.html` 及 `.github/README_PACKAGE.md.in` | `python3 -m unittest tests.tooling.test_package_artifacts` |
 
-跨文件修改完成后，使用统一入口检查：
+页面测试通过 `tests/lib/luci/loader.mjs` 加载视图和本地依赖。服务与防火墙测试共用 `tests/lib/shell/uci.sh` 模拟 UCI。
+
+## 本地检查与测试分组
+
+在 Linux 主机上准备 Node.js 24、npm、Python 3.10+、Bash 5、GNU Make、ShellCheck、ripgrep、GNU gettext、tar、gzip 和 unzip。在仓库根目录运行以下命令。
 
 ```sh
 npm ci
 npm run check
 ```
 
-本地还需安装 ShellCheck 和 GNU gettext。联网下载上游 ARM 资产的 ABI 检查由 CI 单独运行：`.github/scripts/check-arm-abi.sh`。
+`npm run lint` 单独运行静态检查。`npm test` 运行下面五组主机测试。`npm run check` 依次执行两者。PR 在最低支持版本 Python 3.10 上运行主机检查。
+
+新增测试放在对应目录，使用 `*.test.mjs`、`*.test.sh` 或 `test_*.py` 命名，入口会递归发现这些文件。新增分组时同步更新 `scripts/check.sh` 的 `groups`。完整检查会拒绝分组外的测试、空分组和缺少执行权限的服务及 CI 入口。公共模拟放在 `tests/lib/`，样本放在 `tests/fixtures/`。
+
+| 命令 | 目录 | 覆盖范围 |
+| --- | --- | --- |
+| `npm run test:luci` | `tests/luci/` | 视图、表单、节点、上传与交互 |
+| `npm run test:runtime` | `tests/runtime/` | Core、Web、服务启停、网络提交、Watchdog 和安装回滚 |
+| `npm run test:contracts` | `tests/contracts/` | LuCI 请求、实际 CLI 参数、管理操作与精确权限 |
+| `npm run test:packages` | `tests/packages/` | 架构映射与包摘要，Makefile 样本位于 `make/` |
+| `npm run test:tooling` | `tests/tooling/` | 检查入口、翻译、构建矩阵、软件源与发布工具 |
+
+`scripts/checks/` 负责静态与翻译检查，`scripts/build/` 负责目标清单和软件包识别，`scripts/release/` 负责发布条件、索引、归档和软件源。`.github/actions/` 复用主机检查及 SDK 构建步骤。`npm run check:abi` 单独下载并校验上游 ARM 资产，需安装 curl、sha256sum 和 readelf。
+
+### 可选的浏览器回归与截图
+
+准备包含 `luci-base` 和 Bootstrap 主题的 LuCI 源码、Playwright 和 Chromium。脚本默认从 `../openwrt/feeds/luci` 加载 LuCI，使用本地的 `playwright` 模块及其 Chromium。也可指定 `PLAYWRIGHT` 为已安装模块的绝对路径，`CHROME` 为浏览器可执行文件。常规检查不需要这些依赖。
+
+```sh
+LUCI_ROOT=/path/to/luci BROWSER_OUTPUT=/tmp/easytier-pages npm run test:browser
+```
+
+浏览器在拦截的本地域名 `luci.test` 上加载五个真实页面，模拟 UCI、文件和 RPC，检查中英文、桌面和手机布局、表单保存、校验与焦点。仅设置 `BROWSER_OUTPUT` 时才生成截图。核对 `zh-CN/1024/` 下的图片后再更新 `docs/image/`。
 
 ## LuCI 页面与权限
 
 - 页面通过 LuCI 原生模块访问 UCI、文件和固定辅助程序，不增加前端框架或构建步骤。
-- 页面文案使用 `_()`，并同步维护 `po/templates/easytier.pot` 与 `po/zh_Hans/easytier.po`。
 - ACL 仅开放插件 UCI 配置、必要的配置文件、固定辅助程序操作、指定服务动作和固定上传目标。
 - 辅助程序必须自行校验参数。不要把页面输入拼接到 shell 命令中，也不要通过 `eval`、`sh -c` 或通配命令开放任意执行能力。
 - 新增文件读写时，同时检查文件路径 ACL 和 `ubus.file` 方法权限；删除文件需要 `remove` 权限。
 
+## 翻译维护
+
+JavaScript 文案在定义处使用 `_()` 或 `N_()` 标记字符串字面量。检查脚本还提取菜单和 ACL JSON 的 `title`、`description`，以及 `manage`、`manage-upload.sh` 中 `error` 和 `success` 的固定回复。后者由 `common.js` 翻译。
+
+改动文案时同步更新 `po/templates/easytier.pot` 和 `po/zh_Hans/easytier.po`。第一条命令检查两个文件中缺失或不再使用的词条。中文译文不能为空或标记为 `fuzzy`，占位符的数量、格式和顺序须与原文一致。第二条命令运行检查脚本的单元测试。
+
+```sh
+python3 -m scripts.checks.translations
+python3 -m unittest tests/tooling/test_translations.py
+```
+
 ## 服务管理
 
 - 前台程序作为 procd 命令直接启动；不要用 shell 后台符号、`nohup` 或进程名匹配来托管服务。
-- UCI 选项以独立参数传递，列表值按条追加。添加 CLI 选项时同时检查配置表单、启动脚本和防火墙规则是否一致。
+- `service.sh` 加载配置后依次检查 Core 和自建 Web 控制台的启用状态，启动已启用的组件，最后提交网络与防火墙变更。`tests/runtime/service.test.sh` 按 init 脚本列出的路径和顺序加载这些模块。
+- UCI 选项以独立参数传递，列表值按条追加。Core 监听参数和 WAN 规则共用 `cli_listeners_enabled` 判断，新增监听协议时两处都要检查。
 - 网络接口开关和防火墙规则开关各自管理自己的 UCI 条目。规则值变为空或无效时要删除旧条目，不能继续放行旧端口。
 - 服务不负责在线获取或自我更新二进制。核心程序包由 OpenWrt 包管理器更新；手动上传仅服务于自定义构建和路径。
+
+Watchdog 只探测四段十进制 IPv4 地址，忽略带前导零、掩码或越界的地址。只有存在有效目标且全部不可达才请求重启。启用检测后，LuCI 保存时会校验已保存的地址和正在输入的地址。关闭检测时保留原有配置。两端共用 `tests/fixtures/watchdog-targets.txt`，测试会拦截网络和服务操作。
 
 ## 核心程序包
 
 `easytier/Makefile` 与 `easytier-noweb/Makefile` 共用 `easytier/common.mk`。包使用 OpenWrt 的下载和校验流程，资产名采用上游 Release 命名 `easytier-linux-<arch>-v<version>.zip`。
 
-- `EASYTIER_VERSION` 固定上游核心程序版本；`LUCI_APP_VERSION` 固定 LuCI 插件版本和仓库 Release 标签。
-- 上游核心程序的默认版本、LuCI 版本和各架构 SHA256 集中保存在 `version.mk`。
+- `EASYTIER_VERSION` 默认取 `version.mk` 中的 `EASYTIER_DEFAULT_VERSION`。
 - 自定义核心版本必须同时设置 `EASYTIER_VERSION` 和该资产的 `EASYTIER_HASH`；缺少摘要时构建应失败。
 - 发布构建应保留源校验，不在设备运行时下载、不跳过摘要验证。
 - ARM 包架构通过 OpenWrt `ARCH_PACKAGES` 映射到上游 ARM 或 ARMv7 资产。
 
 ## 维护与发布流程
 
+| 版本 | 配置位置 | 何时更新 |
+| --- | --- | --- |
+| LuCI 插件和仓库 Release | `version.mk` 的 `LUCI_APP_VERSION` | 发布新版软件包时递增。兼容的插件修复可以单独发布补丁版 |
+| EasyTier Core | `version.mk` 的 `EASYTIER_DEFAULT_VERSION` | 更换上游程序时连同各架构的 SHA256 一起更新 |
+| OpenWrt SDK | `config/build-targets.json` 的 `version` | 同系列更新构建基线时原位替换，无需跟随每个补丁发布插件 |
+
 ### 更新 EasyTier Core
 
 1. 从 EasyTier 官方 Release 选择新版本，按 `easytier/arch.mk` 的映射核对每种上游资产架构，并计算对应资产的 SHA256。
 2. 在 `version.mk` 更新 `EASYTIER_DEFAULT_VERSION` 和该版本所有资产的 `EASYTIER_HASH_*`；不要只更新当前手头设备对应的架构。
-3. `EASYTIER_VERSION` 与 `LUCI_APP_VERSION` 用途不同。只做构建验证时可只更新 Core 版本；要发布包含新 Core 的完整软件包时，也要提升 `LUCI_APP_VERSION`，因为它决定 LuCI 包版本和仓库 Release tag。
-4. 运行 `npm run check`、架构映射检查和 `.github/scripts/check-arm-abi.sh`。发布时从仓库默认分支手动运行 `build.yml`，填写与 `LUCI_APP_VERSION` 一致的 tag（可带 `v`）并选择 `all`。PR smoke 覆盖 8 个代表架构 × 3 个 SDK；完整发布构建覆盖 22 个架构 × 3 个 SDK。
+3. 运行 `npm run check` 和 `.github/scripts/check-arm-abi.sh`。只验证构建时可保留 LuCI 版本。正式发布包含新 Core 的软件包时再递增 `LUCI_APP_VERSION`。
 
-### 扩展 SDK 或架构
+### 同步 EasyTier 2.7.0
 
-同步检查 `config/build-targets.json`、`easytier/arch.mk`、`build.yml` 的手动架构选项，以及 README 和发布包指南中的 SDK 版本说明。`npm run check` 会验证构建目标和手动架构选项一致；新架构还应核对上游资产映射及 ABI。
+同步的上游 LuCI 提交为 `9c51d3f8d2bfcefd039f2ff2354c6a7674293a06`。新增 UCI 字段沿用上游命名。JavaScript 表单负责配置，`service-core.sh` 和 `service-web.sh` 分别组装启动参数。旧 Lua 页面和运行时下载脚本已移除。
+
+- WireGuard 旧配置保留原值并拒绝启动，提示用户补齐门户私钥、具名客户端并重新导出配置。私钥只通过 `ET_VPN_PORTAL_PRIVATE_KEY` 传递，与 `TZ` 一次设置，避免覆盖环境。
+- 官方 Web 账号简写在运行时补全为完整 URL；多线程开关显式传递 `true` 或 `false`，保持升级前的界面语义。
+- `--gateway-relay-data` 只传开关本身；上游脚本附带的 `true` 会被官方 2.7.0 程序拒绝。
+- 保留本地同步 TOML 校验和 `respawn 3600 5 5`。诊断查询继续按需执行，增加请求串行化、隐藏页面暂停和统计/ACL 翻译；复制保留原始输出。
+- `npm run test:runtime` 可通过 `EASYTIER_TEST_CORE`、`EASYTIER_TEST_WEB` 指向主机架构的官方程序，额外核对生成参数是否被接受。常规检查不要求这些二进制；设备上的 VPN Portal、Web 数据库迁移与回退仍需实机验证。
+
+### 维护 OpenWrt SDK 和架构
+
+`config/build-targets.json`（`schema_version` 为 `2`）中，每个稳定系列 `series` 只保留一个具体 SDK。升级补丁时只改该条目的 `version`，构建矩阵和 ZIP 文件名使用这个完整版本号。Snapshot 只发布 ZIP。
+
+每个系列在 GitHub Pages 上只保留一套软件包和签名索引，避免重复占用空间。`feed_path` 沿用已发布的地址，24.10 使用 `24.10.8`，25.12 使用 `25.12.5`。升级 SDK 时保持地址不变，新系列用系列号作为目录名。
+
+仅更新 SDK 补丁时，先手动运行 `build.yml`，留空 `tag` 做构建验证。核对目标架构、ABI 和依赖，在设备上验证安装与运行，再根据用户实际受影响的情况决定是否发布。`kmod-tun` 由匹配设备固件的官方源提供。
+
+新增系列或架构时，核对中英文[安装指南](docs/installation.md)和发布包指南。新增架构还要检查 `easytier/arch.mk` 的上游资产映射和 `build.yml` 的手动架构选项。`npm run check` 会核对架构选项和清单是否一致。
+
+### 构建产物校验与发布
+
+正式发布时，从默认分支手动运行 `build.yml`，选择全部架构（`all`），填写与 `LUCI_APP_VERSION` 一致的未使用标签（可带 `v` 前缀）。留空 `tag` 时不会创建 Release 或部署软件源。
+
+构建时按目标架构核对 IPK 文件名。CI 设置 `CHECK_APK_ARCH=1`，用 SDK 的 `apk adbdump` 读取 APK 包内元数据，覆盖 PR 和 Snapshot。两个 Core 包必须匹配目标架构，LuCI 包可以使用架构无关标记。签名索引校验还会用 `PACKAGE_ARCH` 核对索引记录。
+
+Release 归档和软件源组装分别在目标目录旁暂存，全部验证通过后再重命名。失败后可以原路径重试，已有输出不会被覆盖。
 
 ### 软件源签名密钥
 
-GitHub Secrets `OPKG_FEED_SIGNING_KEY` 与 `.github/pages/keys/easytier-opkg.pub` 配对；`APK_FEED_SIGNING_KEY` 与 `.github/pages/keys/easytier-apk.pem` 配对。发布和签名索引验证都要求两种私钥 Secret 可用。设备安装的公钥是本地信任配置，仓库替换公钥不会自动更新设备上的信任密钥；密钥轮换需要另行安排设备迁移，本指南不改变当前签名流程。
+GitHub Secrets `OPKG_FEED_SIGNING_KEY` 与 `.github/pages/keys/easytier-opkg.pub` 配对；`APK_FEED_SIGNING_KEY` 与 `.github/pages/keys/easytier-apk.pem` 配对。发布和签名索引验证都要求两种私钥 Secret 可用。设备安装的公钥是本地信任配置，仓库替换公钥不会自动更新设备上的信任密钥；密钥轮换需要另行安排设备迁移。
+
+只有默认分支上的发布或显式勾选 `verify_signed_indexes` 的任务会向稳定版 SDK 提供对应格式的签名密钥。普通构建、PR 和 Snapshot 均不接收仓库签名密钥。主机测试使用模拟索引和包文件，实际验签仍由 SDK 容器执行。发布前会再次检查 tag，核对完整目标集合、每个 ZIP 的内容和 SHA256SUMS。
 
 ### 首次启动的防火墙配置迁移
 
-服务加载防火墙配置时，如果迁移标记 `firewall_input_migration_version` 不是 `1`，且 `allow_router_input` 尚未设置，插件会将旧选项 `auto_config_firewall` 的值 `1` 映射为 `1`，其他值映射为 `0`；旧选项缺失时按 `1` 处理。已有 `allow_router_input` 值会保留。迁移完成后写入标记并提交 `easytier` UCI，此后启动不会再次覆盖用户选择。相关行为由 `tests/firewall.sh` 覆盖。
+服务加载防火墙配置时，如果迁移标记 `firewall_input_migration_version` 不是 `1`，且 `allow_router_input` 尚未设置，插件会将旧选项 `auto_config_firewall` 的值 `1` 映射为 `1`，其他值映射为 `0`；旧选项缺失时按 `1` 处理。已有 `allow_router_input` 值会保留。迁移完成后写入标记并提交 `easytier` UCI，此后启动不会再次覆盖用户选择。相关行为由 `tests/runtime/firewall.test.sh` 覆盖。
 
 手动上传辅助程序只接受固定的 EasyTier 文件名。归档成员路径先校验，再提取至临时区；目标 ELF 需有正确文件头，且在超时限制内返回 EasyTier 版本信息。安装前先暂存并校验所有目标，替换失败时恢复原文件。
 
@@ -102,8 +187,8 @@ make package/feeds/easytier/luci-app-easytier/compile V=s
 ## 提交前检查
 
 - `npm run check` 统一运行 ESLint、ShellCheck、Shell 语法检查、JSON 校验、gettext 格式与翻译键检查，以及主机侧回归检查。
-- `tests/firewall.sh` 覆盖默认拒绝、本机访问开关、四种转发方向、总开关清理、幂等更新和旧配置迁移。
-- `tests/check-arch-mapping.sh` 核对 ARM soft-float/hard-float 与其他受支持架构的上游资产映射。
+- `tests/runtime/firewall.test.sh` 覆盖默认拒绝、本机访问开关、四种转发方向、总开关清理、幂等更新和旧配置迁移。
+- `tests/packages/arch-mapping.test.sh` 核对 ARM soft-float/hard-float 与其他受支持架构的上游资产映射。
 - `.github/scripts/check-arm-abi.sh` 会联网下载 EasyTier 上游 ARM 资产，验证固定 SHA256 和 ELF ABI；CI 单独运行。
 - PR smoke 运行静态检查和 8 个代表目标 × 3 个 SDK；手动完整构建覆盖 22 个目标 × 3 个 SDK。
 - 在 OpenWrt SDK 中分别构建 LuCI 包与核心包，确认目标架构和包格式。

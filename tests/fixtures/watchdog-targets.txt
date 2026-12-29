@@ -1,0 +1,17 @@
+accept 0.0.0.0
+accept 10.0.0.1
+accept 192.168.100.200
+accept 255.255.255.255
+reject bad
+reject 999.999.999.999
+reject 10..1.3
+reject 10.0.1
+reject 10.0.1.2.3
+reject 010.0.0.1
+reject 10.00.0.1
+reject 10.0.0.01
+reject 10.0.0.256
+reject 10.0.0.1.
+reject 10.0.0.1/24
+reject 10.0.0.1/255.255.255.0
+reject ::1

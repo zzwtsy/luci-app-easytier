@@ -6,8 +6,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 KEY_DIR="$ROOT/.github/pages/keys"
 
-	extension="$(python3 "$ROOT/scripts/build_targets.py" sdk-field "$SDK" package_format)"
-stable="$(python3 "$ROOT/scripts/build_targets.py" sdk-field "$SDK" stable)"
+PACKAGE_DIR="$(cd "$PACKAGE_DIR" && pwd)"
+cd "$ROOT"
+extension="$(python3 -m scripts.build.targets sdk-field "$SDK" package_format)"
+stable="$(python3 -m scripts.build.targets sdk-field "$SDK" stable)"
 [[ "$stable" == true ]] || {
 	echo "Signed feed verification is not configured for unstable SDK $SDK" >&2
 	exit 1
@@ -43,22 +45,20 @@ esac
 	exit 1
 }
 
+docker run --rm \
+	--entrypoint /bin/sh \
+	-v "$PACKAGE_DIR:/feed:ro" \
+	-v "$key_mount" \
+	sdk -ec "$docker_command"
+
+arch_args=()
+if [[ -n "${PACKAGE_ARCH:-}" ]]; then arch_args=(--arch "$PACKAGE_ARCH"); fi
 if [[ "$extension" == ipk ]]; then
-	docker run --rm \
-		--entrypoint /bin/sh \
-		-v "$PACKAGE_DIR:/feed:ro" \
-		-v "$key_mount" \
-		sdk -ec "$docker_command"
-	python3 "$ROOT/.github/scripts/validate-package-index.py" opkg "$PACKAGE_DIR"
+	python3 -m scripts.release.package_index opkg "$PACKAGE_DIR" "${arch_args[@]}"
 else
 	docker run --rm \
 		--entrypoint /bin/sh \
 		-v "$PACKAGE_DIR:/feed:ro" \
-		-v "$key_mount" \
-		sdk -ec "$docker_command"
-	docker run --rm \
-		--entrypoint /bin/sh \
-		-v "$PACKAGE_DIR:/feed:ro" \
 		sdk -ec '/builder/staging_dir/host/bin/apk adbdump --format json /feed/packages.adb' \
-		| python3 "$ROOT/.github/scripts/validate-package-index.py" apk "$PACKAGE_DIR"
+		| python3 -m scripts.release.package_index apk "$PACKAGE_DIR" "${arch_args[@]}"
 fi

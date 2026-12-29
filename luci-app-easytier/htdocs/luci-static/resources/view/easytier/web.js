@@ -2,27 +2,193 @@
 'require view';
 'require form';
 'require uci';
-'require ui';
 'require easytier.common as easytier';
+'require easytier.settings as settings';
 
-function value(section, id, title, description, datatype) {
-	var option = section.option(form.Value, id, _(title), description ? _(description) : null);
-	if (datatype)
-		option.datatype = datatype;
-	return option;
+function addressPreview(enabled, address, port) {
+	if (enabled !== '1')
+		return _('Disabled');
+	if (!port)
+		return _('Set an HTML port to enable the Web page.');
+	if (!/^\d{1,5}$/.test(port) || +port < 1 || +port > 65535)
+		return _('Unavailable');
+
+	// 只预览明确的监听 IP。通配地址沿用当前 LuCI 主机，不使用 API 主机或服务端口。
+	var host = address || '0.0.0.0';
+	if (typeof host !== 'string')
+		return _('Unavailable');
+	if (host.includes(':') && !host.startsWith('['))
+		host = '[' + host + ']';
+	if (!/^(?:\d{1,3}\.){3}\d{1,3}$|^\[[a-f\d:.]+\]$/i.test(host))
+		return _('Unavailable');
+	try {
+		var url = new window.URL('http://' + host + ':' + port);
+		if (host[0] !== '[' && url.hostname !== host)
+			return _('Unavailable');
+		if (url.hostname === '[::1]' || /^127\./.test(url.hostname))
+			return _("The Web page listens only on the router's loopback interface.");
+		if (url.hostname === '0.0.0.0' || url.hostname === '[::]') {
+			var router = window.location.hostname;
+			if (!router || router === 'localhost' || router === '[::1]' || /^127\./.test(router))
+				return _('Unavailable');
+			if ((url.hostname === '0.0.0.0' && router.includes(':')) ||
+				(url.hostname === '[::]' && /^[\d.]+$/.test(router)))
+				return _('Unavailable');
+			url.hostname = router;
+		}
+		return url.href;
+	}
+	catch (error) {
+		return _('Unavailable');
+	}
 }
 
-function flag(section, id, title, description) {
-	var option = section.option(form.Flag, id, _(title), description ? _(description) : null);
-	option.default = '0';
-	return option;
+function addListeners(s) {
+	var enabled = s.taboption('general', form.Flag, 'web_enabled', _('Enable EasyTier Web'));
+	var protocol = s.taboption('general', form.ListValue, 'web_protocol', _('Protocol'));
+	protocol.value('udp', 'UDP');
+	protocol.value('tcp', 'TCP');
+	protocol.default = 'udp';
+	s.taboption('general', form.Value, 'web_port', _('Web Service Port')).datatype = 'port';
+	s.taboption('general', form.Value, 'web_api_port', _('API Port')).datatype = 'port';
+	var port = s.taboption('general', form.Value, 'web_html_port', _('HTML Port'), _('Leave empty to disable the HTML service.'));
+	port.datatype = 'port';
+	var preview = s.taboption('general', form.DummyValue, '_web_address', _('Web Console Address Preview'));
+
+	var address = s.taboption('network', form.Value, 'web_html_addr', _('HTML Listen Address'), _('Defaults to 0.0.0.0.'));
+	s.taboption('network', form.Value, 'web_api_addr', _('API Listen Address'), _('Defaults to 0.0.0.0.'));
+	s.taboption('network', form.Value, 'web_api_host', _('API Host'));
+	s.taboption('network', form.Flag, 'web_fw_web', _('Allow Web Service Through WAN Firewall'));
+	s.taboption('network', form.Flag, 'web_fw_api', _('Allow API and HTML Through WAN Firewall'));
+
+	preview.cfgvalue = function(sectionId) {
+		return addressPreview(enabled.cfgvalue(sectionId), address.cfgvalue(sectionId), port.cfgvalue(sectionId));
+	};
+	enabled.onchange = address.onchange = port.onchange = function(ev, sectionId) {
+		var field = s.map.findElement('data-field', preview.cbid(sectionId));
+		var output = field && field.querySelector('output');
+		if (output)
+			output.textContent = addressPreview(enabled.formvalue(sectionId), address.formvalue(sectionId), port.formvalue(sectionId));
+	};
+	return { enabled: enabled, protocol: protocol };
 }
 
 function fold(option, master) {
-	// 高级字段随启用开关折叠；retain 避免关闭开关时清除已保存的配置。
+	// 关闭 OIDC 或 Webhook 时保留已保存的值，服务端按当前开关决定是否使用。
 	option.depends(master, '1');
 	option.retain = true;
 	return option;
+}
+
+function addAccounts(s) {
+	s.taboption('accounts', form.Flag, 'web_disable_registration', _('Disable Registration'));
+	s.taboption('accounts', form.Flag, 'web_allow_auto_create_user', _('Allow Automatic User Creation'));
+	s.taboption('accounts', form.Flag, 'web_oidc_enabled', _('Enable OpenID Connect'),
+		_('External identity provider sign-in for the Web Console.'));
+
+	function oidc(key, title) {
+		return fold(s.taboption('accounts', form.Value, key, title), 'web_oidc_enabled');
+	}
+	oidc('web_oidc_issuer_url', _('Issuer URL'));
+	oidc('web_oidc_client_id', _('Client ID'));
+	oidc('web_oidc_client_secret', _('Client Secret')).password = true;
+	oidc('web_oidc_redirect_url', _('Redirect URL'));
+	oidc('web_oidc_username_claim', _('Username Claim'));
+	oidc('web_oidc_scopes', _('Scopes'));
+	oidc('web_oidc_frontend_base_url', _('Frontend Base URL'));
+	fold(s.taboption('accounts', form.Flag, 'web_oidc_disable_pkce', _('Disable PKCE')), 'web_oidc_enabled');
+}
+
+function addGateway(s, listeners) {
+	var gateway = s.taboption('gateway', form.Value, 'web_gateway_peer_url', _('Gateway Peer URL'),
+		_('Peer URL used by this Web instance as a gateway. Its scheme must match the service protocol. Requires central network mode without a webhook.'));
+	s.taboption('gateway', form.Flag, 'web_gateway_relay_data', _('Gateway Relay Data'),
+		_('Allow this Web gateway to relay data traffic.'));
+	s.taboption('gateway', form.Value, 'web_heartbeat_min_response_ms', _('Heartbeat Minimum Response Time (ms)'),
+		_('Minimum heartbeat response delay. The default is 3500 ms.')).datatype = 'uinteger';
+	s.taboption('gateway', form.Value, 'web_heartbeat_timeout_ms', _('Heartbeat Timeout (ms)'),
+		_('Time before a silent client is marked offline. The default is 15000 ms.')).datatype = 'uinteger';
+
+	var webhookEnabled = s.taboption('gateway', form.Flag, 'web_webhook_enabled', _('Enable Webhook'),
+		_('Event notifications and trusted access between services.'));
+	function webhook(key, title) {
+		return fold(s.taboption('gateway', form.Value, key, title), 'web_webhook_enabled');
+	}
+	webhook('web_webhook_url', _('Webhook URL'));
+	webhook('web_webhook_secret', _('Webhook Secret')).password = true;
+	webhook('web_internal_auth_token', _('Internal Authentication Token')).password = true;
+	webhook('web_web_instance_id', _('Instance ID'));
+	webhook('web_web_instance_api_base_url', _('Instance API Base URL'));
+
+	// LuCI 会在相关控件变化时重新校验。允许用户先停用存在冲突的 Web 服务。
+	gateway.validate = function(sectionId, url) {
+		if (!url || listeners.enabled.formvalue(sectionId) !== '1')
+			return true;
+		if (webhookEnabled.formvalue(sectionId) === '1')
+			return _('Disable Webhook or clear the Gateway Peer URL.');
+		var match = /^(tcp|udp):\/\/[^\/?#\s]\S*$/i.exec(url);
+		if (!match || match[1].toLowerCase() !== (listeners.protocol.formvalue(sectionId) || listeners.protocol.default))
+			return _('Use a Gateway Peer URL that matches the Web service protocol (udp:// or tcp://).');
+		return true;
+	};
+}
+
+function addAdvanced(s) {
+	var log = s.taboption('advanced', form.ListValue, 'web_weblog', _('Web Log Level'));
+	settings.logLevels.forEach(function(level) { log.value(level[0], level[1]); });
+	s.taboption('advanced', form.Value, 'webbin', _('Web Binary Path'));
+	s.taboption('advanced', form.Value, 'web_geoip_db', _('GeoIP Database Path'));
+	return s.taboption('advanced', form.Value, 'web_db_path', _('Database Path'),
+		_('Database files are restricted to /etc/easytier or /var/lib/easytier by the reset operation.'));
+}
+
+async function resetWebDatabase(dbPath, sectionId) {
+	var saved = dbPath.cfgvalue(sectionId) || '';
+	var sections = uci.sections('easytier', 'easytier');
+	var mismatch = _('The database path has changed. Apply or discard the changes and reload this page before deleting the database.');
+
+	// cfgvalue 可能是 LuCI 会话暂存值。确认前后都与管理脚本实际读取的设备配置核对。
+	async function checkTarget() {
+		if (!sections.length || sections[0]['.name'] !== sectionId || dbPath.formvalue(sectionId) !== saved)
+			throw new Error(mismatch);
+		var [status, changes] = await Promise.all([easytier.read('status'), uci.changes()]);
+		// 同一会话的其他页面也可能暂存了新的数据库路径。
+		var pending = easytier.hasPendingChanges(changes, ['web_db_path']);
+		if (pending || status.web_db_path !== saved || dbPath.formvalue(sectionId) !== saved)
+			throw new Error(mismatch);
+		if (status.web_running !== false)
+			throw new Error(_('Stop EasyTier Web before deleting the database.'));
+	}
+
+	try {
+		await checkTarget();
+		var target = saved || '/etc/easytier/et.db';
+		if (!window.confirm(_('EasyTier Web must be stopped. Permanently delete the following database and its WAL and SHM files?') +
+			'\n\n' + target + '\n' + target + '-wal\n' + target + '-shm'))
+			return;
+		await checkTarget();
+		var result = await easytier.manage('reset-database');
+		easytier.notify(result.message);
+	}
+	catch (error) {
+		easytier.notify(error.message, 'error');
+	}
+}
+
+function addMaintenance(s, dbPath) {
+	var resetDatabase = s.taboption('maintenance', form.Button, '_reset_database', _('Reset Database'));
+	resetDatabase.inputtitle = _('Delete Web Database');
+	resetDatabase.inputstyle = 'remove';
+	resetDatabase.onclick = function(ev, sectionId) {
+		if (!s.map.readonly)
+			return resetWebDatabase(dbPath, sectionId);
+	};
+	dbPath.onchange = function(ev, sectionId, path) {
+		var field = s.map.findElement('data-field', resetDatabase.cbid(sectionId));
+		var button = field && field.querySelector('button');
+		if (button && !button.classList.contains('spinning'))
+			button.disabled = s.map.readonly || path !== (dbPath.cfgvalue(sectionId) || '');
+	};
 }
 
 return view.extend({
@@ -32,69 +198,23 @@ return view.extend({
 	render: function() {
 		var m = new form.Map('easytier', _('EasyTier Web Console'),
 			_('Configure the self-hosted EasyTier Web Console service.'));
-
-		var s = m.section(form.TypedSection, 'easytier', _('Web Service'),
-			_('Service listening addresses, ports, and firewall access.'));
+		var s = m.section(form.TypedSection, 'easytier');
 		s.anonymous = true;
 		s.addremove = false;
-		flag(s, 'web_enabled', 'Enable EasyTier Web');
-		value(s, 'webbin', 'Web Binary Path');
-		value(s, 'web_db_path', 'Database Path', 'Database files are restricted to /etc/easytier or /var/lib/easytier by the reset operation.');
-		var protocol = s.option(form.ListValue, 'web_protocol', _('Protocol'));
-		protocol.value('udp', 'UDP');
-		protocol.value('tcp', 'TCP');
-		protocol.default = 'udp';
-		value(s, 'web_port', 'Web Service Port', null, 'port');
-		value(s, 'web_api_port', 'API Port', null, 'port');
-		value(s, 'web_html_port', 'HTML Port', 'Leave empty to disable the HTML service.', 'port');
-		value(s, 'web_api_addr', 'API Listen Address', 'Defaults to 0.0.0.0.');
-		value(s, 'web_html_addr', 'HTML Listen Address', 'Defaults to 0.0.0.0.');
-		value(s, 'web_api_host', 'API Host');
-		value(s, 'web_geoip_db', 'GeoIP Database Path');
-		var resetDatabase = s.option(form.Button, '_reset_database', _('Reset Database'));
-		resetDatabase.inputtitle = _('Delete Web Database');
-		resetDatabase.inputstyle = 'remove';
-		resetDatabase.onclick = function() {
-			// 页面确认用于防止误触；路径、符号链接和 Web 进程状态仍由设备端再次检查。
-			if (!window.confirm(_('This permanently deletes the Web Console database and its WAL files. Continue?')))
-				return Promise.resolve();
-			return easytier.manage('reset-database').then(function(result) {
-				ui.addNotification(null, E('p', {}, result.message));
-			}).catch(function(error) {
-				ui.addNotification(null, E('p', {}, error.message));
-			});
-		};
-		flag(s, 'web_fw_web', 'Allow Web Service Through WAN Firewall');
-		flag(s, 'web_fw_api', 'Allow API and HTML Through WAN Firewall');
-		flag(s, 'web_disable_registration', 'Disable Registration');
-		flag(s, 'web_allow_auto_create_user', 'Allow Automatic User Creation');
-		var log = s.option(form.ListValue, 'web_weblog', _('Web Log Level'));
-		['off', 'error', 'warn', 'info', 'debug', 'trace'].forEach(function(level) { log.value(level); });
+		s.tab('general', _('General Settings'));
+		s.tab('network', _('Network and Firewall'), _('WAN access applies only to ports entered under General Settings.'));
+		s.tab('accounts', _('Accounts and Sign-in'));
+		s.tab('gateway', _('Gateway and Webhook'));
+		s.tab('advanced', _('Advanced Settings'));
+		s.tab('maintenance', _('Database Maintenance'),
+			_('Stop EasyTier Web and apply any database path changes before deleting the database. This action cannot be undone.'));
 
-		var oidc = m.section(form.TypedSection, 'easytier', _('OpenID Connect'),
-			_('External identity provider sign-in for the Web Console.'));
-		oidc.anonymous = true;
-		oidc.addremove = false;
-		flag(oidc, 'web_oidc_enabled', 'Enable OpenID Connect');
-		[
-			['web_oidc_issuer_url', 'Issuer URL'], ['web_oidc_client_id', 'Client ID'],
-			['web_oidc_redirect_url', 'Redirect URL'], ['web_oidc_username_claim', 'Username Claim'],
-			['web_oidc_scopes', 'Scopes'], ['web_oidc_frontend_base_url', 'Frontend Base URL']
-		].forEach(function(item) { fold(value(oidc, item[0], item[1]), 'web_oidc_enabled'); });
-		fold(value(oidc, 'web_oidc_client_secret', 'Client Secret'), 'web_oidc_enabled').password = true;
-		fold(flag(oidc, 'web_oidc_disable_pkce', 'Disable PKCE'), 'web_oidc_enabled');
-
-		var webhook = m.section(form.TypedSection, 'easytier', _('Webhook and Internal Authentication'),
-			_('Event notifications and trusted access between services.'));
-		webhook.anonymous = true;
-		webhook.addremove = false;
-		flag(webhook, 'web_webhook_enabled', 'Enable Webhook');
-		fold(value(webhook, 'web_webhook_url', 'Webhook URL'), 'web_webhook_enabled');
-		fold(value(webhook, 'web_webhook_secret', 'Webhook Secret'), 'web_webhook_enabled').password = true;
-		var internalToken = value(webhook, 'web_internal_auth_token', 'Internal Authentication Token');
-		internalToken.password = true;
-		value(webhook, 'web_web_instance_id', 'Instance ID');
-		value(webhook, 'web_web_instance_api_base_url', 'Instance API Base URL');
+		var listeners = addListeners(s);
+		addAccounts(s);
+		addGateway(s, listeners);
+		var dbPath = addAdvanced(s);
+		addMaintenance(s, dbPath);
+		settings.prepare(s);
 		return m.render();
 	}
 });
