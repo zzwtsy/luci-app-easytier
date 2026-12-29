@@ -58,6 +58,7 @@ python3 scripts/check_translations.py
 
 python3 -m scripts.build.targets check
 python3 tests/check-rpc-contract.py
+python3 -m unittest discover -s tests/contracts -t .
 python3 -m unittest discover -s tests/tooling -t .
 python3 -m unittest tests/test_translations.py
 bash tests/check-arch-mapping.sh
@@ -66,6 +67,6 @@ bash tests/runtime/firewall.test.sh
 bash tests/runtime/service.test.sh
 bash tests/runtime/service-core.test.sh
 bash tests/runtime/service-web.test.sh
-bash tests/manage-upload.sh
+bash tests/runtime/manage-upload.test.sh
 
 echo "All local development checks passed."

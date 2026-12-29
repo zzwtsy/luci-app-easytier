@@ -8,6 +8,16 @@ config_value() {
 	uci -q get "easytier.@easytier[0].$1"
 }
 
+interface_name() {
+	local name=""
+	# 切换启动方式会保留 CLI 的网卡配置，其他模式沿用服务端默认设备。
+	case "$1" in
+		config|web) ;;
+		*) name="$(config_value tunname)" ;;
+	esac
+	printf '%s' "${name:-tun0}"
+}
+
 process_pid() {
 	local name="${1##*/}"
 	# 只将受限的进程基名传给 pidof，避免配置路径被解释为命令选项。
@@ -23,18 +33,28 @@ web_bin="$(config_value webbin)"
 [ -n "$web_bin" ] || web_bin=/usr/bin/easytier-web
 cli_bin="$(dirname "$core_bin")/easytier-cli"
 
+emit_binary_status() {
+	local component="$1" binary="$2" installed=0 version=""
+	# 版本查询依赖 timeout，查询不可用或超时时仍能独立确认程序文件。
+	if [ -f "$binary" ] && [ -x "$binary" ]; then
+		installed=1
+		if command -v timeout >/dev/null 2>&1; then
+			version="$(timeout 2 "$binary" -V 2>/dev/null | head -n 1)"
+		fi
+	fi
+	json_add_boolean "${component}_installed" "$installed"
+	json_add_string "${component}_version" "${version:-unknown}"
+}
+
 emit_status() {
-	local core_pid web_pid core_version web_version core_rss web_rss core_enabled web_enabled
+	local core_pid web_pid core_rss web_rss core_enabled web_enabled mode
 	core_pid="$(process_pid "$core_bin")"
 	web_pid="$(process_pid "$web_bin")"
+	mode="$(config_value etcmd)"
 	core_enabled="$(config_value enabled)"
 	web_enabled="$(config_value web_enabled)"
 	[ "$core_enabled" = 1 ] || core_enabled=0
 	[ "$web_enabled" = 1 ] || web_enabled=0
-	if command -v timeout >/dev/null 2>&1; then
-		[ ! -x "$core_bin" ] || core_version="$(timeout 2 "$core_bin" -V 2>/dev/null | head -n 1)"
-		[ ! -x "$web_bin" ] || web_version="$(timeout 2 "$web_bin" -V 2>/dev/null | head -n 1)"
-	fi
 	core_rss="$(awk '/^VmRSS:/ { printf "%.1f MiB", $2 / 1024 }' "/proc/$core_pid/status" 2>/dev/null)"
 	web_rss="$(awk '/^VmRSS:/ { printf "%.1f MiB", $2 / 1024 }' "/proc/$web_pid/status" 2>/dev/null)"
 	json_init
@@ -42,16 +62,23 @@ emit_status() {
 	json_add_boolean web_running "$([ -n "$web_pid" ] && echo 1 || echo 0)"
 	json_add_boolean core_enabled "$core_enabled"
 	json_add_boolean web_enabled "$web_enabled"
-	json_add_string core_version "${core_version:-unknown}"
-	json_add_string web_version "${web_version:-unknown}"
+	emit_binary_status core "$core_bin"
+	emit_binary_status web "$web_bin"
+	json_add_string easytierbin "$core_bin"
+	json_add_string webbin "$web_bin"
 	json_add_string core_memory "${core_rss:--}"
 	json_add_string web_memory "${web_rss:--}"
-	json_add_string interface "$(config_value tunname)"
+	json_add_string interface "$(interface_name "$mode")"
+	# 返回设备端原值，以便与 LuCI 会话中尚未应用的路径区分。
+	if [ "$(uci -q get 'easytier.@easytier[0]')" = easytier ]; then
+		json_add_string etcmd "${mode:-etcmd}"
+		json_add_string web_db_path "$(config_value web_db_path)"
+	fi
 	json_dump
 }
 
 emit_conninfo() {
-	local key="$1" format="$2" first second output
+	local key="$1" format="$2" first second output success=0
 	# 此白名单与 LuCI 页面命令列表对应，拒绝客户端拼接任意 easytier-cli 子命令。
 	case "$key" in
 		node) first=node ;;
@@ -69,7 +96,7 @@ emit_conninfo() {
 	esac
 	if ! process_pid "$core_bin" | grep -q .; then
 		output="EasyTier Core is not running"
-	elif [ -x "$cli_bin" ]; then
+	elif [ -f "$cli_bin" ] && [ -x "$cli_bin" ]; then
 		# RPC 查询有固定超时，防止命令行查询长时间占用 rpcd 请求。
 		if ! command -v timeout >/dev/null 2>&1; then
 			output="The timeout utility is unavailable"
@@ -81,28 +108,35 @@ emit_conninfo() {
 				set -- "$cli_bin" "$first"
 			fi
 			[ -n "$second" ] && set -- "$@" "$second"
-			output="$(timeout 5 "$@" 2>&1)"
+			# 旧版 CLI 的格式错误与正常输出都可能包含文本，按退出状态判定成功。
+			if output="$(timeout 5 "$@" 2>&1)"; then
+				success=1
+			fi
 		fi
 	else
 		output="easytier-cli is not installed"
 	fi
 	json_init
+	json_add_boolean success "$success"
 	json_add_string output "$output"
 	json_dump
 }
 
 emit_netinfo() {
-	local name="$1" addresses rx tx mtu
-	[ -n "$name" ] || name="$(config_value tunname)"
-	[ -n "$name" ] || name=tun0
+	local name="$1" addresses rx tx mtu device available=0
+	[ -n "$name" ] || name="$(interface_name "$(config_value etcmd)")"
 	# 接口名还会拼入 sysfs 路径，因此拒绝路径分隔符和父目录片段。
-	case "$name" in *[!A-Za-z0-9_.:-]*|*..*) exit 2 ;; esac
+	case "$name" in .|*[!A-Za-z0-9_.:-]*|*..*) exit 2 ;; esac
+	device="/sys/class/net/$name"
+	[ ! -d "$device" ] || available=1
 	addresses="$(ip -o address show dev "$name" 2>/dev/null | sed 's/^[0-9]*: [^ ]* //')"
-	rx="$(cat "/sys/class/net/$name/statistics/rx_bytes" 2>/dev/null || echo 0)"
-	tx="$(cat "/sys/class/net/$name/statistics/tx_bytes" 2>/dev/null || echo 0)"
-	mtu="$(cat "/sys/class/net/$name/mtu" 2>/dev/null || echo 0)"
+	# 读取失败时留空，避免把缺失的统计值误报为零流量。
+	rx="$(cat "$device/statistics/rx_bytes" 2>/dev/null)"
+	tx="$(cat "$device/statistics/tx_bytes" 2>/dev/null)"
+	mtu="$(cat "$device/mtu" 2>/dev/null)"
 	json_init
 	json_add_string interface "$name"
+	json_add_boolean available "$available"
 	json_add_string addresses "$addresses"
 	json_add_string rx_bytes "$rx"
 	json_add_string tx_bytes "$tx"

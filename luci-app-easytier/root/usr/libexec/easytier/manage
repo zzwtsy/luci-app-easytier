@@ -34,10 +34,17 @@ clear_logs() {
 	success "Legacy EasyTier log files cleared"
 }
 
+database_path() {
+	local path
+	# 配置节缺失时不能将读取失败当作用户选择了默认数据库。
+	[ "$(uci -q get 'easytier.@easytier[0]')" = easytier ] || return 1
+	path="$(config_value web_db_path)"
+	printf '%s' "${path:-/etc/easytier/et.db}"
+}
+
 reset_database() {
 	local path parent base current web_bin process_name
-	path="$(config_value web_db_path)"
-	[ -n "$path" ] || path=/etc/easytier/et.db
+	path="$(database_path)" || error "Unable to read EasyTier configuration"
 	# 仅允许删除插件数据目录内的数据库，并逐级拒绝符号链接以限制路径逃逸。
 	case "$path" in
 		/etc/easytier/*|/var/lib/easytier/*) ;;
@@ -66,6 +73,7 @@ reset_database() {
 	if pidof "$process_name" >/dev/null 2>&1; then
 		error "Stop EasyTier Web before resetting its database"
 	fi
+	[ "$(database_path)" = "$path" ] || error "Database path changed during reset"
 	rm -f -- "$path" "$path-wal" "$path-shm" || error "Unable to remove database files"
 	success "Database files removed"
 }
