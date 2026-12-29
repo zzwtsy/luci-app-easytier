@@ -22,7 +22,7 @@ inputs:
 runs:
   using: composite
   steps:
-    # Remove the local patch once openwrt/gh-action-sdk#73 lands in the pinned action.
+    # The SDK must also be available to the fresh containers used for artifact checks.
     - name: Check out the OpenWrt SDK action
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
@@ -30,7 +30,7 @@ runs:
         ref: f5813d30eeef3534b58ac7e79c5d8842b6035434
         path: .github/actions/openwrt-sdk
         persist-credentials: false
-    - name: Reuse the SDK bundled in release images
+    - name: Prepare one SDK image for building and checking packages
       shell: bash
       working-directory: .github/actions/openwrt-sdk
       run: git apply ../build-packages/use-bundled-sdk.patch
