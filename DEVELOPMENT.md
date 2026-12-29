@@ -109,20 +109,24 @@ Watchdog 只探测四段十进制 IPv4 地址，忽略带前导零、掩码或�
 
 `easytier/Makefile` 与 `easytier-noweb/Makefile` 共用 `easytier/common.mk`。包使用 OpenWrt 的下载和校验流程，资产名采用上游 Release 命名 `easytier-linux-<arch>-v<version>.zip`。
 
-- `EASYTIER_VERSION` 固定上游核心程序版本；`LUCI_APP_VERSION` 固定 LuCI 插件版本和仓库 Release 标签。
-- 上游核心程序的默认版本、LuCI 版本和各架构 SHA256 集中保存在 `version.mk`。
+- `EASYTIER_VERSION` 默认取 `version.mk` 中的 `EASYTIER_DEFAULT_VERSION`。
 - 自定义核心版本必须同时设置 `EASYTIER_VERSION` 和该资产的 `EASYTIER_HASH`；缺少摘要时构建应失败。
 - 发布构建应保留源校验，不在设备运行时下载、不跳过摘要验证。
 - ARM 包架构通过 OpenWrt `ARCH_PACKAGES` 映射到上游 ARM 或 ARMv7 资产。
 
 ## 维护与发布流程
 
+| 版本 | 配置位置 | 何时更新 |
+| --- | --- | --- |
+| LuCI 插件和仓库 Release | `version.mk` 的 `LUCI_APP_VERSION` | 发布新版软件包时递增。兼容的插件修复可以单独发布补丁版 |
+| EasyTier Core | `version.mk` 的 `EASYTIER_DEFAULT_VERSION` | 更换上游程序时连同各架构的 SHA256 一起更新 |
+| OpenWrt SDK | `config/build-targets.json` 的 `version` | 同系列更新构建基线时原位替换，无需跟随每个补丁发布插件 |
+
 ### 更新 EasyTier Core
 
 1. 从 EasyTier 官方 Release 选择新版本，按 `easytier/arch.mk` 的映射核对每种上游资产架构，并计算对应资产的 SHA256。
 2. 在 `version.mk` 更新 `EASYTIER_DEFAULT_VERSION` 和该版本所有资产的 `EASYTIER_HASH_*`；不要只更新当前手头设备对应的架构。
-3. `EASYTIER_VERSION` 与 `LUCI_APP_VERSION` 用途不同。只做构建验证时可只更新 Core 版本；要发布包含新 Core 的完整软件包时，也要提升 `LUCI_APP_VERSION`，因为它决定 LuCI 包版本和仓库 Release tag。
-4. 运行 `npm run check`、架构映射检查和 `.github/scripts/check-arm-abi.sh`。发布时从仓库默认分支手动运行 `build.yml`，填写与 `LUCI_APP_VERSION` 一致的 tag（可带 `v`）并选择 `all`。PR smoke 覆盖 8 个代表架构 × 3 个 SDK；完整发布构建覆盖 22 个架构 × 3 个 SDK。
+3. 运行 `npm run check` 和 `.github/scripts/check-arm-abi.sh`。只验证构建时可保留 LuCI 版本。正式发布包含新 Core 的软件包时再递增 `LUCI_APP_VERSION`。
 
 ### 同步 EasyTier 2.7.0
 
@@ -134,15 +138,19 @@ Watchdog 只探测四段十进制 IPv4 地址，忽略带前导零、掩码或�
 - 保留本地同步 TOML 校验和 `respawn 3600 5 5`。诊断查询继续按需执行，增加请求串行化、隐藏页面暂停和统计/ACL 翻译；复制保留原始输出。
 - `npm run test:runtime` 可通过 `EASYTIER_TEST_CORE`、`EASYTIER_TEST_WEB` 指向主机架构的官方程序，额外核对生成参数是否被接受。常规检查不要求这些二进制；设备上的 VPN Portal、Web 数据库迁移与回退仍需实机验证。
 
-### 扩展 SDK 或架构
+### 维护 OpenWrt SDK 和架构
 
-同步检查 `config/build-targets.json`、`easytier/arch.mk`、`build.yml` 的手动架构选项，以及[安装指南](docs/installation.md)、英文版和发布包指南中的 SDK 版本说明。`npm run check` 会验证构建目标和手动架构选项一致。新架构还应核对上游资产映射及 ABI。
+`config/build-targets.json`（`schema_version` 为 `2`）中，每个稳定系列 `series` 只保留一个具体 SDK。升级补丁时只改该条目的 `version`，构建矩阵和 ZIP 文件名使用这个完整版本号。Snapshot 只发布 ZIP。
 
-稳定版 SDK 的 `version` 固定构建基线，`feed_path` 独立指定软件源目录，`feed_aliases` 列出需要保留的旧目录。当前 25.12.5 SDK 使用 `feed_path: "25.12"`、`feed_aliases: ["25.12.5"]`；24.10.8 保持 `feed_path: "24.10.8"` 且无别名。构建选择和 Release 归档名称继续使用具体 SDK 版本；Snapshot 仅发布 Release 归档，不生成稳定软件源。
+每个系列在 GitHub Pages 上只保留一套软件包和签名索引，避免重复占用空间。`feed_path` 沿用已发布的地址，24.10 使用 `24.10.8`，25.12 使用 `25.12.5`。升级 SDK 时保持地址不变，新系列用系列号作为目录名。
 
-升级 SDK 时保留系列目录及所有已发布的兼容别名；别名镜像该系列的当前签名索引和包，不代表永久固定旧 SDK。发布到 GitHub Pages 的兼容目录使用实际文件，不能依赖软链接。系列软件源不替代跨补丁版本兼容验证：核对用户态包的架构、ABI 和依赖，并在设备上验证安装与运行；`kmod-tun` 由匹配设备固件的官方源提供。
+仅更新 SDK 补丁时，先手动运行 `build.yml`，留空 `tag` 做构建验证。核对目标架构、ABI 和依赖，在设备上验证安装与运行，再根据用户实际受影响的情况决定是否发布。`kmod-tun` 由匹配设备固件的官方源提供。
+
+新增系列或架构时，核对中英文[安装指南](docs/installation.md)和发布包指南。新增架构还要检查 `easytier/arch.mk` 的上游资产映射和 `build.yml` 的手动架构选项。`npm run check` 会核对架构选项和清单是否一致。
 
 ### 构建产物校验与发布
+
+正式发布时，从默认分支手动运行 `build.yml`，选择全部架构（`all`），填写与 `LUCI_APP_VERSION` 一致的未使用标签（可带 `v` 前缀）。留空 `tag` 时不会创建 Release 或部署软件源。
 
 构建时按目标架构核对 IPK 文件名。CI 设置 `CHECK_APK_ARCH=1`，用 SDK 的 `apk adbdump` 读取 APK 包内元数据，覆盖 PR 和 Snapshot。两个 Core 包必须匹配目标架构，LuCI 包可以使用架构无关标记。签名索引校验还会用 `PACKAGE_ARCH` 核对索引记录。
 

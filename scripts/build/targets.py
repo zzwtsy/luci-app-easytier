@@ -8,8 +8,8 @@ import json
 import pathlib
 import re
 import sys
+from collections.abc import Iterable
 from typing import Any
-
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "config/build-targets.json"
@@ -45,43 +45,49 @@ def workflow_architecture_options(workflow: str) -> list[str]:
     return options
 
 
-def validate_manifest(data: dict[str, Any], workflow: str | None = None) -> None:
-    if data.get("schema_version") != 1:
-        raise ValueError("unsupported build target manifest schema_version")
-
-    sdks = data.get("sdks")
+def _validate_sdks(sdks: object) -> None:
     if not isinstance(sdks, list) or not sdks:
         raise ValueError("sdks must be a non-empty array")
-    sdk_versions = [sdk.get("version") for sdk in sdks]
-    if len(sdk_versions) != len(set(sdk_versions)) or any(
-        not isinstance(version, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", version)
-        for version in sdk_versions
-    ):
-        raise ValueError("SDK versions must be present and unique")
-    feed_paths: set[str] = set()
+    baselines: dict[str, str] = {}
     for sdk in sdks:
+        if not isinstance(sdk, dict) or not isinstance(sdk.get("version"), str):
+            raise ValueError("each SDK needs a version string")
+        version = sdk["version"]
         if sdk.get("package_format") not in {"ipk", "apk"}:
-            raise ValueError(f"unsupported package format for SDK {sdk.get('version')}")
+            raise ValueError(f"unsupported package format for SDK {version}")
         expected_separator = "_" if sdk["package_format"] == "ipk" else "-"
         if sdk.get("package_separator") != expected_separator:
-            raise ValueError(f"invalid package separator for SDK {sdk['version']}")
-        if not isinstance(sdk.get("stable"), bool):
-            raise ValueError(f"stable must be boolean for SDK {sdk['version']}")
-        if not sdk["stable"]:
-            if "feed_path" in sdk or "feed_aliases" in sdk:
-                raise ValueError(f"unstable SDK {sdk['version']} must not publish stable feed paths")
+            raise ValueError(f"invalid package separator for SDK {version}")
+        if "feed_aliases" in sdk:
+            raise ValueError("feed_aliases would duplicate packages on Pages; use one feed_path per series")
+
+        # Derive the series from the pinned SDK so a mislabeled entry cannot add a second build.
+        series = version.rsplit(".", 1)[0]
+        if series in baselines:
+            if version == "SNAPSHOT":
+                raise ValueError("duplicate SDK series SNAPSHOT: keep a single entry")
+            raise ValueError(f"duplicate SDK series {series} ({baselines[series]}, {version}): "
+                             "keep one entry with series and feed_path and update its version in place")
+        baselines[series] = version
+        if version == "SNAPSHOT":
+            if sdk.get("stable") is not False or "series" in sdk or "feed_path" in sdk:
+                raise ValueError("SNAPSHOT must be unstable and have no series or feed path")
             continue
 
-        feed_path = sdk.get("feed_path")
-        aliases = sdk.get("feed_aliases")
-        if not isinstance(aliases, list):
-            raise ValueError(f"feed_aliases must be an array for SDK {sdk['version']}")
-        for path in [feed_path, *aliases]:
-            if not isinstance(path, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", path):
-                raise ValueError(f"invalid feed path for SDK {sdk['version']}: {path!r}")
-            if path in feed_paths:
-                raise ValueError(f"duplicate feed path: {path}")
-            feed_paths.add(path)
+        if sdk.get("stable") is not True or not re.fullmatch(r"[0-9]{2}\.[0-9]{2}\.(?:0|[1-9][0-9]*)", version):
+            raise ValueError(f"expected a pinned stable SDK (YY.MM.patch) or SNAPSHOT, got {version!r}")
+        if sdk.get("series") != series:
+            raise ValueError(f"SDK {version} must declare series {series}")
+        # Existing clients use the original point-release directory across SDK updates.
+        path = sdk.get("feed_path")
+        if not isinstance(path, str) or not re.fullmatch(re.escape(series) + r"(?:\.[0-9]+)?", path):
+            raise ValueError(f"invalid feed path for series {series}: {path!r}")
+
+
+def validate_manifest(data: dict[str, Any], workflow: str | None = None) -> None:
+    if data.get("schema_version") != 2:
+        raise ValueError("unsupported build target manifest schema_version")
+    _validate_sdks(data.get("sdks"))
 
     release_arches = data.get("release_architectures")
     smoke_arches = data.get("pr_smoke_architectures")
@@ -140,6 +146,14 @@ def build_matrix(data: dict[str, Any], kind: str, selected: str = "all") -> list
     ]
 
 
+def sdk_summary(sdks: Iterable[dict[str, Any]]) -> str:
+    return " · ".join(
+        f"{sdk['series']} (SDK {sdk['version']}, {sdk['package_format'].upper()})"
+        if sdk["stable"] else f"{sdk['version']} ({sdk['package_format'].upper()})"
+        for sdk in sdks
+    )
+
+
 def write_github_output(path: pathlib.Path, key: str, value: str) -> None:
     with path.open("a", encoding="utf-8") as output:
         output.write(f"{key}={value}\n")
@@ -165,15 +179,16 @@ def main() -> int:
     args = parser.parse_args()
     try:
         data = load_manifest(getattr(args, "manifest", MANIFEST))
+        workflow = getattr(args, "workflow", RELEASE_WORKFLOW)
+        validate_manifest(data, workflow.read_text(encoding="utf-8") if args.command != "sdk-field" else None)
         if args.command == "check":
-            validate_manifest(data, args.workflow.read_text(encoding="utf-8"))
             print(
                 f"Build manifest valid: {len(data['release_architectures'])} architectures, "
                 f"{len(data['sdks'])} SDKs, "
                 f"{len(data['release_architectures']) * len(data['sdks'])} release targets."
             )
+            print(sdk_summary(data["sdks"]))
         elif args.command == "matrix":
-            validate_manifest(data, RELEASE_WORKFLOW.read_text(encoding="utf-8"))
             matrix = build_matrix(data, args.kind, args.selected)
             matrix_output = {"include": matrix}
             write_github_output(
@@ -182,6 +197,8 @@ def main() -> int:
                 json.dumps(matrix_output, separators=(",", ":")),
             )
             write_github_output(args.github_output, "expected_artifact_count", str(len(matrix)))
+            if args.kind == "release":
+                write_github_output(args.github_output, "sdk_summary", sdk_summary(data["sdks"]))
         else:
             sdk = next((item for item in data["sdks"] if item["version"] == args.version), None)
             if sdk is None:

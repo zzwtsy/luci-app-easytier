@@ -95,29 +95,31 @@ class FeedSiteTests(unittest.TestCase):
 
     def _assert_site_matches_artifacts(self, site: pathlib.Path) -> None:
         expected_roots = set()
+        page = (site / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("@STABLE_SDKS@", page)
+        self.assertNotIn("SNAPSHOT (APK)", page)
         for sdk in self.manifest["sdks"]:
             if not sdk["stable"]:
                 self.assertFalse((site / "feeds" / sdk["version"]).exists())
                 continue
-            paths = [sdk["feed_path"], *sdk["feed_aliases"]]
-            expected_roots.update(paths)
-            for feed_path in paths:
-                feed_root = site / "feeds" / feed_path
-                self.assertEqual(
-                    {path.name for path in feed_root.iterdir()},
-                    set(self.manifest["release_architectures"]),
-                )
-                for arch in self.manifest["release_architectures"]:
-                    artifact = self.artifacts / f"{arch}-{sdk['version']}"
-                    destination = feed_root / arch / "packages_ci"
-                    expected_files = {path.name for path in artifact.iterdir()}
-                    self.assertEqual({path.name for path in destination.iterdir()}, expected_files)
-                    for name in expected_files:
-                        self.assertEqual(
-                            (destination / name).read_bytes(),
-                            (artifact / name).read_bytes(),
-                            f"Published file differs from artifact: {destination / name}",
-                        )
+            self.assertEqual(page.count(f"{sdk['series']} (SDK {sdk['version']},"), 1)
+            expected_roots.add(sdk["feed_path"])
+            feed_root = site / "feeds" / sdk["feed_path"]
+            self.assertEqual(
+                {path.name for path in feed_root.iterdir()},
+                set(self.manifest["release_architectures"]),
+            )
+            for arch in self.manifest["release_architectures"]:
+                artifact = self.artifacts / f"{arch}-{sdk['version']}"
+                destination = feed_root / arch / "packages_ci"
+                expected_files = {path.name for path in artifact.iterdir()}
+                self.assertEqual({path.name for path in destination.iterdir()}, expected_files)
+                for name in expected_files:
+                    self.assertEqual(
+                        (destination / name).read_bytes(),
+                        (artifact / name).read_bytes(),
+                        f"Published file differs from artifact: {destination / name}",
+                    )
 
         self.assertEqual({path.name for path in (site / "feeds").iterdir()}, expected_roots)
         for path in site.rglob("*"):
@@ -125,29 +127,30 @@ class FeedSiteTests(unittest.TestCase):
             if path.is_file():
                 self.assertEqual(path.stat().st_nlink, 1, f"Pages contains a hard link: {path}")
 
-    def test_series_feed_and_legacy_paths_publish_independent_copies(self) -> None:
-        stable = {sdk["version"]: sdk for sdk in self.manifest["sdks"] if sdk["stable"]}
-        self.assertEqual(stable["24.10.8"]["feed_path"], "24.10.8")
-        self.assertEqual(stable["24.10.8"]["feed_aliases"], [])
-        self.assertEqual(stable["25.12.5"]["feed_path"], "25.12")
-        self.assertIn("25.12.5", stable["25.12.5"]["feed_aliases"])
+    def test_each_series_keeps_one_published_url(self) -> None:
+        stable = {sdk["series"]: sdk["feed_path"] for sdk in self.manifest["sdks"] if sdk["stable"]}
+        self.assertEqual(stable["24.10"], "24.10.8")
+        self.assertEqual(stable["25.12"], "25.12.5")
 
         result, site = self._assemble()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self._assert_site_matches_artifacts(site)
 
-    def test_sdk_upgrade_preserves_series_and_previous_alias(self) -> None:
-        sdk = next(item for item in self.manifest["sdks"] if item["version"] == "25.12.5")
-        sdk["version"] = "25.12.6"
+    def test_patch_upgrades_update_the_sdk_but_preserve_feed_urls_and_build_count(self) -> None:
+        original_count = len(list(self.artifacts.iterdir()))
+        for sdk in self.manifest["sdks"]:
+            if not sdk["stable"]:
+                continue
+            previous = sdk["version"]
+            series, patch = previous.rsplit(".", 1)
+            sdk["version"] = f"{series}.{int(patch) + 1}"
+            for arch in self.manifest["release_architectures"]:
+                (self.artifacts / f"{arch}-{previous}").rename(self.artifacts / f"{arch}-{sdk['version']}")
         self.manifest_path.write_text(json.dumps(self.manifest), encoding="utf-8")
-        for arch in self.manifest["release_architectures"]:
-            (self.artifacts / f"{arch}-25.12.5").rename(self.artifacts / f"{arch}-25.12.6")
 
         result, site = self._assemble()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self._assert_site_matches_artifacts(site)
-        self.assertTrue((site / "feeds/25.12.5").is_dir())
-        self.assertFalse((site / "feeds/25.12.6").exists())
 
         matrix_output = self.repo / "matrix-output"
         result = subprocess.run(
@@ -162,6 +165,10 @@ class FeedSiteTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         outputs = dict(line.split("=", 1) for line in matrix_output.read_text().splitlines())
         matrix = json.loads(outputs["build_matrix"])["include"]
+        self.assertEqual(len(matrix), original_count)
+        self.assertEqual(int(outputs["expected_artifact_count"]), original_count)
+        for sdk in self.manifest["sdks"]:
+            self.assertEqual(outputs["sdk_summary"].count(sdk["version"]), 1)
         self.assertEqual(
             {(item["arch"], item["sdk"]) for item in matrix},
             {(arch, item["version"]) for arch in self.manifest["release_architectures"]

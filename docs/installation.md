@@ -10,10 +10,10 @@
 
 在路由器上查看 `/etc/openwrt_release` 中的 `DISTRIB_RELEASE` 和 `DISTRIB_ARCH`。下载时使用完整的软件包架构名，例如 `aarch64_cortex-a53`。
 
-| 固件 | 查询架构 | 本项目的签名软件源 |
+| 固件 | 查询架构 | 签名软件源目录 |
 | --- | --- | --- |
-| OpenWrt 24.10 | `opkg print-architecture` | 24.10.8 |
-| OpenWrt 25.12 | `apk --print-arch` | 25.12 系列 |
+| OpenWrt 24.10 系列 | `opkg print-architecture` | `feeds/24.10.8/` |
+| OpenWrt 25.12 系列 | `apk --print-arch` | `feeds/25.12.5/` |
 | Snapshot | `apk --print-arch` | 仅提供 Release 安装包 |
 
 构建目标涵盖 ARM、AArch64、MIPS、MIPSel 和 x86_64。可用架构以[发布页](https://github.com/zzwtsy/luci-app-easytier/releases)中的文件为准。其他固件版本请先确认有匹配的安装包。
@@ -37,7 +37,7 @@
 
 如需精简版，只将最后一行中的独立包名 `easytier` 换成 `easytier-noweb`。
 
-### OpenWrt 24.10.8
+### OpenWrt 24.10 系列
 
 ```sh
 . /etc/openwrt_release
@@ -57,16 +57,16 @@ opkg install easytier luci-app-easytier luci-i18n-easytier-zh-cn
 FEED_BASE=https://zzwtsy.github.io/luci-app-easytier
 ARCH="$DISTRIB_ARCH"
 wget -O /etc/apk/keys/easytier-apk.pem "$FEED_BASE/keys/easytier-apk.pem"
-echo "$FEED_BASE/feeds/25.12/$ARCH/packages_ci/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
+echo "$FEED_BASE/feeds/25.12.5/$ARCH/packages_ci/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
 apk update
 apk add easytier luci-app-easytier luci-i18n-easytier-zh-cn
 ```
 
-已有的 `feeds/25.12.5/` 地址仍可用，无需重复添加。它和 `feeds/25.12/` 提供同一批当前软件包。软件源只保留当前版本，旧版请从 Releases 下载。
+软件源沿用首次发布时的目录名。即使构建 SDK 已更新，仍使用上面的固定地址，无需按设备的补丁号替换目录名。软件源只保留当前版本，旧版请从 Releases 下载。
 
 ## 本地安装包
 
-1. 从[项目发布页](https://github.com/zzwtsy/luci-app-easytier/releases)下载 `EasyTier-<标签>-<架构>-<SDK>.zip` 和同一版本的 `SHA256SUMS`。ZIP 文件名使用具体的 SDK 版本，例如 `24.10.8`、`25.12.5` 或 `SNAPSHOT`。
+1. 从[项目发布页](https://github.com/zzwtsy/luci-app-easytier/releases)下载 `EasyTier-<标签>-<架构>-<SDK>.zip` 和同一版本的 `SHA256SUMS`。按架构和固件系列选包，每个系列只提供一个 SDK 构建。例如，25.12 系列选择以 `-25.12.<补丁号>.zip` 结尾的文件。Snapshot 选择 `-SNAPSHOT.zip`。
 2. 在下载目录运行 `sha256sum EasyTier-*.zip`，逐个与 `SHA256SUMS` 中同名文件的摘要比对。只有校验一致才解压。
 3. 打开 ZIP 中的 `README_PACKAGE.md`，选择标准版、精简版或仅安装 LuCI 对应的命令。将该命令列出的文件上传到路由器的 `/tmp/`，在路由器上执行命令。无需中文翻译时可去掉翻译包参数。
 4. 若只安装了 LuCI，在 **VPN → EasyTier → 概览 → 程序管理** [上传匹配架构的程序](usage.md#上传自定义程序)。请同时安装 Core 和 CLI，节点查询需要 CLI。插件不会在开机时自动下载程序。

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (optional v prefix; leave empty to build only)'
+        description: 'LuCI release tag (optional v prefix). Leave blank for SDK checks or build-only runs.'
         required: false
         default: ''
         type: string
@@ -60,6 +60,7 @@ jobs:
       sign: ${{ steps.selection.outputs.sign }}
       build_matrix: ${{ steps.selection.outputs.build_matrix }}
       expected_artifact_count: ${{ steps.selection.outputs.expected_artifact_count }}
+      sdk_summary: ${{ steps.selection.outputs.sdk_summary }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -163,9 +164,10 @@ jobs:
           tag_name: ${{ needs.validate.outputs.release_tag }}
           target_commitish: ${{ github.sha }}
           body: |
-            - OpenWrt 24.10 packages use .ipk and opkg.
-            - OpenWrt 25.12 and Snapshot packages use .apk and apk.
-            - Each architecture/SDK ZIP includes the matching installation guide.
+            OpenWrt builds · ${{ needs.validate.outputs.sdk_summary }}
+
+            - Choose your architecture and OpenWrt series. The ZIP suffix identifies the SDK used to build it.
+            - Each ZIP includes installation commands for opkg (IPK) or apk (APK).
             - Verify downloads with sha256sum -c SHA256SUMS.
             ${{ inputs.text }}
           files: |

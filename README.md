@@ -48,7 +48,7 @@
 | 25.12 及更新版本 | APK | `apk --print-arch` |
 | Snapshot | APK | `apk --print-arch` |
 
-希望通过包管理器更新？24.10.8 和 25.12 系列可改用[签名软件源](docs/installation.md#签名软件源)。Snapshot 仅提供下载包。
+24.10 和 25.12 系列可通过[签名软件源](docs/installation.md#签名软件源)更新。每个系列只选用一个 SDK 构建，ZIP 文件名末尾标明实际 SDK 版本。Snapshot 仅提供下载包。
 
 ### 2. 安装 Core 和 LuCI
 

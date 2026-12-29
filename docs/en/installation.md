@@ -10,10 +10,10 @@
 
 On your router, look up `DISTRIB_RELEASE` and `DISTRIB_ARCH` in `/etc/openwrt_release`. Match the full package architecture, such as `aarch64_cortex-a53`, when choosing a download.
 
-| Firmware | Check architecture | Signed feed availability |
+| Firmware | Check architecture | Signed feed directory |
 | --- | --- | --- |
-| OpenWrt 24.10 | `opkg print-architecture` | 24.10.8 |
-| OpenWrt 25.12 | `apk --print-arch` | 25.12 series |
+| OpenWrt 24.10 series | `opkg print-architecture` | `feeds/24.10.8/` |
+| OpenWrt 25.12 series | `apk --print-arch` | `feeds/25.12.5/` |
 | Snapshot | `apk --print-arch` | Releases only |
 
 Build targets include ARM, AArch64, MIPS, MIPSel and x86_64. Check the [release assets](https://github.com/zzwtsy/luci-app-easytier/releases) for your exact architecture. For other firmware versions, check for a matching archive first.
@@ -37,7 +37,7 @@ For a new installation, run one of the following blocks on your router. It impor
 
 For the smaller package, replace the standalone `easytier` package name on the last line with `easytier-noweb`. You can omit the translation package.
 
-### OpenWrt 24.10.8
+### OpenWrt 24.10 series
 
 ```sh
 . /etc/openwrt_release
@@ -57,16 +57,16 @@ opkg install easytier luci-app-easytier luci-i18n-easytier-zh-cn
 FEED_BASE=https://zzwtsy.github.io/luci-app-easytier
 ARCH="$DISTRIB_ARCH"
 wget -O /etc/apk/keys/easytier-apk.pem "$FEED_BASE/keys/easytier-apk.pem"
-echo "$FEED_BASE/feeds/25.12/$ARCH/packages_ci/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
+echo "$FEED_BASE/feeds/25.12.5/$ARCH/packages_ci/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
 apk update
 apk add easytier luci-app-easytier luci-i18n-easytier-zh-cn
 ```
 
-If you already use `feeds/25.12.5/`, keep that entry. It serves the same current packages as `feeds/25.12/`. Feeds keep only the current version. Use Releases for older versions.
+Feed URLs keep their original directory names across SDK updates. Use the exact paths above even when your firmware has a different patch number. Feeds keep only the current version. Use Releases for older versions.
 
 ## Local packages
 
-1. Download `EasyTier-<tag>-<architecture>-<SDK>.zip` and `SHA256SUMS` from the same [project release](https://github.com/zzwtsy/luci-app-easytier/releases). Archive names use the exact SDK identifier, such as `24.10.8`, `25.12.5` or `SNAPSHOT`.
+1. Download `EasyTier-<tag>-<architecture>-<SDK>.zip` and `SHA256SUMS` from the same [project release](https://github.com/zzwtsy/luci-app-easytier/releases). Choose by architecture and firmware series. Each series uses one SDK. For example, on 25.12 choose the ZIP ending in `-25.12.<patch>.zip`. For Snapshot choose `-SNAPSHOT.zip`.
 2. Run `sha256sum EasyTier-*.zip` in your download directory. Compare each digest with the entry for that filename in `SHA256SUMS`. Extract the archive only if the digest matches.
 3. Open `README_PACKAGE.md` in the ZIP. Pick the command for the standard, no-web or LuCI-only installation. Upload the files it lists to `/tmp/` on the router and run the command there. Omit the translation package if you prefer.
 4. For a LuCI-only installation, [upload binaries for your architecture](usage.md#upload-custom-binaries) under **VPN → EasyTier → Overview → Program Management**. Include both Core and CLI so you can query peers. The plugin does not download binaries at boot.

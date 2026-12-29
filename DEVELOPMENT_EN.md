@@ -109,20 +109,24 @@ The watchdog checks four decimal IPv4 octets and skips leading zeros, masks and 
 
 `easytier/Makefile` and `easytier-noweb/Makefile` share `easytier/common.mk`. Packages use OpenWrt's download and checksum flow with the upstream asset name `easytier-linux-<arch>-v<version>.zip`.
 
-- `EASYTIER_VERSION` pins the upstream core binary; `LUCI_APP_VERSION` versions the LuCI package and repository release tag.
-- The default upstream core version, LuCI version, and per-architecture SHA256 hashes are centralized in `version.mk`.
+- `EASYTIER_VERSION` defaults to `EASYTIER_DEFAULT_VERSION` in `version.mk`.
 - A custom core version must set both `EASYTIER_VERSION` and `EASYTIER_HASH`; the build should fail when the checksum is missing.
 - Keep source verification enabled in release builds. Do not download binaries on the device or skip checksum verification.
 - Map ARM packages to the upstream ARM or ARMv7 asset using OpenWrt's `ARCH_PACKAGES` value.
 
 ## Maintenance and release workflows
 
+| Version | Setting | When to update |
+| --- | --- | --- |
+| LuCI app and repository release | `LUCI_APP_VERSION` in `version.mk` | Increment for a new package release. A backward-compatible app fix can ship as a patch release. |
+| EasyTier Core | `EASYTIER_DEFAULT_VERSION` in `version.mk` | Update with the SHA256 hashes for every architecture when changing the upstream binaries. |
+| OpenWrt SDK | `version` in `config/build-targets.json` | Replace the pinned SDK in place within a series. An SDK patch alone does not require an app release. |
+
 ### Updating EasyTier Core
 
 1. Choose a new EasyTier upstream release, check each asset architecture against `easytier/arch.mk`, and calculate the SHA256 for every mapped asset.
 2. Update `EASYTIER_DEFAULT_VERSION` and all `EASYTIER_HASH_*` values for that release in `version.mk`. Do not update only the architecture available on your own device.
-3. `EASYTIER_VERSION` and `LUCI_APP_VERSION` serve different purposes. A build-only check can change only the Core version. To publish packages containing the new Core, also increment `LUCI_APP_VERSION`, which versions the LuCI package and repository Release tag.
-4. Run `npm run check`, the architecture mapping checks, and `.github/scripts/check-arm-abi.sh`. For a release, manually run `build.yml` from the repository default branch, enter a tag matching `LUCI_APP_VERSION` (optional `v` prefix), and select `all`. PR smoke covers 8 representative architectures × 3 SDKs; a full release builds 22 architectures × 3 SDKs.
+3. Run `npm run check` and `.github/scripts/check-arm-abi.sh`. Keep the LuCI version for build-only checks. Increment `LUCI_APP_VERSION` when publishing packages with the new Core.
 
 ### Synchronizing EasyTier 2.7.0
 
@@ -134,15 +138,19 @@ The synchronized upstream LuCI commit is `9c51d3f8d2bfcefd039f2ff2354c6a7674293a
 - Keep synchronous TOML validation and `respawn 3600 5 5`. Diagnostics remain on demand, with serialized queries, hidden-page refresh suspension, and statistics/ACL translations. Copying preserves raw output.
 - Set `EASYTIER_TEST_CORE` and `EASYTIER_TEST_WEB` to official host binaries to check generated arguments during `npm run test:runtime`. The regular checks do not require these binaries. VPN Portal operation, Web database migration, and rollback still need device validation.
 
-### Adding an SDK or architecture
+### Maintaining OpenWrt SDKs and architectures
 
-Review `config/build-targets.json`, `easytier/arch.mk`, the manual architecture choices in `build.yml`, and SDK versions in both translations of the [installation guide](docs/en/installation.md) and the generated package guide. `npm run check` verifies that the target manifest and manual architecture choices agree. For a new architecture, also verify its upstream asset mapping and ABI.
+In `config/build-targets.json` (`schema_version` set to `2`), pin one SDK per stable `series`. For a patch update, change only the existing entry's `version`. The build matrix and ZIP names use the exact SDK version. Snapshot ships only as ZIPs.
 
-For stable SDKs, `version` pins the build baseline, `feed_path` independently selects the feed directory, and `feed_aliases` lists old directories to retain. The 25.12.5 SDK currently uses `feed_path: "25.12"` and `feed_aliases: ["25.12.5"]`; 24.10.8 keeps `feed_path: "24.10.8"` with no aliases. Build selection and Release archive names continue to use the exact SDK version. Snapshot publishes only Release archives, without a stable feed.
+To conserve GitHub Pages storage, publish one set of packages and signed indexes per series. Keep the published `feed_path` unchanged across SDK updates. The 24.10 series uses `24.10.8` and 25.12 uses `25.12.5`. Use the series number as the directory name for new series.
 
-When upgrading an SDK, retain the series directory and every published compatibility alias. Aliases mirror the series' current signed indexes and packages; they do not pin an old SDK permanently. Publish real files for compatibility directories on GitHub Pages rather than relying on symlinks. A series feed still requires compatibility validation across point releases: check userspace package architecture, ABI, and dependencies, then validate installation and operation on devices. Obtain `kmod-tun` from the official feed matching the device firmware.
+For an SDK patch alone, first run `build.yml` manually with an empty `tag`. Check the target architecture, ABI and dependencies, then test installation and operation on a device. Decide whether to publish based on the impact on users. Obtain `kmod-tun` from the official feed matching the device firmware.
+
+When adding a series or architecture, review both translations of the [installation guide](docs/en/installation.md) and the generated package guide. For a new architecture, also check the upstream asset mapping in `easytier/arch.mk` and the manual architecture choices in `build.yml`. `npm run check` verifies that these choices match the manifest.
 
 ### Build artifacts and publication
+
+To publish, run `build.yml` manually from the default branch, select `all` architectures and enter an unused tag matching `LUCI_APP_VERSION` with an optional `v` prefix. Leaving `tag` empty skips both release publication and feed deployment.
 
 Builds check IPK filenames against the target architecture. CI sets `CHECK_APK_ARCH=1` to inspect APK metadata with the SDK's `apk adbdump`, including PR and Snapshot builds. Both Core packages must match the target. LuCI packages may be architecture independent. Signed index verification also checks the records against `PACKAGE_ARCH`.
 

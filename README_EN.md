@@ -48,7 +48,7 @@ Check the package architecture on your router. Download a ZIP matching your arch
 | 25.12 and later | APK | `apk --print-arch` |
 | Snapshot | APK | `apk --print-arch` |
 
-Prefer updates through your package manager? Use the [signed feeds](docs/en/installation.md#signed-feeds) on 24.10.8 or the 25.12 series. Snapshot packages are only available from Releases.
+The 24.10 and 25.12 series have [signed feeds](docs/en/installation.md#signed-feeds). Each series uses one SDK, identified by the ZIP filename suffix. Snapshot packages are only available from Releases.
 
 ### 2. Install Core and LuCI
 
