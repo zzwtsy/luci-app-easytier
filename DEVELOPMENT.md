@@ -66,7 +66,7 @@ npm run check
 | `npm run test:luci` | `tests/luci/` | 视图、表单、节点、上传与交互 |
 | `npm run test:runtime` | `tests/runtime/` | Core、Web、服务启停、网络提交、Watchdog 和安装回滚 |
 | `npm run test:contracts` | `tests/contracts/` | LuCI 请求、实际 CLI 参数、管理操作与精确权限 |
-| `npm run test:packages` | `tests/packages/` | 架构映射与包摘要，Makefile 样本位于 `make/` |
+| `npm run test:packages` | `tests/packages/` | 架构映射、包摘要与互斥关系，Makefile 样本位于 `make/` |
 | `npm run test:tooling` | `tests/tooling/` | 检查入口、翻译、构建矩阵、软件源与发布工具 |
 
 `scripts/checks/` 负责静态与翻译检查，`scripts/build/` 负责目标清单和软件包识别，`scripts/release/` 负责发布条件、索引、归档和软件源。`.github/actions/` 复用主机检查及 SDK 构建步骤。`npm run check:abi` 单独下载并校验上游 ARM 资产，需安装 curl、sha256sum 和 readelf。
@@ -127,6 +127,7 @@ ZIP 默认直连 GitHub，也可通过 `https://gh-proxy.org/` 或[自定义加�
 - 自定义核心版本必须同时设置 `EASYTIER_VERSION` 和该资产的 `EASYTIER_HASH`；缺少摘要时构建应失败。
 - 发布构建使用固定的 SHA256 验证上游归档，并将程序直接打入软件包。设备上的在线更新不改变构建基线。
 - ARM 包架构通过 OpenWrt `ARCH_PACKAGES` 映射到上游 ARM 或 ARMv7 资产。
+- Kconfig 扫描时只由 `easytier-noweb` 声明冲突，避免循环依赖。实际打包时两个包双向互斥，IPK 使用 `Conflicts`，APK 使用 `!包名` 负依赖。运行 `npm run test:packages` 检查两种格式。
 
 ## 维护与发布流程
 

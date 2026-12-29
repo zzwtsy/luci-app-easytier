@@ -66,7 +66,7 @@ Place new tests under their group and use `*.test.mjs`, `*.test.sh` or `test_*.p
 | `npm run test:luci` | `tests/luci/` | Views, forms, peers, uploads and interactions |
 | `npm run test:runtime` | `tests/runtime/` | Core, Web, service lifecycle, network commits, watchdog and installation rollback |
 | `npm run test:contracts` | `tests/contracts/` | LuCI requests, CLI arguments, management actions and exact ACLs |
-| `npm run test:packages` | `tests/packages/` | Architecture mapping and checksums with Make fixtures in `make/` |
+| `npm run test:packages` | `tests/packages/` | Architecture mapping, checksums and package conflicts with Make fixtures in `make/` |
 | `npm run test:tooling` | `tests/tooling/` | Check runner, translations, build matrices, feeds and release tools |
 
 `scripts/checks/` handles static and translation checks. `scripts/build/` handles the target manifest and package selection. `scripts/release/` handles release validation, indexes, archives and feed assembly. Workflows share host checks and SDK build steps in `.github/actions/`. Run `npm run check:abi` separately with curl, sha256sum and readelf to download and check upstream ARM assets.
@@ -127,6 +127,7 @@ Online updates and manual uploads share an installation lock. The manual upload 
 - A custom core version must set both `EASYTIER_VERSION` and `EASYTIER_HASH`; the build should fail when the checksum is missing.
 - Release builds verify the upstream archive against a pinned SHA256 and bundle the binaries in the package. Online updates on the router leave the build version unchanged.
 - Map ARM packages to the upstream ARM or ARMv7 asset using OpenWrt's `ARCH_PACKAGES` value.
+- Only `easytier-noweb` declares a conflict during Kconfig scanning to avoid a dependency cycle. Both packages declare the conflict at build time using `Conflicts` for IPK and a negative dependency (`!package`) for APK. Run `npm run test:packages` to check both formats.
 
 ## Maintenance and release workflows
 

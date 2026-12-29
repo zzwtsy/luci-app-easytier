@@ -34,6 +34,12 @@ define Package/$(PKG_NAME)
 	CATEGORY:=Network
 	TITLE:=A simple, decentralized mesh VPN with WireGuard support.
 	DEPENDS:=@(TARGET_x86_64||arm||aarch64||mipsel||mips) +kmod-tun
+	# APK 用负依赖表示互斥。仅在打包时添加，避免将它当作 Kconfig 依赖。
+ifeq ($(DUMP),)
+ifeq ($(CONFIG_USE_APK),y)
+	DEPENDS+=!$(EASYTIER_CONFLICTS)
+endif
+endif
 	CONFLICTS:=$(EASYTIER_CONFLICTS)
 	URL:=https://github.com/EasyTier/EasyTier
 	MENU:=1
