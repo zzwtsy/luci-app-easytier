@@ -17,52 +17,55 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: htdocs/luci-static/resources/easytier/common.js:9
+#: htdocs/luci-static/resources/easytier/common.js:40
+#: htdocs/luci-static/resources/easytier/diagnostic.js:160
+#: htdocs/luci-static/resources/easytier/diagnostic.js:170
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:223
 msgid "EasyTier status request failed"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/common.js:14
-#: htdocs/luci-static/resources/easytier/common.js:28
+#: htdocs/luci-static/resources/easytier/common.js:30
+#: htdocs/luci-static/resources/easytier/common.js:33
+#: htdocs/luci-static/resources/easytier/diagnostic.js:135
 msgid "Invalid reply from EasyTier helper"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/common.js:31
+#: htdocs/luci-static/resources/easytier/common.js:51
 msgid "EasyTier operation failed"
 msgstr ""
 
-#: htdocs/luci-static/resources/easytier/common.js:40
+#: htdocs/luci-static/resources/easytier/common.js:58
+#: htdocs/luci-static/resources/easytier/common.js:61
 msgid "Service action failed"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/config.js:27
 #: htdocs/luci-static/resources/view/easytier/config.js:26
 msgid "EasyTier Settings"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/config.js:28
 #: htdocs/luci-static/resources/view/easytier/config.js:27
 msgid ""
 "Configure EasyTier Core startup, network settings, and firewall integration."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/config.js:34
 #: htdocs/luci-static/resources/view/easytier/config.js:33
 msgid "General Settings"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:34
-msgid "Listeners"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/config.js:35
-msgid "Forwarding and Proxy"
-msgstr ""
-
+#: htdocs/luci-static/resources/view/easytier/config.js:37
 #: htdocs/luci-static/resources/view/easytier/config.js:36
 msgid "Security"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/config.js:38
 #: htdocs/luci-static/resources/view/easytier/config.js:37
 msgid "Advanced Settings"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/config.js:39
 #: htdocs/luci-static/resources/view/easytier/config.js:38
 msgid "Network and Firewall"
 msgstr ""
@@ -71,6 +74,7 @@ msgstr ""
 msgid "Enable EasyTier Core"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/status.js:172
 #: htdocs/luci-static/resources/view/easytier/config.js:43
 msgid "Startup Method"
 msgstr ""
@@ -243,6 +247,7 @@ msgstr ""
 msgid "RPC Access Whitelist"
 msgstr ""
 
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:8
 #: htdocs/luci-static/resources/view/easytier/config.js:109
 msgid "Instance Name"
 msgstr ""
@@ -263,15 +268,12 @@ msgstr ""
 msgid "Number of Threads"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/status.js:196
 #: htdocs/luci-static/resources/view/easytier/config.js:115
-#: htdocs/luci-static/resources/view/easytier/status.js:79
 msgid "MTU"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:116
-msgid "VPN Portal URL"
-msgstr ""
-
+#: htdocs/luci-static/resources/easytier/diagnostic.js:68
 #: htdocs/luci-static/resources/view/easytier/config.js:117
 msgid "Compression Algorithm"
 msgstr ""
@@ -292,6 +294,10 @@ msgstr ""
 msgid "Disable IPv6"
 msgstr ""
 
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:11
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:12
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:13
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:14
 #: htdocs/luci-static/resources/view/easytier/config.js:120
 msgid "Latency First"
 msgstr ""
@@ -360,303 +366,283 @@ msgstr ""
 msgid "Interval Time (minutes)"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/config.js:189
 #: htdocs/luci-static/resources/view/easytier/config.js:143
 msgid "Access Control"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/config.js:190
 #: htdocs/luci-static/resources/view/easytier/config.js:144
 msgid "Allow traffic from EasyTier to LAN"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/config.js:191
 #: htdocs/luci-static/resources/view/easytier/config.js:145
 msgid "Allow traffic from EasyTier to WAN"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/config.js:192
 #: htdocs/luci-static/resources/view/easytier/config.js:146
 msgid "Allow traffic from LAN to EasyTier"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/config.js:193
 #: htdocs/luci-static/resources/view/easytier/config.js:147
 msgid "Allow traffic from WAN to EasyTier"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:11
+#: htdocs/luci-static/resources/easytier/diagnostic.js:9
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:77
 msgid "Peers"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:12
+#: htdocs/luci-static/resources/easytier/diagnostic.js:10
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:77
 msgid "Routes"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:13
+#: htdocs/luci-static/resources/easytier/diagnostic.js:14
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:65
+#: htdocs/luci-static/resources/view/easytier/status.js:40
 msgid "Node"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:14
+#: htdocs/luci-static/resources/easytier/diagnostic.js:15
 msgid "Connectors"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:15
+#: htdocs/luci-static/resources/easytier/diagnostic.js:16
 msgid "STUN"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:16
+#: htdocs/luci-static/resources/easytier/diagnostic.js:17
 msgid "Peer Center"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:17
+#: htdocs/luci-static/resources/easytier/diagnostic.js:21
 msgid "VPN Portal"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:18
+#: htdocs/luci-static/resources/easytier/diagnostic.js:22
 msgid "Proxy"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:19
+#: htdocs/luci-static/resources/easytier/diagnostic.js:26
 msgid "ACL Statistics"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:20
+#: htdocs/luci-static/resources/easytier/diagnostic.js:18
 msgid "Mapped Listeners"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:21
+#: htdocs/luci-static/resources/easytier/diagnostic.js:24
+#: htdocs/luci-static/resources/easytier/diagnostic.js:25
 msgid "Statistics"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:22
+#: htdocs/luci-static/resources/easytier/diagnostic.js:11
 msgid "Logs"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:85
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:84
 msgid "Auto Refresh: Off"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:86
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:85
 msgid "Auto Refresh: 5s"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:87
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:86
 msgid "Auto Refresh: 10s"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:88
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:87
 msgid "Auto Refresh: 30s"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:95
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:100
 msgid "Clear Temporary Log Files"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:113
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:134
 msgid "EasyTier Diagnostics"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:121
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:52
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:192
+#: htdocs/luci-static/resources/view/easytier/status.js:161
 msgid "Refresh"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:125
-msgid "Copy"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:129
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:142
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:47
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:193
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:195
+#: htdocs/luci-static/resources/view/easytier/status.js:288
 msgid "Loading…"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:147
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:217
+#: htdocs/luci-static/resources/view/easytier/status.js:300
 #, javascript-format
 msgid "Last updated: %s"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:158
+#: htdocs/luci-static/resources/easytier/diagnostic.js:163
 msgid "No EasyTier log entries are available."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:165
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:181
+#: htdocs/luci-static/resources/easytier/diagnostic.js:163
 msgid "No information available"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:191
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:244
 msgid "Copied to clipboard."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:194
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:247
 msgid "Unable to copy to clipboard."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:38
+#: htdocs/luci-static/resources/easytier/program.js:49
+#: htdocs/luci-static/resources/easytier/program.js:51
 msgid "Select an official EasyTier binary or release archive."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:42
-msgid "Restart EasyTier"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/status.js:46
+#: htdocs/luci-static/resources/view/easytier/status.js:168
 msgid "EasyTier Overview"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:49
+#: htdocs/luci-static/resources/easytier/program.js:173
+#: htdocs/luci-static/resources/view/easytier/status.js:171
 msgid "Service Status"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:52
+#: htdocs/luci-static/resources/view/easytier/status.js:113
+#: htdocs/luci-static/resources/view/easytier/status.js:174
 msgid "EasyTier Core"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:62
+#: htdocs/luci-static/resources/view/easytier/status.js:113
+#: htdocs/luci-static/resources/view/easytier/status.js:175
 msgid "EasyTier Web"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:75
+#: htdocs/luci-static/resources/view/easytier/status.js:194
 msgid "TUN Interface"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:77
+#: htdocs/luci-static/resources/view/easytier/status.js:196
 msgid "Interface"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:78
-msgid "Addresses"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/status.js:80
+#: htdocs/luci-static/resources/view/easytier/status.js:197
 msgid "Received Bytes"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:81
+#: htdocs/luci-static/resources/view/easytier/status.js:197
 msgid "Transmitted Bytes"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:85
+#: htdocs/luci-static/resources/easytier/program.js:75
 msgid "Program Management"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:86
+#: htdocs/luci-static/resources/easytier/program.js:76
 msgid ""
 "Binaries installed by the OpenWrt package manager should be updated through "
 "the package manager. Manual upload is provided for custom builds and custom "
 "installation paths."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:88
+#: htdocs/luci-static/resources/easytier/program.js:78
 msgid "Core Binary Path"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:89
+#: htdocs/luci-static/resources/easytier/program.js:79
 #: htdocs/luci-static/resources/view/easytier/web.js:41
 msgid "Web Binary Path"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:94
+#: htdocs/luci-static/resources/easytier/program.js:60
 msgid "Save Binary Paths"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:96
+#: htdocs/luci-static/resources/easytier/program.js:84
 msgid ""
 "Supported archive formats: ZIP, TAR, TAR.GZ, and TGZ. Supported binaries: "
 "easytier-core, easytier-cli, and easytier-web-embed."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:104
+#: htdocs/luci-static/resources/easytier/program.js:154
 msgid "Choose a file first."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:109
+#: htdocs/luci-static/resources/easytier/program.js:61
 msgid "Upload and Install"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:132
+#: htdocs/luci-static/resources/view/easytier/status.js:75
 msgid "Not installed"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:137
+#: htdocs/luci-static/resources/view/easytier/status.js:73
 msgid "Running"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:142
+#: htdocs/luci-static/resources/view/easytier/status.js:77
 msgid "Stopped"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:158
-msgid ""
-"The EasyTier Core program is not installed. Install it in the program "
-"management section below first."
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/status.js:164
+#: htdocs/luci-static/resources/view/easytier/status.js:103
 msgid "Go to Program Management"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:168
-msgid "EasyTier Core is enabled but not running."
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/status.js:170
+#: htdocs/luci-static/resources/easytier/common.js:100
+#: htdocs/luci-static/resources/view/easytier/status.js:107
 msgid "Open Diagnostics"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:181
+#: htdocs/luci-static/resources/view/easytier/status.js:159
 msgid "Stop"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:186
+#: htdocs/luci-static/resources/view/easytier/status.js:160
 msgid "Restart"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:192
+#: htdocs/luci-static/resources/view/easytier/status.js:158
 msgid "Start"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:206
-#, javascript-format
-msgid "Service action requested: %s"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/status.js:214
+#: htdocs/luci-static/resources/easytier/program.js:125
 msgid ""
 "Paths must be absolute and must not contain parent-directory components."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:220
+#: htdocs/luci-static/resources/easytier/program.js:136
 msgid "Binary paths saved."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:222
-#, javascript-format
-msgid "Unable to save binary paths: %s"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/status.js:229
+#: htdocs/luci-static/resources/easytier/program.js:156
 msgid "Unsupported file name."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:233
-msgid "File exceeds the 100 MiB upload limit."
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/status.js:236
+#: htdocs/luci-static/resources/easytier/program.js:160
 msgid "Uploading…"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:252
+#: htdocs/luci-static/resources/easytier/program.js:27
 msgid "Upload request failed."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:255
+#: htdocs/luci-static/resources/easytier/program.js:32
 msgid "Upload was rejected."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/status.js:259
+#: htdocs/luci-static/resources/easytier/program.js:167
 msgid "Validating and installing…"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/status.js:275
-#: htdocs/luci-static/resources/view/easytier/toml.js:87
-msgid "EasyTier service restarted."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/toml.js:39
@@ -665,18 +651,16 @@ msgid ""
 "Configuration File in the settings for it to take effect."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/status.js:111
 #: htdocs/luci-static/resources/view/easytier/toml.js:41
 msgid "Open Settings"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/toml.js:48
-msgid "Restart EasyTier Core"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/toml.js:52
 msgid "EasyTier Configuration File"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/toml.js:54
 #: htdocs/luci-static/resources/view/easytier/toml.js:55
 msgid ""
 "Edit /etc/easytier/config.toml. The Core startup method must be set to "
@@ -687,32 +671,34 @@ msgstr ""
 msgid "Save Configuration File"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/toml.js:65
 #: htdocs/luci-static/resources/view/easytier/toml.js:64
 msgid "Machine ID"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/toml.js:66
 #: htdocs/luci-static/resources/view/easytier/toml.js:65
 msgid ""
 "Used by the EasyTier Web configuration mode. Leave empty to generate an ID "
 "on service start."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/toml.js:72
 #: htdocs/luci-static/resources/view/easytier/toml.js:70
 msgid "Save Machine ID"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/toml.js:77
-msgid "Configuration file saved. Restart EasyTier Core to apply it."
-msgstr ""
-
+#: htdocs/luci-static/resources/view/easytier/toml.js:99
 #: htdocs/luci-static/resources/view/easytier/toml.js:96
 msgid "Machine ID may contain only letters, numbers, and hyphens."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/toml.js:105
 #: htdocs/luci-static/resources/view/easytier/toml.js:102
 msgid "Machine ID removed. A new ID will be generated when required."
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/toml.js:108
 #: htdocs/luci-static/resources/view/easytier/toml.js:105
 msgid "Machine ID saved."
 msgstr ""
@@ -725,14 +711,6 @@ msgstr ""
 msgid "Configure the self-hosted EasyTier Web Console service."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/web.js:36
-msgid "Web Service"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/web.js:37
-msgid "Service listening addresses, ports, and firewall access."
-msgstr ""
-
 #: htdocs/luci-static/resources/view/easytier/web.js:40
 msgid "Enable EasyTier Web"
 msgstr ""
@@ -741,6 +719,9 @@ msgstr ""
 msgid "Database Path"
 msgstr ""
 
+#: htdocs/luci-static/resources/easytier/diagnostic.js:73
+#: htdocs/luci-static/resources/easytier/diagnostic.js:83
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:6
 #: htdocs/luci-static/resources/view/easytier/web.js:43
 msgid "Protocol"
 msgstr ""
@@ -781,12 +762,6 @@ msgstr ""
 msgid "Delete Web Database"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/web.js:59
-msgid ""
-"This permanently deletes the Web Console database and its WAL files. "
-"Continue?"
-msgstr ""
-
 #: htdocs/luci-static/resources/view/easytier/web.js:67
 msgid "Allow Web Service Through WAN Firewall"
 msgstr ""
@@ -803,14 +778,12 @@ msgstr ""
 msgid "Allow Automatic User Creation"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/easytier/web.js:75
 #: htdocs/luci-static/resources/view/easytier/web.js:71
 msgid "Web Log Level"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/web.js:74
-msgid "OpenID Connect"
-msgstr ""
-
+#: htdocs/luci-static/resources/view/easytier/web.js:79
 #: htdocs/luci-static/resources/view/easytier/web.js:75
 msgid "External identity provider sign-in for the Web Console."
 msgstr ""
@@ -851,10 +824,7 @@ msgstr ""
 msgid "Disable PKCE"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/web.js:87
-msgid "Webhook and Internal Authentication"
-msgstr ""
-
+#: htdocs/luci-static/resources/view/easytier/web.js:92
 #: htdocs/luci-static/resources/view/easytier/web.js:88
 msgid "Event notifications and trusted access between services."
 msgstr ""
@@ -875,6 +845,7 @@ msgstr ""
 msgid "Internal Authentication Token"
 msgstr ""
 
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:8
 #: htdocs/luci-static/resources/view/easytier/web.js:96
 msgid "Instance ID"
 msgstr ""
@@ -885,10 +856,6 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:43
 msgid "Choose CLI arguments, TOML file, or Web Console configuration."
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/config.js:46
-msgid "Log level passed to EasyTier Core."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:49
@@ -907,22 +874,12 @@ msgstr ""
 msgid "Obtain the virtual address from EasyTier."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:59
-msgid "Leave empty for forwarding only."
-msgstr ""
-
 #: htdocs/luci-static/resources/view/easytier/config.js:60
 msgid "Optional address for dual-stack operation."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:61
 msgid "Initial peer addresses."
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/config.js:62
-msgid ""
-"Use a username for the official console or udp://host:port/username for a "
-"self-hosted console."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:63
@@ -935,10 +892,6 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:66
 msgid "Disable listeners when this node only connects to peers."
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/config.js:73
-msgid "Listening port used by the selected protocol."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:76
@@ -981,16 +934,8 @@ msgstr ""
 msgid "Distinguishes multiple EasyTier instances on this device."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:116
-msgid "Optional WireGuard VPN portal."
-msgstr ""
-
 #: htdocs/luci-static/resources/view/easytier/config.js:126
 msgid "Each list entry is passed as one argument."
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/config.js:135
-msgid "Restart EasyTier Core when every configured IPv4 target is unreachable."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:137
@@ -1012,55 +957,46 @@ msgstr ""
 msgid "Defaults to 0.0.0.0."
 msgstr ""
 
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
+#: htdocs/luci-static/resources/view/easytier/status.js:229
 msgid "CLI Arguments"
 msgstr ""
 
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
+#: htdocs/luci-static/resources/view/easytier/status.js:230
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:47
 msgid "Configuration File"
 msgstr ""
 
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
+#: htdocs/luci-static/resources/view/easytier/status.js:231
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:58
 msgid "Web Console"
 msgstr ""
 
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
-msgid "Listen"
-msgstr ""
-
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
-msgid "Do Not Listen"
-msgstr ""
-
-#: luci-app-easytier/htdocs/luci-static/resources/view/easytier/config.js
-msgid "Default"
-msgstr ""
-
-#: luci-app-easytier/root/usr/share/luci/menu.d/luci-app-easytier.json
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:3
 msgid "EasyTier"
 msgstr ""
 
-#: luci-app-easytier/root/usr/share/luci/menu.d/luci-app-easytier.json
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:14
 msgid "Overview"
 msgstr ""
 
-#: luci-app-easytier/root/usr/share/luci/menu.d/luci-app-easytier.json
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:25
 msgid "Settings"
 msgstr ""
 
-#: luci-app-easytier/root/usr/share/luci/menu.d/luci-app-easytier.json
+#: root/usr/share/luci/menu.d/luci-app-easytier.json:36
 msgid "Diagnostics"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js:130 htdocs/luci-static/resources/view/easytier/config.js:138
+#: htdocs/luci-static/resources/view/easytier/config.js:130
+#: htdocs/luci-static/resources/view/easytier/config.js:138
 msgid "A VPN portal private key is required."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:70
+#: htdocs/luci-static/resources/easytier/diagnostic.js:81
 msgid "Action"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:90
+#: htdocs/luci-static/resources/easytier/diagnostic.js:101
 msgid "Allow"
 msgstr ""
 
@@ -1068,7 +1004,7 @@ msgstr ""
 msgid "Allow this Web gateway to relay data traffic."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:93
+#: htdocs/luci-static/resources/easytier/diagnostic.js:104
 msgid "Any"
 msgstr ""
 
@@ -1076,15 +1012,15 @@ msgstr ""
 msgid "Base64 encoded 32-byte WireGuard private key. Passed through the process environment."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:79
+#: htdocs/luci-static/resources/easytier/diagnostic.js:90
 msgid "Burst Limit"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:81
+#: htdocs/luci-static/resources/easytier/diagnostic.js:92
 msgid "Bytes"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:85
+#: htdocs/luci-static/resources/easytier/diagnostic.js:96
 msgid "Created"
 msgstr ""
 
@@ -1100,28 +1036,24 @@ msgstr ""
 msgid "DNS zone used by Magic DNS. The default is et.net."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:99
+#: htdocs/luci-static/resources/easytier/diagnostic.js:110
 msgid "Default / None"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:83
+#: htdocs/luci-static/resources/easytier/diagnostic.js:94
 msgid "Destination Address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:59
+#: htdocs/luci-static/resources/easytier/diagnostic.js:70
 msgid "Destination IP"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:76
+#: htdocs/luci-static/resources/easytier/diagnostic.js:87
 msgid "Destination IPs"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:58
+#: htdocs/luci-static/resources/easytier/diagnostic.js:69
 msgid "Direction"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/config.js
-msgid "Disable Relay QUIC"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:164
@@ -1132,7 +1064,7 @@ msgstr ""
 msgid "Disable automatic UPnP and NAT-PMP listener port mapping. Requires EasyTier 2.7.0."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:91
+#: htdocs/luci-static/resources/easytier/diagnostic.js:102
 msgid "Drop (no response)"
 msgstr ""
 
@@ -1140,11 +1072,8 @@ msgstr ""
 msgid "EasyTier 2.7.0 requires wg://IP:PORT, a non-empty network secret, a portal private key and named clients. Migrate old CIDR URLs and export new client configurations."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js
-msgid "Enable Foreign Network QUIC Relay"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:71
+#: htdocs/luci-static/resources/easytier/diagnostic.js:82
+#: htdocs/luci-static/resources/view/easytier/status.js:86
 msgid "Enabled"
 msgstr ""
 
@@ -1152,15 +1081,15 @@ msgstr ""
 msgid "Enter a base64 encoded 32-byte WireGuard private key."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:61
+#: htdocs/luci-static/resources/easytier/diagnostic.js:72
 msgid "Error Type"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:96
+#: htdocs/luci-static/resources/easytier/diagnostic.js:107
 msgid "Established"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:63
+#: htdocs/luci-static/resources/easytier/diagnostic.js:74
 msgid "From Instance ID"
 msgstr ""
 
@@ -1184,16 +1113,12 @@ msgstr ""
 msgid "Instance Receive Rate Limit"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:98
+#: htdocs/luci-static/resources/easytier/diagnostic.js:109
 msgid "Invalid"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:86
+#: htdocs/luci-static/resources/easytier/diagnostic.js:97
 msgid "Last Seen"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/config.js
-msgid "Lazy P2P"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:165
@@ -1204,7 +1129,7 @@ msgstr ""
 msgid "Magic DNS Zone"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:60
+#: htdocs/luci-static/resources/easytier/diagnostic.js:71
 msgid "Mapped Destination IP"
 msgstr ""
 
@@ -1216,19 +1141,15 @@ msgstr ""
 msgid "Minimum heartbeat response delay. The default is 3500 ms."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:68
+#: htdocs/luci-static/resources/easytier/diagnostic.js:79
 msgid "Name"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/config.js
-msgid "Need P2P"
-msgstr ""
-
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:95
+#: htdocs/luci-static/resources/easytier/diagnostic.js:106
 msgid "New"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:92
+#: htdocs/luci-static/resources/easytier/diagnostic.js:103
 msgid "Noop"
 msgstr ""
 
@@ -1236,11 +1157,11 @@ msgstr ""
 msgid "One named WireGuard client per entry: NAME=IPv4/PREFIX, for example client1=10.14.14.1/24. Requires EasyTier 2.7.0."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:80
+#: htdocs/luci-static/resources/easytier/diagnostic.js:91
 msgid "Packets"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:46
+#: htdocs/luci-static/resources/easytier/diagnostic.js:57
 msgid "Peer RPC Errors"
 msgstr ""
 
@@ -1248,19 +1169,19 @@ msgstr ""
 msgid "Peer URL used by this Web instance as a gateway. Its scheme must match the service protocol. Requires central network mode without a webhook."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:73
+#: htdocs/luci-static/resources/easytier/diagnostic.js:84
 msgid "Ports"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:69
+#: htdocs/luci-static/resources/easytier/diagnostic.js:80
 msgid "Priority"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:78
+#: htdocs/luci-static/resources/easytier/diagnostic.js:89
 msgid "Rate Limit"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:97
+#: htdocs/luci-static/resources/easytier/diagnostic.js:108
 msgid "Related"
 msgstr ""
 
@@ -1276,27 +1197,27 @@ msgstr ""
 msgid "Socket Mark"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:82
+#: htdocs/luci-static/resources/easytier/diagnostic.js:93
 msgid "Source Address"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:75
+#: htdocs/luci-static/resources/easytier/diagnostic.js:86
 msgid "Source IPs"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:74
+#: htdocs/luci-static/resources/easytier/diagnostic.js:85
 msgid "Source Ports"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:84
+#: htdocs/luci-static/resources/easytier/diagnostic.js:95
 msgid "State"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:77
+#: htdocs/luci-static/resources/easytier/diagnostic.js:88
 msgid "Stateful"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:47
+#: htdocs/luci-static/resources/easytier/diagnostic.js:58
 msgid "TCP Proxy Connect"
 msgstr ""
 
@@ -1304,107 +1225,107 @@ msgstr ""
 msgid "Time before a silent client is marked offline. The default is 15000 ms."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:64
+#: htdocs/luci-static/resources/easytier/diagnostic.js:75
 msgid "To Instance ID"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:42
+#: htdocs/luci-static/resources/easytier/diagnostic.js:53
 msgid "Traffic Bytes Foreign Forward Forwarded"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:40
+#: htdocs/luci-static/resources/easytier/diagnostic.js:51
 msgid "Traffic Bytes Foreign Forward RX"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:41
+#: htdocs/luci-static/resources/easytier/diagnostic.js:52
 msgid "Traffic Bytes Foreign Forward TX"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:36
+#: htdocs/luci-static/resources/easytier/diagnostic.js:47
 msgid "Traffic Bytes RX By Instance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:37
+#: htdocs/luci-static/resources/easytier/diagnostic.js:48
 msgid "Traffic Bytes TX By Instance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:28
+#: htdocs/luci-static/resources/easytier/diagnostic.js:39
 msgid "Traffic Control Bytes Forwarded"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:26
+#: htdocs/luci-static/resources/easytier/diagnostic.js:37
 msgid "Traffic Control Bytes RX"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:29
+#: htdocs/luci-static/resources/easytier/diagnostic.js:40
 msgid "Traffic Control Bytes RX By Instance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:27
+#: htdocs/luci-static/resources/easytier/diagnostic.js:38
 msgid "Traffic Control Bytes TX"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:30
+#: htdocs/luci-static/resources/easytier/diagnostic.js:41
 msgid "Traffic Control Bytes TX By Instance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:33
+#: htdocs/luci-static/resources/easytier/diagnostic.js:44
 msgid "Traffic Control Packets Forwarded"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:31
+#: htdocs/luci-static/resources/easytier/diagnostic.js:42
 msgid "Traffic Control Packets RX"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:34
+#: htdocs/luci-static/resources/easytier/diagnostic.js:45
 msgid "Traffic Control Packets RX By Instance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:32
+#: htdocs/luci-static/resources/easytier/diagnostic.js:43
 msgid "Traffic Control Packets TX"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:35
+#: htdocs/luci-static/resources/easytier/diagnostic.js:46
 msgid "Traffic Control Packets TX By Instance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:45
+#: htdocs/luci-static/resources/easytier/diagnostic.js:56
 msgid "Traffic Packets Foreign Forward Forwarded"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:43
+#: htdocs/luci-static/resources/easytier/diagnostic.js:54
 msgid "Traffic Packets Foreign Forward RX"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:44
+#: htdocs/luci-static/resources/easytier/diagnostic.js:55
 msgid "Traffic Packets Foreign Forward TX"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:38
+#: htdocs/luci-static/resources/easytier/diagnostic.js:49
 msgid "Traffic Packets RX By Instance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:39
+#: htdocs/luci-static/resources/easytier/diagnostic.js:50
 msgid "Traffic Packets TX By Instance"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:48
+#: htdocs/luci-static/resources/easytier/diagnostic.js:59
 msgid "UDP Broadcast Relay Packets Captured"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:50
+#: htdocs/luci-static/resources/easytier/diagnostic.js:61
 msgid "UDP Broadcast Relay Packets Forward Failed"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:49
+#: htdocs/luci-static/resources/easytier/diagnostic.js:60
 msgid "UDP Broadcast Relay Packets Forwarded"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:51
+#: htdocs/luci-static/resources/easytier/diagnostic.js:62
 msgid "UDP Broadcast Relay Packets Ignored"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:94
+#: htdocs/luci-static/resources/easytier/diagnostic.js:105
 msgid "Unspecified"
 msgstr ""
 
@@ -1420,23 +1341,23 @@ msgstr ""
 msgid "Use wg://IP:PORT without a client CIDR path."
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:52
+#: htdocs/luci-static/resources/easytier/diagnostic.js:63
 msgid "VPN Portal Client"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:53
+#: htdocs/luci-static/resources/easytier/diagnostic.js:64
 msgid "VPN Portal Client Bytes RX"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:54
+#: htdocs/luci-static/resources/easytier/diagnostic.js:65
 msgid "VPN Portal Client Bytes TX"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:55
+#: htdocs/luci-static/resources/easytier/diagnostic.js:66
 msgid "VPN Portal Client Packets RX"
 msgstr ""
 
-#: htdocs/luci-static/resources/view/easytier/diagnostics.js:56
+#: htdocs/luci-static/resources/easytier/diagnostic.js:67
 msgid "VPN Portal Client Packets TX"
 msgstr ""
 
@@ -1450,4 +1371,501 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/easytier/config.js:132
 msgid "VPN Portal Private Key"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/program.js:112
+msgid "Active installation paths"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/common.js:93
+msgid "All enabled EasyTier components are running."
+msgstr ""
+
+#: root/usr/share/easytier/manage-upload.sh:234
+msgid "Archive is invalid or contains no valid EasyTier binary"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/program.js:137
+msgid "Binary paths saved. Apply the pending LuCI changes to use them."
+msgstr ""
+
+#: root/usr/share/easytier/manage-upload.sh:230
+msgid "Binary validation or staging failed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:92
+msgid "Check the configured binary path."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/program.js:158
+msgid "Choose a non-empty file of at most 100 MiB."
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:66
+msgid "Database file does not exist"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:78
+msgid "Database files removed"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:58
+msgid "Database parent directory is outside the allowed locations"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:76
+msgid "Database path changed during reset"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:51
+msgid "Database path must be inside /etc/easytier or /var/lib/easytier"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:67
+msgid "Database path must not be a symlink"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:62
+msgid "Database path must not traverse a symlinked directory"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:65
+msgid "Database path must not use a symlinked directory"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:77
+#: htdocs/luci-static/resources/view/easytier/status.js:86
+msgid "Disabled"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:140
+#: htdocs/luci-static/resources/view/easytier/status.js:245
+msgid "EasyTier Core is not running"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/common.js:93
+msgid "EasyTier has stopped."
+msgstr ""
+
+#: root/usr/share/easytier/manage-upload.sh:238
+msgid "EasyTier program installed. Restart the service to apply the change."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/program.js:172
+msgid "Installation complete. Start or restart EasyTier to use the new programs."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/program.js:178
+msgid "Installation cancelled. The next upload will replace /tmp/easytier-upload."
+msgstr ""
+
+#: root/usr/share/easytier/manage-upload.sh:231
+msgid "Installation failed; previous files were restored"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:71
+msgid "Invalid Web binary path"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:53
+msgid "Invalid database path"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:34
+msgid "Legacy EasyTier log files cleared"
+msgstr ""
+
+#: root/usr/share/easytier/manage-upload.sh:23
+msgid "No uploaded file was found"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/program.js:100
+#: htdocs/luci-static/resources/easytier/program.js:146
+msgid "Save and apply the binary paths or discard the changes before uploading."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:249
+msgid "Service actions affect Core and Web together. Only enabled components are started."
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:74
+msgid "Stop EasyTier Web before resetting its database"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/common.js:99
+msgid "The service request was sent, but the expected state could not be confirmed."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:141
+msgid "The timeout utility is unavailable"
+msgstr ""
+
+#: root/usr/share/easytier/manage-upload.sh:227
+msgid "Unable to create a temporary directory"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:30
+msgid "Unable to create a temporary log file"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:47
+msgid "Unable to read EasyTier configuration"
+msgstr ""
+
+#: root/usr/share/easytier/manage-upload.sh:25
+msgid "Unable to read the uploaded file size"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:77
+msgid "Unable to remove database files"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:32
+msgid "Unable to replace a legacy log file"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:31
+msgid "Unable to secure the temporary log file"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/program.js:99
+#: htdocs/luci-static/resources/view/easytier/status.js:245
+#: htdocs/luci-static/resources/view/easytier/status.js:250
+msgid "Unable to verify the active EasyTier settings."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:272
+msgid "Unavailable"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:71
+#: htdocs/luci-static/resources/view/easytier/status.js:232
+#: htdocs/luci-static/resources/view/easytier/status.js:271
+msgid "Unknown"
+msgstr ""
+
+#: root/usr/libexec/easytier/manage:90
+msgid "Unknown operation"
+msgstr ""
+
+#: root/usr/share/easytier/manage-upload.sh:236
+msgid "Unsupported upload file"
+msgstr ""
+
+#: root/usr/share/easytier/manage-upload.sh:26
+msgid "Uploaded file must be between 1 byte and 100 MiB"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:88
+msgid "Version unknown"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:142
+msgid "easytier-cli is not installed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:83
+msgid "Auto Refresh"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/view/easytier/status.js:40
+msgid "Connection"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:13
+msgid "Connectivity"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:57
+msgid "Copy Raw Output"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:64
+msgid "Default order"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:33
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+msgid "Details"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:75
+msgid "Diagnostic Source"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/peers.js:43
+msgid "Direct"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:13
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+msgid "Hops"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:67
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:68
+#: htdocs/luci-static/resources/view/easytier/status.js:40
+msgid "Latency"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:164
+#: htdocs/luci-static/resources/view/easytier/status.js:246
+msgid "Load Peers"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/peers.js:42
+msgid "Local"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:102
+msgid "Log Maintenance"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/program.js:83
+msgid "Manual Installation"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:90
+msgid "Memory"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:6
+msgid "NAT Type"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:179
+msgid "Network Status"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:12
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+msgid "Next Hop"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:9
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:11
+msgid "Next Hop IP"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:9
+msgid "Next Hop Latency (ms)"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:86
+msgid "No matching nodes."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:301
+msgid "No remote peers."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:6
+msgid "Node ID"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:103
+msgid "Only legacy temporary files are removed. System logs are kept."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:69
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:70
+msgid "Packet Loss"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:10
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:14
+msgid "Path Latency (ms)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:49
+#: htdocs/luci-static/resources/view/easytier/status.js:187
+msgid "Peer Connections"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+msgid "Proxy Subnets"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:8
+msgid "Quick Access"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:73
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:170
+msgid "Raw Output"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:7
+#: htdocs/luci-static/resources/view/easytier/status.js:183
+msgid "Received"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:310
+msgid "Refresh Peers"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/peers.js:44
+msgid "Relay"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:50
+#: htdocs/luci-static/resources/view/easytier/status.js:182
+msgid "Remote Peers"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:222
+msgid "Retry"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:60
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:61
+msgid "Search nodes"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:7
+#: htdocs/luci-static/resources/view/easytier/status.js:184
+msgid "Sent"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic.js:20
+msgid "Services"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:63
+msgid "Sort by"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:305
+msgid "Unable to load peers. Open Diagnostics to check the CLI output."
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:7
+msgid "Version"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:188
+msgid "View All Peers"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:79
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:80
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:66
+#: htdocs/luci-static/resources/view/easytier/status.js:40
+#: htdocs/luci-static/resources/view/easytier/status.js:181
+msgid "Virtual IP"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:65
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:66
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:67
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:69
+msgid "%s (ascending)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:68
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:70
+msgid "%s (descending)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/status.js:113
+msgid "%s · %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/diagnostic_table.js:33
+msgid "Details for %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/diagnostics.js:163
+msgid "Diagnostic query failed"
+msgstr ""
+
+#: root/usr/share/rpcd/acl.d/luci-app-easytier.json:3
+msgid "Manage EasyTier services and configuration"
+msgstr ""
+
+#: htdocs/luci-static/resources/easytier/program.js:50
+msgid "Upload progress"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:35
+#: htdocs/luci-static/resources/view/easytier/config.js:34
+msgid "Listeners"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:36
+#: htdocs/luci-static/resources/view/easytier/config.js:35
+msgid "Forwarding and Proxy"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:116
+msgid "VPN Portal URL"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/toml.js:90
+#: htdocs/luci-static/resources/view/easytier/toml.js:87
+msgid "EasyTier service restarted."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/toml.js:49
+#: htdocs/luci-static/resources/view/easytier/toml.js:48
+msgid "Restart EasyTier Core"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/toml.js:80
+#: htdocs/luci-static/resources/view/easytier/toml.js:77
+msgid "Configuration file saved. Restart EasyTier Core to apply it."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:36
+msgid "Web Service"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:37
+msgid "Service listening addresses, ports, and firewall access."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:59
+msgid ""
+"This permanently deletes the Web Console database and its WAL files. "
+"Continue?"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:78
+#: htdocs/luci-static/resources/view/easytier/web.js:74
+msgid "OpenID Connect"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/web.js:91
+#: htdocs/luci-static/resources/view/easytier/web.js:87
+msgid "Webhook and Internal Authentication"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:46
+msgid "Log level passed to EasyTier Core."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:59
+msgid "Leave empty for forwarding only."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:62
+msgid ""
+"Use a username for the official console or udp://host:port/username for a "
+"self-hosted console."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:73
+msgid "Listening port used by the selected protocol."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:116
+msgid "Optional WireGuard VPN portal."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/easytier/config.js:135
+msgid "Restart EasyTier Core when every configured IPv4 target is unreachable."
 msgstr ""

@@ -1,0 +1,154 @@
+/* 保留 LuCI 主题的字体、按钮、表单和状态色，只约束 EasyTier 内的布局。 */
+.et-overview .et-heading,
+.et-overview .et-actions,
+.et-overview .et-component,
+.et-overview .et-component-info,
+.et-diagnostics .et-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5rem 1rem;
+}
+
+.et-overview .et-heading {
+	justify-content: space-between;
+	margin-bottom: .75rem;
+}
+
+.et-overview .et-heading > *,
+.et-overview .et-actions > p {
+	margin: 0;
+}
+
+.et-overview .et-service {
+	display: grid;
+	grid-template-columns: minmax(8rem, 20%) 1fr;
+	align-items: center;
+	padding: .8rem 0;
+	border-top: 1px solid rgba(128,128,128,.25);
+	overflow-wrap: anywhere;
+}
+
+.et-overview .et-component > a {
+	margin-inline-start: auto;
+	overflow-wrap: anywhere;
+}
+
+.et-overview .et-actions {
+	margin-top: .75rem;
+	gap: .5rem;
+}
+
+.et-overview .et-metrics,
+.et-overview .et-paths {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem;
+	margin: 1rem 0;
+	overflow-wrap: anywhere;
+}
+
+.et-overview .et-metrics {
+	grid-template-columns: 2fr repeat(3, 1fr);
+	font-variant-numeric: tabular-nums;
+}
+
+.et-overview .et-metrics dt { font-weight: normal; }
+.et-overview .et-metrics dd {
+	margin: .4rem 0 0;
+	font-size: 1.15em;
+	font-weight: bold;
+}
+.et-overview .et-addresses { white-space: pre-line; overflow-wrap: anywhere; }
+.et-overview .et-paths input { display: block; width: 100%; box-sizing: border-box; margin-top: .4rem; }
+.et-overview .et-targets { overflow-wrap: anywhere; }
+.et-overview input[type="file"] { display: block; max-width: 100%; margin: 1rem 0; }
+.et-overview progress { width: 100%; }
+.et-overview [role="status"]:not(:empty) { margin-block: .6rem; }
+.et-overview .cbi-section { margin-block: 1rem; }
+.et-overview summary,
+.et-diagnostics summary { cursor: pointer; }
+.et-overview summary {
+	padding-block: .75rem;
+	font-size: 1.1em;
+	font-weight: bold;
+}
+
+.et-overview :focus-visible,
+.et-diagnostics :focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+.et-diagnostics .et-scroll:focus-visible,
+.et-diagnostics .et-scroll summary:focus-visible,
+.et-overview .et-scroll:focus-visible { outline-offset: -2px; }
+
+.et-diagnostics .cbi-button[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
+.et-diagnostics pre { white-space: pre-wrap; overflow: auto; max-height: 70vh; overflow-wrap: anywhere; }
+.et-diagnostics .et-toolbar { margin-bottom: .75rem; }
+.et-diagnostics .et-toolbar > * { max-width: 100%; }
+.et-diagnostics .et-toolbar input[type="search"] { box-sizing: border-box; }
+.et-diagnostics .et-scroll,
+.et-overview .et-scroll { max-width: 100%; overflow-x: auto; }
+.et-diagnostics .et-scroll table { min-width: 40rem; }
+.et-diagnostics .et-scroll table,
+.et-overview .et-scroll table { width: 100%; text-align: start; }
+.et-diagnostics .et-scroll td,
+.et-diagnostics .et-scroll th,
+.et-overview .et-scroll td,
+.et-overview .et-scroll th {
+	overflow-wrap: anywhere;
+	max-width: 18rem;
+	text-align: start;
+	padding: .5rem;
+	border-bottom: 1px solid rgba(128,128,128,.25);
+}
+
+@media (max-width: 700px) {
+	.et-overview .et-service { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+	.et-overview .et-component,
+	.et-overview .et-component-info { gap: .4rem .65rem; }
+	.et-overview .et-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.et-overview .et-paths { grid-template-columns: minmax(0, 1fr); }
+	.et-overview .et-scroll td,
+	.et-overview .et-scroll th { padding: .5rem .25rem; }
+	.et-diagnostics .cbi-button,
+	.et-overview .cbi-button { min-height: 40px; max-width: 100%; white-space: normal; }
+	.et-diagnostics .et-toolbar input[type="search"],
+	.et-diagnostics .et-toolbar select { min-height: 40px; }
+	.et-diagnostics .et-toolbar { gap: .5rem; }
+	.et-diagnostics .et-toolbar input[type="search"],
+	.et-diagnostics .et-toolbar select { width: 100%; }
+
+	/* 节点名和地址留在详情上方。原有表头仍可由读屏软件读取。 */
+	.et-diagnostics .et-scroll .et-peer-table,
+	.et-diagnostics .et-peer-table tbody { display: block; min-width: 0; }
+	.et-diagnostics .et-peer-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		clip-path: inset(50%);
+		overflow: hidden;
+	}
+	.et-diagnostics .et-peer-table tbody tr {
+		display: grid;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		padding: .5rem 0;
+		border-top: 1px solid rgba(128,128,128,.4);
+	}
+	.et-diagnostics .et-peer-table tbody td {
+		grid-column: span 2;
+		max-width: none;
+		padding: .35rem;
+		border: none;
+	}
+	.et-diagnostics .et-peer-table td:nth-child(-n+2) { grid-column: span 3; font-weight: bold; }
+	.et-diagnostics .et-peer-table td:last-child { grid-column: 1 / -1; padding-block: 0; }
+	.et-diagnostics .et-peer-table td:not(:last-child)::before {
+		content: attr(data-label);
+		display: block;
+		font-size: .9em;
+		font-weight: normal;
+	}
+	.et-diagnostics .et-peer-table summary { padding: .7rem 0; }
+}

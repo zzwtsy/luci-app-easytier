@@ -46,7 +46,7 @@ done
 
 mapfile -t js_files < <(rg --files luci-app-easytier/htdocs -g '*.js' | sort)
 for script in "${js_files[@]}"; do node --check "$script"; done
-node tests/diagnostics.mjs
+node --test tests/luci/*.test.mjs
 
 while IFS= read -r json_file; do
 	python3 -m json.tool "$json_file" >/dev/null
@@ -57,7 +57,6 @@ msgfmt --check-format -o /dev/null luci-app-easytier/po/templates/easytier.pot
 python3 scripts/check_translations.py
 
 python3 -m scripts.build.targets check
-python3 tests/check-rpc-contract.py
 python3 -m unittest discover -s tests/contracts -t .
 python3 -m unittest discover -s tests/tooling -t .
 python3 -m unittest tests/test_translations.py
