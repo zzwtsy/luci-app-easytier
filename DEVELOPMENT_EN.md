@@ -1,6 +1,6 @@
 # Development Guide
 
-English | [简体中文](DEVELOPMENT.md)
+[Project home](README_EN.md) · [简体中文](DEVELOPMENT.md)
 
 ## Target and structure
 
@@ -40,6 +40,7 @@ Use this table to identify related modules and regression checks. Paths to `test
 | Peers and diagnostics | `diagnostics.js`, `diagnostic.js`, `diagnostic_table.js`, `peers.js`, and the peer summary on the Overview page | `tests/luci/diagnostics.test.mjs`, `tests/luci/status.test.mjs` |
 | RPC query or management operation | The calling page, `common.js`, the action allowlist in `rpc` or `manage`, and the exact permissions in `root/usr/share/rpcd/acl.d/luci-app-easytier.json` | `npm run test:contracts` |
 | Package version, checksum, or build target | `version.mk`, `config/build-targets.json`, shared check scripts, and `.github/workflows/`. Avoid duplicating target lists in workflow code. | `python3 -m scripts.build.targets check`, `tests/packages/package-hashes.test.sh`, `tests/packages/arch-mapping.test.sh` |
+| Installation and rollback instructions | Both READMEs, matching guides in `docs/` and `docs/en/`, `.github/pages/index.html` and `.github/README_PACKAGE.md.in` | `python3 -m unittest tests.tooling.test_package_artifacts` |
 
 Page tests use `tests/lib/luci/loader.mjs` to load views and local dependencies. Service and firewall tests share the UCI mock in `tests/lib/shell/uci.sh`.
 
@@ -135,7 +136,7 @@ The synchronized upstream LuCI commit is `9c51d3f8d2bfcefd039f2ff2354c6a7674293a
 
 ### Adding an SDK or architecture
 
-Review `config/build-targets.json`, `easytier/arch.mk`, the manual architecture choices in `build.yml`, and SDK version references in the READMEs and generated package guide. `npm run check` verifies that the target manifest and manual architecture choices agree. For a new architecture, also verify its upstream asset mapping and ABI.
+Review `config/build-targets.json`, `easytier/arch.mk`, the manual architecture choices in `build.yml`, and SDK versions in both translations of the [installation guide](docs/en/installation.md) and the generated package guide. `npm run check` verifies that the target manifest and manual architecture choices agree. For a new architecture, also verify its upstream asset mapping and ABI.
 
 For stable SDKs, `version` pins the build baseline, `feed_path` independently selects the feed directory, and `feed_aliases` lists old directories to retain. The 25.12.5 SDK currently uses `feed_path: "25.12"` and `feed_aliases: ["25.12.5"]`; 24.10.8 keeps `feed_path: "24.10.8"` with no aliases. Build selection and Release archive names continue to use the exact SDK version. Snapshot publishes only Release archives, without a stable feed.
 

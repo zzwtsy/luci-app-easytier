@@ -1,6 +1,6 @@
 # 开发指南
 
-[English](DEVELOPMENT_EN.md) | 简体中文
+[项目首页](README.md) · [English](DEVELOPMENT_EN.md)
 
 ## 目标平台与结构
 
@@ -40,6 +40,7 @@ root/usr/share/easytier/
 | 节点与诊断 | `diagnostics.js`、`diagnostic.js`、`diagnostic_table.js`、`peers.js` 和概览中的节点摘要 | `tests/luci/diagnostics.test.mjs`、`tests/luci/status.test.mjs` |
 | RPC 查询或管理操作 | 调用页面、`common.js`、`rpc` 或 `manage` 的操作白名单、`root/usr/share/rpcd/acl.d/luci-app-easytier.json` 的精确权限 | `npm run test:contracts` |
 | 包版本、校验和或构建目标 | `version.mk`、`config/build-targets.json`、共享检查脚本及 `.github/workflows/`。避免在工作流中重复维护目标列表 | `python3 -m scripts.build.targets check`、`tests/packages/package-hashes.test.sh`、`tests/packages/arch-mapping.test.sh` |
+| 安装和回退说明 | 两份 README、`docs/` 和 `docs/en/` 下的对应指南、`.github/pages/index.html` 及 `.github/README_PACKAGE.md.in` | `python3 -m unittest tests.tooling.test_package_artifacts` |
 
 页面测试通过 `tests/lib/luci/loader.mjs` 加载视图和本地依赖。服务与防火墙测试共用 `tests/lib/shell/uci.sh` 模拟 UCI。
 
@@ -135,7 +136,7 @@ Watchdog 只探测四段十进制 IPv4 地址，忽略带前导零、掩码或�
 
 ### 扩展 SDK 或架构
 
-同步检查 `config/build-targets.json`、`easytier/arch.mk`、`build.yml` 的手动架构选项，以及 README 和发布包指南中的 SDK 版本说明。`npm run check` 会验证构建目标和手动架构选项一致；新架构还应核对上游资产映射及 ABI。
+同步检查 `config/build-targets.json`、`easytier/arch.mk`、`build.yml` 的手动架构选项，以及[安装指南](docs/installation.md)、英文版和发布包指南中的 SDK 版本说明。`npm run check` 会验证构建目标和手动架构选项一致。新架构还应核对上游资产映射及 ABI。
 
 稳定版 SDK 的 `version` 固定构建基线，`feed_path` 独立指定软件源目录，`feed_aliases` 列出需要保留的旧目录。当前 25.12.5 SDK 使用 `feed_path: "25.12"`、`feed_aliases: ["25.12.5"]`；24.10.8 保持 `feed_path: "24.10.8"` 且无别名。构建选择和 Release 归档名称继续使用具体 SDK 版本；Snapshot 仅发布 Release 归档，不生成稳定软件源。
 

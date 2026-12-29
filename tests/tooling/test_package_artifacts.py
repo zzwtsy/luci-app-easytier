@@ -42,22 +42,36 @@ class PackageArtifactsTests(unittest.TestCase):
                     self.assertEqual([s for s in command if s.startswith("/tmp/")],
                                      [f"/tmp/{files[name].name}" for name in expected])
 
-    def test_relative_output_from_outside_repo_and_readme_commands(self):
-        directory, files = self.packages(self.apk)
+    def test_relative_output_from_outside_repo(self):
+        directory, _ = self.packages(self.apk)
         sdk = self.apk["version"]
         env = dict(os.environ, PACKAGE_DIR=directory.name, SDK=sdk, BUILD_TARGET=f"x86_64-{sdk}",
                    REQUIRE_PACKAGE_INDEX="0", RELEASE_TAG="")
         subprocess.run([artifacts.ROOT / ".github/scripts/prepare-package-artifacts.sh"],
                        cwd=self.root, env=env, check=True, timeout=10)
         self.assertTrue((directory / "README_PACKAGE.md").is_file())
-        for readme in ("README.md", "README_EN.md"):
-            lines = (artifacts.ROOT / readme).read_text(encoding="utf-8").splitlines()
-            commands = [line for line in lines if line.startswith("apk add --allow-untrusted ")]
-            self.assertGreaterEqual(len(commands), 2)
-            for command in commands:
-                matches = [path for arg in command.split() if arg.endswith(".apk")
-                           for path in directory.glob(Path(arg).name)]
-                self.assertCountEqual(matches, [files["easytier"], files["luci-app-easytier"]])
+
+    def test_install_and_rollback_examples_select_standard_core_and_luci(self):
+        # Release ZIPs contain both core variants. A broad glob can install both.
+        guides = (
+            ("README.md", "/tmp/", "opkg install"),
+            ("README_EN.md", "/tmp/", "opkg install"),
+            ("docs/upgrade.md", "./", "opkg --force-downgrade install"),
+            ("docs/en/upgrade.md", "./", "opkg --force-downgrade install"),
+        )
+        for sdk in self.sdks:
+            directory, files = self.packages(sdk)
+            for guide, prefix, opkg in guides:
+                with self.subTest(guide=guide, sdk=sdk["version"]):
+                    command = opkg if sdk["package_format"] == "ipk" else "apk add --allow-untrusted"
+                    lines = (artifacts.ROOT / guide).read_text(encoding="utf-8").splitlines()
+                    examples = [line.removeprefix(command + " ") for line in lines if line.startswith(command + " ")]
+                    self.assertTrue(examples, f"Missing {command} example")
+                    for example in examples:
+                        args = example.split()
+                        self.assertEqual([prefix + Path(arg).name for arg in args], args)
+                        matches = [path for arg in args for path in directory.glob(Path(arg).name)]
+                        self.assertCountEqual(matches, [files["easytier"], files["luci-app-easytier"]])
 
     def test_noweb_alone_never_satisfies_standard_core(self):
         directory, files = self.packages(self.apk)
