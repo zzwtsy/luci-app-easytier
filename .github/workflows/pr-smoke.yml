@@ -15,16 +15,25 @@ jobs:
     name: Static and regression checks
     runs-on: ubuntu-latest
     outputs:
+      scope: ${{ steps.scope.outputs.scope }}
       priority_matrix: ${{ steps.priority.outputs.build_matrix }}
       remaining_matrix: ${{ steps.remaining.outputs.build_matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 1
+          # The merge base can be older than the latest push to this PR.
+          fetch-depth: 0
+          persist-credentials: false
       - name: Check the minimum supported Python version
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.10'
+      - id: scope
+        name: Select SDK coverage for the entire pull request
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -m scripts.build.targets pr-scope --base "$BASE_SHA" --head "$HEAD_SHA" --github-output "$GITHUB_OUTPUT"
       - uses: ./.github/actions/host-checks
       - id: priority
         name: Generate priority smoke matrix
@@ -38,6 +47,7 @@ jobs:
   build-smoke:
     name: Build smoke ${{ matrix.arch }}-${{ matrix.sdk }}
     needs: checks
+    if: needs.checks.outputs.scope != 'checks'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
@@ -53,9 +63,8 @@ jobs:
 
   build:
     name: Build ${{ matrix.arch }}-${{ matrix.sdk }}
-    needs:
-      - checks
-      - build-smoke
+    needs: checks
+    if: needs.checks.outputs.scope != 'checks' && needs.checks.outputs.scope != 'priority'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

@@ -169,7 +169,25 @@ EASYTIER_TEST_CORE="$bin/easytier-core" EASYTIER_TEST_WEB="$bin/easytier-web-emb
   EASYTIER_TEST_CLI="$bin/easytier-cli" npm run check
 ```
 
+### PR build coverage
+
+Every PR runs host checks and ARM ABI verification. `scripts.build.targets pr-scope` compares the entire PR against its merge base, including deleted paths and both sides of renames.
+
+| Changed files | SDK builds |
+| --- | --- |
+| Only the English and Chinese READMEs, development guides, `docs/` or `tests/` | Skip SDK builds |
+| Changes in the `htdocs/`, `root/` or `po/` subdirectories of `luci-app-easytier/`, optionally with the files listed above | Priority architecture x86_64 × 3 SDKs |
+| Other changes, an empty diff or an incomplete comparison | 8 representative architectures × 3 SDKs, with both groups eligible to run together |
+
+Manual builds and releases use a separate matrix. For a single-architecture check, select the architecture and leave `tag` blank. A full build covers 22 architectures × 3 SDKs.
+
 ### Maintaining OpenWrt SDKs and architectures
+
+`.github/scripts/configure-sdk.sh` clears the kernel module defaults in the temporary SDK so dependencies select the required modules, including `kmod-tun`. Both Core variants and LuCI build as modules and share build directories within a job. After an SDK upgrade, check the `Selected kernel modules` log entry, the Chinese translation and the embedded console on supported architectures.
+
+Stable SDK image layers are cached per version and architecture. Snapshot installs a fresh SDK on every run. The SDK uses `.sdk-dl` as a source mirror and verifies the file hashes. On a cache miss it tries the official OpenWrt CDN before its usual download sources. Signing keys are passed only at container runtime.
+
+Later pushes and reruns of the same PR can reuse compiled dependencies through the SDK's bundled `ccache`. Separate PRs do not share this cache. Each architecture and SDK pair has a 192 MB cache limit. The compiler is checked by content. See the end of the build log for the current run's cache hits. Manual builds and releases generate indexes and neither read nor write this compiler cache.
 
 In `config/build-targets.json` (`schema_version` set to `2`), pin one SDK per stable `series`. For a patch update, change only the existing entry's `version`. The build matrix and ZIP names use the exact SDK version. Snapshot ships only as ZIPs.
 
@@ -219,7 +237,7 @@ The `easytier` package can include the embedded Web Console; `easytier-noweb` om
 - `tests/runtime/firewall.test.sh` covers the default deny policy, router input, all forwarding directions, cleanup, idempotence, and legacy migration.
 - `tests/packages/arch-mapping.test.sh` checks ARM soft-float/hard-float and other supported asset mappings.
 - `.github/scripts/check-arm-abi.sh` downloads EasyTier ARM assets and checks their pinned SHA256 hashes and ELF ABI; CI runs it separately.
-- PR smoke runs static checks and 8 representative targets × 3 SDKs; the manual full build covers 22 targets × 3 SDKs.
+- Check the selected SDK targets against [PR build coverage](#pr-build-coverage).
 - Build the LuCI and core packages in an OpenWrt SDK; confirm target architecture and package format.
 - On a device, check service start/stop, UCI saves, independent interface/firewall toggles, TOML startup, upload validation, and Web database reset.
 - Test first installation, direct downloads, both proxy options, checksum failures, and replacement rollback on a router. Verify that the updater rejects redirects from a custom proxy. Confirm that Web and the running Core process stay untouched, then restart and check the new version and peer connections.

@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import copy
 import re
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from scripts.build import targets as build_targets
 
@@ -114,6 +118,63 @@ class BuildTargetTests(unittest.TestCase):
     def test_unknown_release_architecture_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "unsupported architecture"):
             build_targets.build_matrix(self.manifest, "release", "unknown")
+
+
+class PullRequestScopeTests(unittest.TestCase):
+    base = "a" * 40
+    head = "b" * 40
+
+    def scope_for_diff(self, output: bytes, status: int = 0, stderr: bytes = b"") -> str:
+        result = subprocess.CompletedProcess([], status, output, stderr)
+        with patch("subprocess.run", return_value=result):
+            return build_targets.pr_scope(self.base, self.head)
+
+    def test_known_paths_use_the_smallest_sufficient_matrix(self) -> None:
+        for paths, expected in (
+            (b"README.md\0README_EN.md\0DEVELOPMENT.md\0DEVELOPMENT_EN.md\0", "checks"),
+            (b"tests/runtime/service.test.sh\0docs/en/a\nb.md\0", "checks"),
+            (b"luci-app-easytier/htdocs/page.js\0tests/luci/page.test.mjs\0", "priority"),
+            (b"docs/usage.md\0luci-app-easytier/root/etc/init.d/easytier\0", "priority"),
+            (b"luci-app-easytier/po/zh_Hans/easytier.po\0", "priority"),
+        ):
+            with self.subTest(paths=paths):
+                self.assertEqual(self.scope_for_diff(paths), expected)
+
+    def test_any_unknown_or_build_path_requires_full_matrix(self) -> None:
+        for path in ("version.mk", "easytier/common.mk", "easytier-noweb/Makefile", "luci-app-easytier/Makefile",
+                     ".github/workflows/pr-smoke.yml", "config/build-targets.json", "scripts/build/targets.py",
+                     "docs-new/foo", "tests.mk", "luci-app-easytier/po.mk", "other.md"):
+            paths = f"luci-app-easytier/htdocs/page.js\0{path}\0README.md\0"
+            with self.subTest(path=path):
+                self.assertEqual(self.scope_for_diff(paths.encode()), "full")
+
+    def test_missing_or_ambiguous_diff_uses_full_matrix(self) -> None:
+        self.assertEqual(self.scope_for_diff(b""), "full")
+        self.assertEqual(self.scope_for_diff(b"README.md\0", status=1), "full")
+        self.assertEqual(self.scope_for_diff(b"README.md\0", stderr=b"warning"), "full")
+        self.assertEqual(self.scope_for_diff(b"docs/truncated"), "full")
+        self.assertEqual(self.scope_for_diff(b"tests/\xff\0"), "full")
+        for failure in (FileNotFoundError(), subprocess.TimeoutExpired("git", 30)):
+            with self.subTest(failure=failure), patch("subprocess.run", side_effect=failure):
+                self.assertEqual(build_targets.pr_scope(self.base, self.head), "full")
+
+    def test_invalid_revisions_do_not_reach_git(self) -> None:
+        with patch("subprocess.run") as run:
+            self.assertEqual(build_targets.pr_scope("--help", self.head), "full")
+            self.assertEqual(build_targets.pr_scope(self.base, "abc123"), "full")
+            run.assert_not_called()
+
+    def test_cli_compares_entire_pr_and_preserves_rename_source(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "github-output"
+            args = ["targets", "pr-scope", "--base", self.base, "--head", self.head, "--github-output", str(output)]
+            result = subprocess.CompletedProcess([], 0, b"docs/new.md\0easytier/Makefile\0", b"")
+            with patch("sys.argv", args), patch("subprocess.run", return_value=result) as run, patch("builtins.print"):
+                self.assertEqual(build_targets.main(), 0)
+            self.assertEqual(run.call_args.args[0], [
+                "git", "diff", "--no-renames", "-z", "--name-only", f"{self.base}...{self.head}", "--",
+            ])
+            self.assertEqual(output.read_text(encoding="utf-8"), "scope=full\n")
 
 
 if __name__ == "__main__":

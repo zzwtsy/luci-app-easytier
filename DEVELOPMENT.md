@@ -169,7 +169,25 @@ EASYTIER_TEST_CORE="$bin/easytier-core" EASYTIER_TEST_WEB="$bin/easytier-web-emb
   EASYTIER_TEST_CLI="$bin/easytier-cli" npm run check
 ```
 
+### PR 构建范围
+
+每个 PR 都运行主机检查和 ARM ABI 校验。`scripts.build.targets pr-scope` 从合并基点比较整个 PR，删除和重命名前的路径也参与判断。
+
+| 改动范围 | SDK 构建 |
+| --- | --- |
+| 只改中英文 README、开发指南、`docs/` 或 `tests/` | 跳过 |
+| 仅在上述范围和 `luci-app-easytier/` 下的 `htdocs/`、`root/`、`po/` 中改动，且涉及 LuCI | 优先架构 x86_64 × 3 个 SDK |
+| 其他改动、空差异或无法取得完整差异 | 8 个代表架构 × 3 个 SDK，两组同时调度 |
+
+手动构建和发布独立于 PR 分类。手动验证单个架构时，选择架构并留空 `tag`。完整构建覆盖 22 个架构 × 3 个 SDK。
+
 ### 维护 OpenWrt SDK 和架构
+
+`.github/scripts/configure-sdk.sh` 在临时 SDK 中取消内置的内核模块默认选择，交给依赖关系选中 `kmod-tun` 等必要模块。两个 Core 变体和 LuCI 都按模块选中，同一任务内保留共用的构建目录。升级 SDK 后检查日志中的 `Selected kernel modules`、中文翻译和支持 Web 的架构上的内嵌控制台。
+
+稳定版 SDK 按版本和架构缓存镜像层，Snapshot 每次重新安装 SDK。下载缓存 `.sdk-dl` 仅作为源文件镜像，SDK 校验摘要后才使用。缓存未命中时优先尝试 OpenWrt 官方 CDN，再按 SDK 原有顺序下载。签名密钥只在运行容器时传入。
+
+同一 PR 后续推送或重跑时，SDK 自带的 `ccache` 可以复用依赖编译结果。不同 PR 之间不共享这份缓存。每个架构和 SDK 组合的缓存上限为 192 MB，按编译器内容校验。构建日志末尾可查看本次命中统计。手动构建和发布都需要生成索引，不读取或写入这份编译缓存。
 
 `config/build-targets.json`（`schema_version` 为 `2`）中，每个稳定系列 `series` 只保留一个具体 SDK。升级补丁时只改该条目的 `version`，构建矩阵和 ZIP 文件名使用这个完整版本号。Snapshot 只发布 ZIP。
 
@@ -219,7 +237,7 @@ make package/feeds/easytier/luci-app-easytier/compile V=s
 - `tests/runtime/firewall.test.sh` 覆盖默认拒绝、本机访问开关、四种转发方向、总开关清理、幂等更新和旧配置迁移。
 - `tests/packages/arch-mapping.test.sh` 核对 ARM soft-float/hard-float 与其他受支持架构的上游资产映射。
 - `.github/scripts/check-arm-abi.sh` 会联网下载 EasyTier 上游 ARM 资产，验证固定 SHA256 和 ELF ABI；CI 单独运行。
-- PR smoke 运行静态检查和 8 个代表目标 × 3 个 SDK；手动完整构建覆盖 22 个目标 × 3 个 SDK。
+- 对照 [PR 构建范围](#pr-构建范围)核对选中的 SDK 目标。
 - 在 OpenWrt SDK 中分别构建 LuCI 包与核心包，确认目标架构和包格式。
 - 在设备上核对服务启动/停止、UCI 保存、自动接口/防火墙开关、TOML 启动、上传校验和 Web 数据库重置。
 - 在线更新需实测首次安装、直连和两种代理下载、拒绝自定义代理重定向、校验失败与安装回滚。核对 Web 和运行中的 Core 进程保持不变，重启后再验证新版本和节点连接。

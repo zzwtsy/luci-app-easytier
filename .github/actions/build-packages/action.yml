@@ -33,7 +33,21 @@ runs:
     - name: Prepare one SDK image for building and checking packages
       shell: bash
       working-directory: .github/actions/openwrt-sdk
-      run: git apply ../build-packages/use-bundled-sdk.patch
+      run: git apply --whitespace=error ../build-packages/use-bundled-sdk.patch
+    # The SDK treats this directory as a source mirror and verifies hashes
+    # even on cache hits. Keep it out of the Docker build context.
+    - name: Cache SDK source downloads
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: .sdk-dl
+        key: sdk-dl-v1-${{ inputs.sdk }}-${{ inputs.arch }}-${{ hashFiles('version.mk', 'easytier/*', 'easytier-noweb/Makefile', 'luci-app-easytier/Makefile') }}
+    # Indexed builds (including releases) never restore compiled objects.
+    - name: Cache compiler results for smoke builds
+      if: inputs.index != '1'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: .sdk-ccache
+        key: sdk-ccache-v1-${{ inputs.sdk }}-${{ inputs.arch }}-${{ hashFiles('.github/scripts/configure-sdk.sh', 'luci-app-easytier/Makefile') }}
     - name: Build packages with OpenWrt SDK
       uses: ./.github/actions/openwrt-sdk
       env:

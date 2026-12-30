@@ -7,6 +7,7 @@ import argparse
 import json
 import pathlib
 import re
+import subprocess
 import sys
 from collections.abc import Iterable
 from typing import Any
@@ -119,6 +120,36 @@ def validate_manifest(data: dict[str, Any], workflow: str | None = None) -> None
             )
 
 
+def pr_scope(base: str, head: str) -> str:
+    """Reduce the smoke matrix only for a complete PR diff of known paths."""
+    if not all(re.fullmatch(r"[0-9a-fA-F]{40}", sha) for sha in (base, head)):
+        return "full"
+
+    # Use the merge base and keep both sides of renames, including deletions.
+    try:
+        diff = subprocess.run(
+            ["git", "diff", "--no-renames", "-z", "--name-only", f"{base}...{head}", "--"],
+            cwd=ROOT, capture_output=True, timeout=30,
+        )
+        paths = diff.stdout.decode("utf-8")
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+        return "full"
+    if diff.returncode or diff.stderr or not paths.endswith("\0"):
+        return "full"
+
+    scope = "checks"
+    for path in paths[:-1].split("\0"):
+        if path in {"README.md", "README_EN.md", "DEVELOPMENT.md", "DEVELOPMENT_EN.md"}:
+            continue
+        if path.startswith(("docs/", "tests/")):
+            continue
+        if path.startswith(("luci-app-easytier/htdocs/", "luci-app-easytier/root/", "luci-app-easytier/po/")):
+            scope = "priority"
+        else:
+            return "full"
+    return scope
+
+
 def build_matrix(data: dict[str, Any], kind: str, selected: str = "all") -> list[dict[str, str | bool]]:
     sdks = data["sdks"]
     if kind == "release":
@@ -167,6 +198,11 @@ def main() -> int:
     check_parser.add_argument("--manifest", type=pathlib.Path, default=MANIFEST)
     check_parser.add_argument("--workflow", type=pathlib.Path, default=RELEASE_WORKFLOW)
 
+    scope_parser = subparsers.add_parser("pr-scope", help="select PR smoke coverage from changed paths")
+    scope_parser.add_argument("--base", required=True)
+    scope_parser.add_argument("--head", required=True)
+    scope_parser.add_argument("--github-output", type=pathlib.Path, required=True)
+
     matrix_parser = subparsers.add_parser("matrix", help="write a GitHub Actions build matrix")
     matrix_parser.add_argument("--kind", choices=("release", "pr-priority", "pr-remaining"), required=True)
     matrix_parser.add_argument("--selected", default="all")
@@ -178,6 +214,12 @@ def main() -> int:
 
     args = parser.parse_args()
     try:
+        if args.command == "pr-scope":
+            scope = pr_scope(args.base, args.head)
+            print(f"PR smoke scope: {scope}")
+            write_github_output(args.github_output, "scope", scope)
+            return 0
+
         data = load_manifest(getattr(args, "manifest", MANIFEST))
         workflow = getattr(args, "workflow", RELEASE_WORKFLOW)
         validate_manifest(data, workflow.read_text(encoding="utf-8") if args.command != "sdk-field" else None)

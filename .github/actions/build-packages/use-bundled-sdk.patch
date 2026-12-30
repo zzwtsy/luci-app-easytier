@@ -2,8 +2,7 @@
 +++ b/Dockerfile
 @@ -7,3 +7,10 @@
  ADD entrypoint.sh /
--
-+
+ 
 +# Release images already include the SDK (openwrt/gh-action-sdk#73).
 +# Install snapshots here so apk is still available after the build container exits.
 +RUN if [ "${RUN_SETUP:-0}" != 1 ] && [ -f setup.sh ]; then bash setup.sh; fi \
@@ -14,10 +13,60 @@
  ENTRYPOINT ["/entrypoint.sh"]
 --- a/action.yml
 +++ b/action.yml
-@@ -31,4 +31,4 @@
+@@ -30,6 +30,8 @@
+           CONTAINER
            ARCH
 -        cache-to: type=gha,mode=max,scope=${{ env.CONTAINER }}-${{ env.ARCH }}
 -        cache-from: type=gha,scope=${{ env.CONTAINER }}-${{ env.ARCH }}
 +        # The snapshot URL is stable even when the SDK contents change.
-+        no-cache: true
++        no-cache: ${{ endsWith(env.ARCH, '-SNAPSHOT') }}
++        cache-from: ${{ !endsWith(env.ARCH, '-SNAPSHOT') && format('type=gha,scope=sdk-{0}', env.ARCH) || '' }}
++        cache-to: ${{ !endsWith(env.ARCH, '-SNAPSHOT') && format('type=gha,scope=sdk-{0},mode=min,ignore-error=true', env.ARCH) || '' }}
          load: true
+ 
+--- a/entrypoint.sh
++++ b/entrypoint.sh
+@@ -66,6 +66,11 @@
+ endgroup
+ 
+-group "make defconfig"
+-make defconfig
++group "Install packages and configure SDK"
++mkdir -p /artifacts/.sdk-dl
++for FEED in $ALL_CUSTOM_FEEDS; do
++	./scripts/feeds install -p "$FEED" -f $PACKAGES
++done
++export CCACHE_MAXSIZE=192M CCACHE_COMPILERCHECK=content
++/feed/.github/scripts/configure-sdk.sh $PACKAGES
+ endgroup
+ 
+@@ -90,10 +95,4 @@
+ 	# compile specific packages with checks
+ 	for PKG in $PACKAGES; do
+-		for FEED in $ALL_CUSTOM_FEEDS; do
+-			group "feeds install -p $FEED -f $PKG"
+-			./scripts/feeds install -p "$FEED" -f "$PKG"
+-			endgroup
+-		done
+-
+ 		group "make package/$PKG/download"
+ 		make \
+@@ -184,5 +183,4 @@
+ 			BUILD_LOG="$BUILD_LOG" \
+ 			IGNORE_ERRORS="$IGNORE_ERRORS" \
+-			CONFIG_AUTOREMOVE=y \
+ 			V="$V" \
+ 			-j "$(nproc)" \
+@@ -203,4 +201,12 @@
+ fi
+ 
++# Restore downloads as a mirror, never as pre-verified files in dl/.
++if [ "$RET" = 0 ]; then
++	if grep -qx 'CONFIG_CCACHE=y' .config; then
++		CCACHE_DIR=/artifacts/.sdk-ccache staging_dir/host/bin/ccache --show-stats
++	fi
++	find dl -maxdepth 1 -type f ! -name '.*' ! -name '*.dl' ! -name '*.hash' -exec cp -t /artifacts/.sdk-dl -- {} +
++fi
++
+ if [ -d bin/ ]; then
+ 	mv bin/ /artifacts/
